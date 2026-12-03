@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [mode = "beats", outdir = path.join(here, "out")] = process.argv.slice(2);
-const FPS = 60, SUB = 3, LEN = 60, WORKERS = Number(process.env.WORKERS || 3);
+const FPS = 60, SUB = 3, LEN = 72, WORKERS = Number(process.env.WORKERS || 3);
 
 const types = { ".html": "text/html", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png" };
 // the site's own photos are served from its public folder
@@ -56,11 +56,27 @@ if (mode === "audio") {
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(outdir, "reel.mp4"), "-i", path.join(outdir, "reel.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", path.join(outdir, "reel-remux.mp4")]);
 } else if (mode === "beats") {
   const only = process.env.ONLY ? process.env.ONLY.split(",").map(Number) : null;
-  for (let b = 0; b < 120; b++) if (!only || only.includes(b)) await shot(b * 0.5 + 0.22, path.join(outdir, `beat${String(b + 1).padStart(3, "0")}.jpg`));
+  for (let b = 0; b < LEN * 2; b++) if (!only || only.includes(b)) await shot(b * 0.5 + 0.22, path.join(outdir, `beat${String(b + 1).padStart(3, "0")}.jpg`));
   for (const t of (process.env.AT || "").split(",").filter(Boolean)) await shot(Number(t), path.join(outdir, `at-${t}.jpg`));
   await shot(0, path.join(outdir, "first.jpg"));
   await shot(LEN - 1 / FPS, path.join(outdir, "last.jpg"));
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(outdir, "beat%03d.jpg"), "-vf", "scale=384:-1,tile=10x12:padding=4:color=white", "-frames:v", "1", path.join(outdir, "beats.jpg")]);
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(outdir, "beat%03d.jpg"), "-vf", "scale=384:-1,tile=12x12:padding=4:color=white", "-frames:v", "1", path.join(outdir, "beats.jpg")]);
+} else if (mode === "clip") {
+  // a silent preview of T0..T1 seconds, same frames and blur as the full render: T0=31.5 T1=51 node render.mjs clip <outdir>
+  const T0 = Number(process.env.T0 || 0), T1 = Number(process.env.T1 || LEN), frames = path.join(outdir, "cframes");
+  await rm(frames, { recursive: true, force: true });
+  await mkdir(frames, { recursive: true });
+  const n0 = Math.round(T0 * FPS * SUB), total = Math.round((T1 - T0) * FPS * SUB);
+  const pages = [page, ...(await Promise.all([...Array(WORKERS - 1)].map(open)))];
+  let done = 0;
+  await Promise.all(pages.map(async (pg, w) => {
+    for (let n = w; n < total; n += WORKERS) {
+      await shotOn(pg, (n0 + n) / (FPS * SUB), path.join(frames, `f${String(n).padStart(5, "0")}.jpg`));
+      if (++done % 600 === 0) console.log(`frame ${done}/${total}`);
+    }
+  }));
+  const blend = `tmix=frames=${SUB}:weights='1 1 1',select='eq(mod(n\\,${SUB})\\,${SUB - 1})',setpts=N/(${FPS}*TB)`;
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", String(FPS * SUB), "-i", path.join(frames, "f%05d.jpg"), "-vf", blend, "-r", String(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", path.join(outdir, "preview.mp4")]);
 } else {
   const frames = path.join(outdir, "frames");
   await rm(frames, { recursive: true, force: true });
