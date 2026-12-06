@@ -859,28 +859,40 @@ const WIN = { x: 190, y: 118, w: 1540, h: 862 }, CHB = 60; // the browser window
 const VX = WIN.x, VY = WIN.y + CHB, VW = WIN.w, VH = WIN.h - CHB, S0 = VW / 1440;
 const CHD = [WIN.x + 34, WIN.y + CHB / 2]; // the live dot, parked in the toolbar
 const BAG = [WIN.x + WIN.w - 52, WIN.y + CHB / 2];
-const wp = (q) => pushFrom(Math.max(q, 36.1), 36.1);
+// the film camera over the whole store: it swings, rolls and pushes between the targets, never at rest. [t, focusX, focusY, zoom, roll deg]
+const GK = [[36.1, 960, 549, 1.0, 0], [36.8, 900, 520, 1.12, -0.7], [37.5, 700, 560, 1.35, -1.3], [38.4, 1020, 570, 1.12, 0.8], [39.0, 780, 720, 1.4, -1.1], [39.9, 1250, 400, 1.2, 0.9], [40.0, 1300, 330, 1.25, 0.8], [40.7, 760, 560, 1.38, -1.0], [41.5, 960, 560, 1.12, 0.6], [42.5, 960, 549, 1.0, 0]];
+const ssm = (u) => u * u * (3 - 2 * u);
+function gcam(q) {
+  if (q <= GK[0][0]) return { fx: 960, fy: 540, z: 1, r: 0 };
+  let i = 0; while (i < GK.length - 2 && q >= GK[i + 1][0]) i++;
+  const A = GK[i], B = GK[i + 1], u = ssm(seg(q, A[0], B[0])), amp = seg(q, 36.1, 36.6) * (1 - seg(q, 42.2, 42.5));
+  return { fx: lerp(A[1], B[1], u) + 7 * amp * Math.sin(q * 2.1), fy: lerp(A[2], B[2], u) + 5 * amp * Math.sin(q * 1.7 + 1), z: lerp(A[3], B[3], u), r: lerp(A[4], B[4], u) + 0.18 * amp * Math.sin(q * 1.3) };
+}
+const gcPt = (q, p) => { const c = gcam(q), a = (c.r * Math.PI) / 180, x = (p[0] - c.fx) * c.z, y = (p[1] - c.fy) * c.z; return [960 + x * Math.cos(a) - y * Math.sin(a), 540 + x * Math.sin(a) + y * Math.cos(a)]; };
+const gcT = (q) => { const c = gcam(q); return `<g transform="translate(960 540) rotate(${c.r.toFixed(3)}) scale(${c.z.toFixed(4)}) translate(${f1(-c.fx)} ${f1(-c.fy)})">`; };
 // the real store, captured: category > product > added to the cart > cart > checkout (no order is placed). [t, centreX, centreY, zoom] in page px.
 const PGS = [
-  { id: "cat", src: "/site/cat.jpg", h: 2246, a: 35.5, kf: [[36.1, 720, 380, 1.0], [37.5, 400, 330, 1.55]] },
-  { id: "prod", src: "/site/prod.jpg", h: 900, a: 37.5, kf: [[37.5, 900, 420, 1.05], [39.0, 450, 700, 1.6], [39.9, 720, 260, 1.25]] },
-  { id: "cart", src: "/site/cart.jpg", h: 900, a: 40.0, kf: [[40.0, 720, 380, 1.0], [41.0, 400, 380, 1.6]] },
-  { id: "checkout", src: "/site/checkout.jpg", h: 945, a: 41.0, kf: [[41.0, 720, 330, 1.45], [42.5, 720, 560, 1.1]] },
+  { id: "cat", src: "/site/cat.jpg", h: 2246, a: 35.5, kf: [[36.1, 720, 300, 1.0], [37.5, 400, 330, 1.3]] },
+  { id: "prod", src: "/site/prod.jpg", h: 900, a: 37.5, kf: [[37.5, 1000, 380, 1.0], [38.3, 800, 430, 1.1], [39.0, 450, 700, 1.35], [39.9, 720, 260, 1.15]] },
+  { id: "cart", src: "/site/cart.jpg", h: 900, a: 40.0, kf: [[40.0, 900, 380, 1.0], [41.0, 400, 380, 1.35]] },
+  { id: "checkout", src: "/site/checkout.jpg", h: 945, a: 41.0, kf: [[41.0, 720, 300, 1.3], [42.5, 720, 600, 1.05]] },
 ];
 function pgCam(pg, t) {
   const k = pg.kf; let i = 0;
   while (i < k.length - 2 && t >= k[i + 1][0]) i++;
-  const A = k[i], B = k[i + 1], u = expoInOut(seg(t, A[0], B[0])), s = S0 * lerp(A[3], B[3], u), hw = VW / (2 * s), hh = VH / (2 * s);
+  const A = k[i], B = k[i + 1], u = ssm(seg(t, A[0], B[0])), s = S0 * lerp(A[3], B[3], u), hw = VW / (2 * s), hh = VH / (2 * s);
   return { s, cx: clamp(lerp(A[1], B[1], u), hw, 1440 - hw), cy: clamp(lerp(A[2], B[2], u), hh, pg.h - hh) };
 }
 function drawPage(pg, j, t) {
   const nx = PGS[j + 1];
   if (t < pg.a || (nx && t >= nx.a + 0.45)) return;
-  const al = j ? expoOut(seg(t, pg.a, pg.a + 0.4)) : 1, es = j ? lerp(1.05, 1, expoOut(seg(t, pg.a, pg.a + 0.5))) : 1;
+  const ein = j ? expoOut(seg(t, pg.a, pg.a + 0.55)) : 1, eout = nx ? expoOut(seg(t, nx.a, nx.a + 0.55)) : 0;
+  const al = j ? Math.min(1, seg(t, pg.a, pg.a + 0.22) * 1.3) : 1, es = 1, ox = (1 - ein) * 620 - eout * 260;
+  const wb = Math.abs(ox - ((1 - expoOut(seg(t - DT, pg.a, pg.a + 0.55))) * 620 - (nx ? expoOut(seg(t - DT, nx.a, nx.a + 0.55)) : 0) * 260)) * 0.5;
   const c = pgCam(pg, t), c0 = pgCam(pg, t - DT), vx = VX + VW / 2, vy = VY + VH / 2;
   const tx = vx - c.cx * c.s, ty = vy - c.cy * c.s;
-  const bl = blur(Math.abs(c.cx - c0.cx) * c.s * 0.5, Math.abs(c.cy - c0.cy) * c.s * 0.5);
-  out.push(`<g ${clipRect(VX, VY, VW, VH)}><g opacity="${al.toFixed(3)}" ${bl}><g transform="translate(${vx} ${vy}) scale(${es.toFixed(4)}) translate(${-vx} ${-vy})"><g transform="translate(${f1(tx)} ${f1(ty)}) scale(${c.s.toFixed(5)})">`);
+  const bl = blur(Math.abs(c.cx - c0.cx) * c.s * 0.6 + wb, Math.abs(c.cy - c0.cy) * c.s * 0.6);
+  out.push(`<g ${clipRect(VX, VY, VW, VH)}><g opacity="${al.toFixed(3)}" ${bl}><g transform="translate(${f1(ox)} 0)"><g transform="translate(${f1(tx)} ${f1(ty)}) scale(${c.s.toFixed(5)})">`);
   img(pg.src, 0, 0, 1440, pg.h, "none");
   if (pg.id === "prod" && t >= 39.0) { // the store's own "added" toast pops in
     const e = expoOut(seg(t, 39.0, 39.35));
@@ -895,12 +907,13 @@ function perfBrowser(t) {
   if (t < 35.5 || t >= 43.05) return;
   const ov = expoOut(seg(t, 35.5, 36.0));
   if (t < 36.2 && ov > 0) RR(0, 0, W, H, 0, PITCH, null, 1, `fill-opacity="${ov.toFixed(3)}"`);
-  out.push(G(wp(t)));
+  const gc0 = gcPt(t, [960, 540]), gc1 = gcPt(t - DT, [960, 540]), gbl = blur(Math.abs(gc0[0] - gc1[0]) * 0.5 + Math.abs(gcam(t).z - gcam(t - DT).z) * 260, Math.abs(gc0[1] - gc1[1]) * 0.5 + Math.abs(gcam(t).z - gcam(t - DT).z) * 160);
+  out.push(`<g ${gbl}>`); out.push(gcT(t));
   const u = expoInOut(seg(t, 35.5, 36.1)), v = expoInOut(seg(t, 42.5, 43.0));
   const c0 = arcCard(0, 35.5), pc = pmPush(35.5), cc = PP(pc, [c0.cx, c0.cy]), sw = AW * c0.sc * pc, sh = AH * c0.sc * pc;
   let R = { x: lerp(cc[0] - sw / 2, WIN.x, u), y: lerp(cc[1] - sh / 2, WIN.y, u), w: lerp(sw, WIN.w, u), h: lerp(sh, WIN.h, u), r: lerp(22, 18, u) };
   if (v > 0) R = { x: lerp(WIN.x, CHD[0] - 9, v), y: lerp(WIN.y, CHD[1] - 9, v), w: lerp(WIN.w, 18, v), h: lerp(WIN.h, 18, v), r: lerp(18, 9, v) };
-  if (v > 0.97) { out.push("</g>"); return; }
+  if (v > 0.97) { out.push("</g></g>"); return; }
   const kc = Math.max(R.w / WIN.w, R.h / WIN.h);
   out.push(`<g ${clipRR(R.x, R.y, R.w, R.h, R.r)}><g transform="translate(${f1(R.x + R.w / 2)} ${f1(R.y + R.h / 2)}) scale(${kc.toFixed(5)}) translate(${-(WIN.x + WIN.w / 2)} ${-(WIN.y + WIN.h / 2)})">`);
   RR(WIN.x, WIN.y, WIN.w, WIN.h, 0, WHITE);
@@ -918,7 +931,7 @@ function perfBrowser(t) {
   if (pop > 0.02) { CI(BAG[0] + 12, BAG[1] - 9, 10 * pop, ACC); if (pop > 0.6) T(BAG[0] + 12, BAG[1] - 4.5, "1", 13, WHITE, 700, 'text-anchor="middle"'); }
   out.push("</g></g>");
   RR(R.x, R.y, R.w, R.h, R.r, null, WHITE, 1.5, 'stroke-opacity="0.18"');
-  out.push("</g>");
+  out.push("</g></g>");
 }
 
 // then the backend: four steps, one per second, the dot hopping from card to card
@@ -1151,7 +1164,7 @@ const L3 = (a, b, u) => ({ x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u), r: le
 const ancO = (q) => { const s = lyPush(q), p = PP(s, LA); return [p[0], p[1], 14 * s]; };
 function dot60(t) {
   if (t < 35.5) return dot60o(t);
-  const wpP = (q) => { const s = wp(q), p = PP(s, CHD); return [p[0], p[1], 9 * s]; };
+  const wpP = (q) => { const p = gcPt(q, CHD); return [p[0], p[1], 9 * gcam(q).z]; };
   if (t < 36.1) { const b = btnP(35.5); return L3([b[0], b[1], 16 * pmPush(35.5)], wpP(36.1), expoInOut(seg(t, 35.5, 36.1))); }
   const bpP = (i, q) => { const s = bp(q), p = PP(s, BDP(i)); return [p[0], p[1], 14 * s]; };
   if (t < 42.5) return L3(wpP(t), wpP(t), 0);
@@ -1198,9 +1211,9 @@ function cur60o(t) {
   return null;
 }
 const OFFc = (p) => [p[0] + 6, p[1] + 8];
-const pgPt = (id, q, px, py) => { const pg = PGS.find((g) => g.id === id), c = pgCam(pg, q); return OFFc(PP(wp(q), [VX + VW / 2 + (px - c.cx) * c.s, VY + VH / 2 + (py - c.cy) * c.s])); };
+const pgPt = (id, q, px, py) => { const pg = PGS.find((g) => g.id === id), c = pgCam(pg, q); return OFFc(gcPt(q, [VX + VW / 2 + (px - c.cx) * c.s, VY + VH / 2 + (py - c.cy) * c.s])); };
 function curBrowse(t) {
-  const c0 = OFFc(card0Pt(35.45, 0, 0)), T1 = pgPt("cat", 37.5, 125, 283), T2 = pgPt("prod", 39.0, 286, 820), T3 = OFFc(PP(wp(40), BAG)), T4 = pgPt("cart", 41.0, 202, 374);
+  const c0 = OFFc(card0Pt(35.45, 0, 0)), T1 = pgPt("cat", 37.5, 125, 283), T2 = pgPt("prod", 39.0, 286, 820), T3 = OFFc(gcPt(40, BAG)), T4 = pgPt("cart", 41.0, 202, 374);
   if (t < 37.5) return go(c0, T1, t, 35.7, 37.4);
   if (t < 39.0) return go(T1, T2, t, 37.9, 38.95);
   if (t < 40.0) return go(T2, T3, t, 39.2, 39.95);
