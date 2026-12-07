@@ -4,9 +4,9 @@
  */
 export const en = {
   meta: {
-    title: "MSG Horizons — Last-Mile Delivery & Logistics Company in Saudi Arabia",
+    title: "MSG Horizons — Shipping, Delivery & Logistics Company in Riyadh, Saudi Arabia",
     description:
-      "Riyadh-based logistics partner with 1,000+ couriers, 100+ vehicles and 24/7 operations. Last-mile e-commerce delivery, warehousing, land freight, fleet management and manpower across Saudi Arabia.",
+      "Shipping, delivery and logistics company based in Riyadh, with 1,000+ couriers, 100+ vehicles and 24/7 operations. Last-mile e-commerce delivery, warehousing, land freight, fleet management and manpower across Saudi Arabia.",
     ogAlt: "MSG Horizons — last-mile delivery and logistics across Saudi Arabia",
   },
   nav: {

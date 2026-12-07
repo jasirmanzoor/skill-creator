@@ -38,8 +38,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     applicationName: facts.name,
     keywords:
       lang === "ar"
-        ? ["شركة توصيل في السعودية", "توصيل الميل الأخير", "شركة لوجستية الرياض", "شحن المتاجر الإلكترونية", "خدمات لوجستية السعودية", "توفير مناديب توصيل", "تخزين ومستودعات الرياض", "إدارة أساطيل"]
-        : ["last mile delivery Saudi Arabia", "logistics company Riyadh", "e-commerce delivery KSA", "courier company Saudi Arabia", "3PL Saudi Arabia", "delivery partner for online stores", "warehousing Riyadh", "fleet management KSA", "logistics manpower Saudi Arabia"],
+        ? ["شركة شحن", "شركات الشحن في السعودية", "شركة توصيل", "شركة لوجستية", "شركة توصيل في السعودية", "توصيل الميل الأخير", "شركة لوجستية الرياض", "شحن المتاجر الإلكترونية", "خدمات لوجستية السعودية", "توفير مناديب توصيل", "تخزين ومستودعات الرياض", "إدارة أساطيل"]
+        : ["shipping company Saudi Arabia", "shipping companies in Saudi Arabia", "delivery companies in Saudi Arabia", "logistics companies in Riyadh", "last mile delivery Saudi Arabia", "logistics company Riyadh", "e-commerce delivery KSA", "courier company Saudi Arabia", "3PL Saudi Arabia", "delivery partner for online stores", "warehousing Riyadh", "fleet management KSA", "logistics manpower Saudi Arabia"],
     alternates: {
       canonical: `/${lang}`,
       languages: { en: "/en", ar: "/ar", "x-default": "/en" },

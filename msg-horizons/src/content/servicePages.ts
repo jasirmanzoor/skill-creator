@@ -124,12 +124,12 @@ export const servicePages: Record<Locale, Record<ServiceSlug, ServicePage>> = {
     "last-mile-delivery-saudi-arabia": {
       scene: "last-mile",
       persona: "ecommerce",
-      metaTitle: "Last-Mile & Parcel Delivery Company in Saudi Arabia",
+      metaTitle: "Shipping & Last-Mile Delivery Company in Saudi Arabia",
       metaDescription:
-        "Last-mile parcel delivery across Saudi Arabia from a Riyadh-based courier company: 1,000+ couriers, 100+ vehicles, real-time tracking and 24/7 operations.",
-      keywords: ["last mile delivery Saudi Arabia", "last mile delivery KSA", "parcel delivery Riyadh", "delivery company Riyadh", "courier company Riyadh", "parcel delivery KSA", "last mile delivery companies in Saudi Arabia"],
+        "Shipping and last-mile parcel delivery across Saudi Arabia from a Riyadh-based courier company: 1,000+ couriers, 100+ vehicles, real-time tracking and 24/7 operations.",
+      keywords: ["shipping companies in Saudi Arabia", "delivery companies in Saudi Arabia", "shipping in KSA", "delivery in KSA", "last mile delivery Saudi Arabia", "last mile delivery KSA", "parcel delivery Riyadh", "delivery company Riyadh", "courier company Riyadh", "parcel delivery KSA", "last mile delivery companies in Saudi Arabia"],
       eyebrow: "Shipping & last-mile delivery",
-      h1: "Last-mile and parcel delivery across Saudi Arabia",
+      h1: "Shipping and last-mile parcel delivery across Saudi Arabia",
       lead:
         "From pickup to the customer's door, MSG Horizons runs the last mile with 1,000+ couriers, 100+ vehicles and real-time tracking on every shipment — operated from Riyadh, around the clock.",
       included: [
@@ -140,6 +140,7 @@ export const servicePages: Record<Locale, Record<ServiceSlug, ServicePage>> = {
       ],
       forWho: ["Online sellers and social-media stores", "Growing e-commerce brands", "Retailers and enterprises", "Delivery platforms needing courier capacity"],
       faqs: [
+        { q: "Is MSG Horizons a shipping company in Saudi Arabia?", a: "Yes. MSG Horizons is a shipping and delivery company headquartered in Riyadh: it collects orders from sellers and businesses and delivers them to their customers' doors, with 1,000+ couriers, 100+ vehicles and 24/7 operations." },
         { q: "Does MSG Horizons deliver outside Riyadh?", a: riyadhKingdomEn },
         { q: "How many couriers does MSG Horizons have?", a: "MSG Horizons operates with 1,000+ couriers and 100+ vehicles, running 24/7 operations." },
         { q: "Can my customers track their parcels?", a: "Yes. Every MSG configuration includes real-time shipment tracking, supported by a responsive 24/7 team." },
@@ -279,12 +280,12 @@ export const servicePages: Record<Locale, Record<ServiceSlug, ServicePage>> = {
     "last-mile-delivery-saudi-arabia": {
       scene: "last-mile",
       persona: "ecommerce",
-      metaTitle: "شركة توصيل طرود وتوصيل الميل الأخير في السعودية",
+      metaTitle: "شركة شحن وتوصيل طرود في السعودية | الميل الأخير",
       metaDescription:
-        "توصيل الطرود والميل الأخير في السعودية من شركة توصيل مقرها الرياض: أكثر من 1,000 مندوب و100 مركبة وتتبع لحظي وتشغيل على مدار الساعة.",
-      keywords: ["شركة توصيل", "شركات توصيل الطرود في الرياض", "توصيل الميل الأخير", "شركة توصيل طرود", "شركات توصيل في الرياض", "توصيل طلبات السعودية"],
+        "شركة شحن وتوصيل طرود مقرها الرياض، تغطي الميل الأخير في السعودية: أكثر من 1,000 مندوب و100 مركبة وتتبع لحظي وتشغيل على مدار الساعة.",
+      keywords: ["شركة شحن", "شركات الشحن في السعودية", "شحن داخل السعودية", "شركة توصيل", "شركات توصيل الطرود في الرياض", "توصيل الميل الأخير", "شركة توصيل طرود", "شركات توصيل في الرياض", "توصيل طلبات السعودية"],
       eyebrow: "الشحن وتوصيل الميل الأخير",
-      h1: "توصيل الطرود والميل الأخير في أنحاء السعودية",
+      h1: "شركة شحن وتوصيل طرود في أنحاء السعودية",
       lead:
         "من الاستلام حتى باب العميل، تدير MSG Horizons الميل الأخير بأكثر من 1,000 مندوب و100 مركبة وتتبع لحظي لكل شحنة، انطلاقاً من الرياض وعلى مدار الساعة.",
       included: [
@@ -295,6 +296,7 @@ export const servicePages: Record<Locale, Record<ServiceSlug, ServicePage>> = {
       ],
       forWho: ["البائعون عبر الإنترنت ومتاجر التواصل الاجتماعي", "العلامات التجارية الإلكترونية المتنامية", "تجار التجزئة والمنشآت", "منصات التوصيل التي تحتاج مناديب"],
       faqs: [
+        { q: "هل MSG Horizons شركة شحن في السعودية؟", a: "نعم. MSG Horizons شركة شحن وتوصيل مقرها الرياض، تستلم الطلبات من البائعين والشركات وتوصلها إلى أبواب عملائهم، بأكثر من 1,000 مندوب وأكثر من 100 مركبة وتشغيل على مدار الساعة." },
         { q: "هل توصل MSG Horizons خارج الرياض؟", a: riyadhKingdomAr },
         { q: "كم عدد مناديب MSG Horizons؟", a: "تعمل MSG Horizons بأكثر من 1,000 مندوب وأكثر من 100 مركبة، بتشغيل على مدار الساعة." },
         { q: "هل يستطيع عملائي تتبع طرودهم؟", a: "نعم. كل إعداد لدى MSG يتضمن تتبعاً لحظياً للشحنات، مع فريق دعم سريع الاستجابة على مدار الساعة." },
