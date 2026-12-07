@@ -9,9 +9,10 @@ and what needs **confirmation** before it can be used.
 |---|---|---|
 | Lead delivery destination | The form needs `LEAD_WEBHOOK_URL` and/or `RESEND_API_KEY` set in Vercel. Until then it hands leads off to WhatsApp or email (no lead is lost). | Contact form |
 | Partner display | AJEX, Keeta, iMile, Logistiqa and J&T Express are shown as **text** under "Valued partners", exactly as the 2026 profile lists them. Logos need each partner's permission. | Proof section |
-| Arabic company name | The source spells it "مسج هورايزونز". Please confirm that is the official Arabic trade name. | Footer, JSON-LD |
 
 ## Confirmed by MSG
+- **Arabic company name (10 Oct 2026):** the name is written ام اس جي (three spelled letters), not as a single word. Every Arabic string, the footer and the JSON-LD use it. The second word keeps the spelling already in use; the hub sign writes it without the alef, which MSG has not asked to change.
+
 - **Enquiry and WhatsApp number: 057 806 1556** (`+966578061556`, `wa.me/966578061556`). It replaces the profile's
   +966 55 895 1422 on every call, WhatsApp and structured-data touchpoint.
 
@@ -134,3 +135,82 @@ Domain: the website goes on www.msg-horizons.com only. msg-horizons.com (apex) s
 - `src/content/pitch.ts`: the problem (products and ideas stall at getting to the customer; hardest part is licences,
   compliance, paperwork, warehousing and labour rules) and MSG's answer, row by row. Wording follows MSG's message of
   6 Oct. "100% compliant" and "6 years" are still not used.
+
+## More Sabya hub photos (12 Oct 2026, supplied by MSG in chat)
+- Used: `public/media/msg/hub-aerial.webp` (the hub from the air, Capacity card), `hub-floor.webp` (inside, on the
+  map's Store card), `hub-open.webp` (facade with the doors open and the floor lit, the launch sequence's Go live
+  step). All three are the Sabya hub, retouched by MSG; their signs read ام اس جي هوريزونز correctly.
+- Held back: the wide aerial and the sunset facade. Their retouching garbled the sign ("هوررزونز", "فوريزونز").
+  They can be used once the sign is corrected, as was done for the hero facade.
+
+## Hero redesign: the console (15 Oct 2026)
+- The opening screen is now MSG's network shown as a control console (`src/components/hero/Command.tsx`). Headline:
+  "The Kingdom's delivery network. Already running." The eyebrow carries the search line, "Last-mile delivery and
+  logistics across Saudi Arabia".
+- Everything on the console is either verified or labelled: the map ("Illustrative network view"), the order card
+  ("Illustrative order"; its steps are the ones MSG runs for every order), the price (MSG's rate card, inside
+  `aside[data-rate-card]`), and the figures under it from `facts.ts` (1,000+ couriers, 100+ vehicles, SAR 20M+,
+  1,000 m² Sabya hub, 24/7). The partner line lists `facts.partners` as text only.
+- The facade and interior walk-in left the hero; the facade still opens the "Why MSG" section. The backdrop is
+  `hub-aerial.webp`, toned down.
+
+## Leadership outro (12 Oct 2026)
+- Portraits go in `public/leadership/ceo.jpg` and `coo.jpg`; each leader appears only once their file exists.
+- Portraits and quotes supplied by MSG (12 Oct 2026). CEO: "Turn vision into meaningful progress." COO: "Build with
+  purpose, create lasting impact." The portraits are cropped from MSG's quote cards so the text is not shown twice.
+  The Arabic quotes are our translation. Names are not yet supplied; the cards show the role only.
+
+
+## Illustrative dispatch-day images (24 Oct 2026, requested by MSG in chat)
+- Four AI-generated images (Figma image generation) in `public/media/illustrative/`: the parked fleet, loading at the
+  bay, a van leaving the yard, a doorstep handover. Listed in `src/content/scenes.ts`, shown in the Fleet section.
+- MSG chose "labelled, unbranded": no MSG logo or sign was added, every tile carries an "Illustrative" badge, and a
+  note under the strip says they are not photographs of MSG's fleet or sites. They stay out of `content/media.ts`.
+- The vans show their makers' badges (Toyota, Ford) and the yard scene has unreadable road signs; nothing implies MSG.
+- Replace each with MSG's own photo of the same moment when one arrives.
+
+## Perfmix (26 Oct 2026)
+MSG asked for "an element of our existing ecommerce business site, perfmix.com". The VAT number printed on perfmix.com is
+`corporate.taxId`, so the store is MSG's. perfmix.com is a Salla store whose policy (`frame-ancestors`) lets only Salla frame it,
+so it cannot be iframed: `components/sections/Perfmix.tsx` is a native set of three of the store's own category banners
+(men's, unisex, alternatives; copied to `public/media/perfmix/`) that link out, in the Company chapter and the footer.
+Facts used: name, URL, category links (`facts.ownStore`). Deliberately not repeated: the store's free-shipping banner and promo
+code, prices, and any claim about its delivery. The copy "We sell online ourselves, so we know what a seller needs" is an
+inference from MSG's own statement and should be confirmed by MSG.
+
+## Rebrand, brand film and new section photos (27 Oct 2026)
+- **Brand identity** from MSG's 2026 brand guidelines (PDF supplied by MSG): the parcel-and-arrow mark and the
+  "MSG Horizons LOGISTICS" lockups were taken from the PDF's own vector paths into `public/brand/` (navy and white).
+  Colours: navy `#1C2C51`, blue `#009DF8`, white; `--color-brand` is the blue deepened to `#006BB6` for AA small text.
+  Fonts: Funnel Sans (English), Readex Pro (Arabic). Not changed: the legal name in `facts.ts` (the guidelines' stamp
+  reads "MSG Horizons Logistics Co.") and the contact email/phone (the guidelines show mock-up details); confirm first.
+- **Brand film** (`reel/`): a 15 s motion piece built from the mark, rendered from code (Playwright, 60 fps, 3-subframe
+  motion blur, Web Audio soundtrack). It opens the site and fills the headings (two recoloured "fill" cuts).
+- **Section photos** in `public/media/photos/` are generated photographs (Figma image generation), made to look like
+  ordinary photos of each section's work: no logos, no readable text. They are not MSG's own photos and stay out of
+  `content/media.ts`. The "Your price" plate is `seller.webp` (an online seller packing an order at home, Figma, 28 Oct).
+  Replaced 27 Oct at MSG's request: `sorting.webp` (Enterprise plate: MSG's earlier plate photo, edited in Canva to a
+  small crew at one row of sorting tables, no conveyor, no back row). `van-desert.webp` (Live network plate) is MSG's own
+  supplied image, with the old green livery replaced by the new lockup. Rule from MSG: no one in a shemagh or thobe shown
+  doing labour on the warehouse floor; keep crews small and everything at true scale. `dispatch.webp` (fleet strip, "Out
+  for dispatch") and `courier-route.webp` (live tracking) are MSG's own on-ground photographs from Riyadh last-mile hubs
+  (Drive, 27 Oct), recomposed and lightly enhanced in Canva, with other companies' names and number plates removed.
+  Not used from those folders: two phone screenshots (one a private chat) and one candid photo of a resting worker.
+- **Retired** (they carried the old logo): the Toyota Hiace renders and the van photo with the old livery. The real
+  hub photographs (warehouse, sorting, team, aerial, outlet) are unchanged and still used in the gallery and profile.
+- **Removed sections** at MSG's request ("discard the sections that are not very necessary"): the network photo band,
+  the 7-step launch sequence, the Red Sea growth band and the partner constellation (the partner logos remain in the
+  strip under the opening). The company profile is now its own chapter.
+
+## Company profile (27 Oct 2026)
+
+- **One page** at `/[lang]/company-profile` (components/profile), built on the "Selene" landing template MSG supplied:
+  the dawn over Riyadh (HORIZONS; sky photograph generated in Canva, skyline, hub door and floor drawn in code, MSG's
+  own van cut out from its photo), a day at the hub as a reel of stills, the network from Riyadh to the Sabya hub,
+  three ways to work with MSG and the seven services, the scale, and the first conversation (a WhatsApp hand-off).
+  Every word is in `content/profile.ts`, curated from the dictionaries; every figure comes from `facts.ts`.
+- **Flip-book deck** at `/[lang]/company-profile/deck`: ten 1920 × 1080 pages with 3D page turns. `?print` lays them
+  out for the PDFs in `public/media/profile/` (regenerate with `reel/profile-pdf.mjs`, then
+  `reel/profile-pdf-shrink.py`). Linked from the site's company-profile chapter.
+- Not used from MSG's Drive photo folders: two phone screenshots (one a private chat) and a candid photo of a resting
+  worker. Other companies' names and number plates are removed from anything derived from those photos.

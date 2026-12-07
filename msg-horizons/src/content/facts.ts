@@ -10,7 +10,7 @@
 export const facts = {
   name: "MSG Horizons",
   legalName: "MSG Horizons Company",
-  nameAr: "مسج هورايزونز",
+  nameAr: "ام اس جي هورايزونز",
   tagline: "Leading Integrated Logistics Solutions in the Kingdom of Saudi Arabia", // 2026 cover
 
   metrics: {
@@ -35,6 +35,9 @@ export const facts = {
     // Enquiries and WhatsApp: 057 806 1556, confirmed by MSG (Sept 2026). Replaces the profile's 055 895 1422.
     phoneDisplay: "+966 57 806 1556",
     phoneE164: "+966578061556",
+    // a second company line, added by MSG on 9 Nov 2026
+    phone2Display: "+966 50 367 2932",
+    phone2E164: "+966503672932",
     whatsapp: "966578061556",
     email: "info@msg-horizons.com",
     street: "Al Malaz",
@@ -50,7 +53,30 @@ export const facts = {
   outlet: { brand: "iMile", model: "franchise", deliveryRadiusKm: 5 },
 
   /** "Our Valued Partners" — 2026 profile. Text only; no third-party logos without permission. */
+  /**
+   * MSG's own online store, supplied by MSG on 26 Oct 2026 ("our existing ecommerce business site"). A Salla store for
+   * perfumes and beauty; the VAT number printed on perfmix.com is corporate.taxId. Category links are the store's own.
+   * The store's wording is its own: nothing about its prices, promotions or shipping is repeated on this site.
+   */
+  ownStore: {
+    name: "Perfmix",
+    nameAr: "بيرفمكس",
+    url: "https://perfmix.com",
+    categories: { mens: "https://perfmix.com/category/yNaZwD", unisex: "https://perfmix.com/category/voGnjo", alternatives: "https://perfmix.com/category/XRyxnY" },
+  },
   partners: ["AJEX", "Keeta", "iMile", "Logistiq", "J&T Express", "Naqel", "Landmark"],
+  /** Official licences and certificates, as supplied by MSG on 8 Nov 2026, with the number and dates printed on each. */
+  licences: [
+    { id: "cr", number: "7052688707", issued: "24/11/2025" },
+    { id: "vat", number: "314432187500003", issued: "01/12/2025" },
+    { id: "transport", number: "60/00017336", issued: "04/08/2026", validTo: "03/10/2026" },
+    { id: "chamber", number: "1219759", issued: "24/11/2025", validTo: "23/11/2026" },
+    { id: "gosi", number: "105454077", issued: "25/11/2025", validTo: "05/07/1447 AH" },
+    { id: "nitaqat", number: "204702-17117975", issued: "28/04/2026", validTo: "27/07/2026" },
+    { id: "address", number: "1084425604", issued: "20/04/2026", validTo: "17/10/2026" },
+    { id: "extract", number: "7052688707", issued: "26/11/2025", validTo: "23/11/2026" },
+  ] as { id: "cr" | "extract" | "vat" | "chamber" | "gosi" | "nitaqat" | "transport" | "address"; number: string; issued: string; validTo?: string }[],
+
 
   /** Services promoted on the website. Customs Clearance is excluded by project instruction. */
   services: [

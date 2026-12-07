@@ -1,101 +1,52 @@
 "use client";
 
-import { EASE_OUT } from "@/lib/motion";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useState } from "react";
-import TrackedLink from "../ui/TrackedLink";
-import { ArrowIcon, ServiceIcon } from "../ui/icons";
-import { facts, type ServiceId } from "@/content/facts";
-import ServiceScene from "../scenes/ServiceScene";
+import { facts } from "@/content/facts";
 import { SLUG_FOR } from "@/content/servicePages";
-import type { Locale } from "@/content/i18n";
-import type { Dictionary } from "@/content/i18n";
+import { serviceHud } from "@/content/serviceHud";
+import type { Dictionary, Locale } from "@/content/i18n";
+import { ServiceIcon } from "../ui/icons";
+import { PHOTO } from "../services/ServiceView";
+import ExpandList, { type ExpandItem } from "../ui/ExpandList";
 
-/** Flexport-style service index: a quiet list that opens one service at a time, with its key fact beside it. */
+/**
+ * The seven services as one numbered list that opens a row at a time (Framer's "Expand OnHover List"): with a mouse
+ * the row under the pointer opens, its text and key figure fold out and a photo of the service swings in; on a phone
+ * the row in the middle of the screen opens as the page scrolls. Each row's arrow goes to that service's own page.
+ */
 export default function Services({ t, lang }: { t: Dictionary; lang: Locale }) {
   const s = t.services;
-  const [open, setOpen] = useState<ServiceId>("last-mile");
-  const fact = t.services.facts[open];
+  const h = serviceHud[lang];
+  const items: ExpandItem[] = facts.services.map((id) => {
+    const svc = t.planner.services[id];
+    const fact = s.facts[id];
+    const slug = SLUG_FOR[id];
+    return {
+      id,
+      title: svc.name,
+      text: svc.desc,
+      icon: <ServiceIcon id={id} />,
+      extra: (
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="num font-display text-3xl font-semibold leading-none tracking-[-0.03em] text-brand-mint rtl:tracking-normal">{fact.v}</span>
+          <span className="text-sm text-white/65">{fact.l}</span>
+        </p>
+      ),
+      image: { src: PHOTO[id].src, pos: PHOTO[id].pos, alt: svc.name },
+      href: slug ? `/${lang}/services/${slug}` : "#planner",
+      cta: slug ? h.details : s.explore,
+    };
+  });
 
   return (
-    <section id="services" aria-labelledby="services-title" className="scroll-mt-16 border-t border-line bg-paper/[0.94] sec">
+    <section id="services" aria-labelledby="services-title" data-theme="dark" className="relative scroll-mt-16 bg-deep pb-24 pt-24 text-white lg:pb-32 lg:pt-28">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-end">
-          <div>
-            <h2 id="services-title" className="h-section text-ink">
-              {s.title}
-            </h2>
-          </div>
-          <p className="max-w-xl text-lg text-muted text-pretty lg:justify-self-end">{s.lead}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-bright rtl:tracking-normal">{s.eyebrow}</p>
+        <div className="mt-3 grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+          <h2 id="services-title" className="h-section text-balance">{s.title}</h2>
+          <p className="max-w-md text-lg text-white/75 text-pretty lg:justify-self-end">{s.lead}</p>
         </div>
-
-        <div className="mt-14 grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-          <ul className="border-t border-line">
-            {facts.services.map((id) => {
-              const svc = t.planner.services[id];
-              const isOpen = open === id;
-              return (
-                <li key={id} className="border-b border-line">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={`svc-${id}`}
-                    onClick={() => setOpen(id)}
-                    data-press="soft"
-                    className="flex w-full items-center gap-4 py-5 text-start"
-                  >
-                    <span className={`inline-flex size-9 shrink-0 items-center justify-center rounded-md transition-colors ${isOpen ? "bg-brand text-white" : "bg-subtle text-ink"}`}>
-                      <ServiceIcon id={id} className="size-[18px]" />
-                    </span>
-                    <span className={`flex-1 font-display text-xl tracking-[-0.015em] transition-colors sm:text-2xl rtl:tracking-normal ${isOpen ? "font-semibold text-ink" : "font-medium text-muted hover:text-ink"}`}>
-                      {svc.name}
-                    </span>
-                    <span aria-hidden="true" className={`text-xl text-muted transition-transform ${isOpen ? "rotate-45" : ""}`}>+</span>
-                  </button>
-                    {isOpen ? (
-                      <div id={`svc-${id}`} className="animate-[fade-in_200ms_var(--ease-out)_both]">
-                        <p className="max-w-lg ps-[3.25rem] text-muted">{svc.desc}</p>
-                        {SLUG_FOR[id] ? (
-                          <a href={`/${lang}/services/${SLUG_FOR[id]}`} className="mt-1 inline-flex min-h-11 items-center ps-[3.25rem] text-sm font-medium text-brand hover:underline">
-                            {lang === "ar" ? "تفاصيل الخدمة" : "Service details"}
-                          </a>
-                        ) : null}
-                        <div className="pb-4" />
-                      </div>
-                    ) : null}
-                </li>
-              );
-            })}
-          </ul>
-
-          <aside className="lg:sticky lg:top-28 lg:self-start">
-            <MotionConfig reducedMotion="user">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={open}
-                initial={{ opacity: 0, transform: "translateY(8px)" }}
-                animate={{ opacity: 1, transform: "translateY(0px)", transition: { duration: 0.22, ease: EASE_OUT } }}
-                exit={{ opacity: 0, transition: { duration: 0.12, ease: EASE_OUT } }}
-                className="overflow-hidden rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgba(12,14,17,0.04)]"
-              >
-                <ServiceScene id={open} />
-                <div className="p-8">
-                <p className="text-sm font-semibold text-muted">{t.planner.services[open].name}</p>
-                <p className="num mt-6 font-display text-6xl font-semibold tracking-[-0.03em] text-ink rtl:tracking-normal">{fact.v}</p>
-                <p className="mt-3 text-lg text-muted">{fact.l}</p>
-                <TrackedLink
-                  href="#planner"
-                  event="cta_click"
-                  props={{ cta: "plan", location: `services_${open}` }}
-                  className="mt-6 inline-flex min-h-11 items-center gap-2 font-medium text-brand hover:text-brand-strong"
-                >
-                  {s.explore} <ArrowIcon />
-                </TrackedLink>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-            </MotionConfig>
-          </aside>
+        <div className="mt-12 lg:mt-16">
+          <ExpandList items={items} label={s.title} rtl={lang === "ar"} />
         </div>
       </div>
     </section>

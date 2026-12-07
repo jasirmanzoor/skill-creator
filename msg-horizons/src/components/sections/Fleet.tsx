@@ -1,14 +1,13 @@
-import Image from "next/image";
 import Reveal from "../ui/Reveal";
 import OpsClock from "../fleet/OpsClock";
-import { media } from "@/content/media";
+import { msgFleet } from "@/content/scenes";
+import HelixSpiral from "../ui/HelixSpiral";
 import type { Dictionary, Locale } from "@/content/i18n";
 
 export default function Fleet({ t, lang }: { t: Dictionary; lang: Locale }) {
   const f = t.fleet;
-  const photo = media.fleet[0];
   return (
-    <section id="fleet" aria-labelledby="fleet-title" className="scroll-mt-16 border-t border-line bg-surface/[0.94] sec">
+    <section id="fleet" aria-labelledby="fleet-title" className="scroll-mt-16 border-t border-line bg-surface/[0.62] sec">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="grid gap-16 lg:grid-cols-2 lg:items-center">
           <Reveal>
@@ -22,12 +21,14 @@ export default function Fleet({ t, lang }: { t: Dictionary; lang: Locale }) {
           </Reveal>
         </div>
 
-        {photo ? (
-          <figure className="mt-16 overflow-hidden rounded-xl border border-line">
-            <Image src={photo.src} width={photo.width} height={photo.height} alt={photo.alt[lang]} className="h-auto w-full object-cover" sizes="(min-width:1280px) 1216px, 100vw" />
-            {photo.caption ? <figcaption className="p-4 text-sm text-muted">{photo.caption[lang]}</figcaption> : null}
-          </figure>
-        ) : null}
+        {/* MSG's own fleet and sites on a helix (ui/HelixSpiral, after Framer's Helix Spiral) */}
+        <div className="mt-16">
+          <HelixSpiral
+            label={msgFleet.title[lang]}
+            labels={{ prev: msgFleet.prev[lang], next: msgFleet.next[lang] }}
+            items={msgFleet.scenes.map((x) => ({ src: x.src, pos: x.pos, alt: x.alt[lang], caption: x.caption[lang] }))}
+          />
+        </div>
 
         <dl className="mt-16 grid border-t border-line lg:grid-cols-2 lg:gap-x-16">
           {f.features.map((x) => (

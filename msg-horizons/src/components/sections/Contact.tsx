@@ -1,4 +1,5 @@
 import ContactForm from "./ContactForm";
+import RaysLayer from "../fx/RaysLayer";
 import Reveal from "../ui/Reveal";
 import TrackedLink from "../ui/TrackedLink";
 import { MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "../ui/icons";
@@ -11,7 +12,8 @@ export default function Contact({ t, lang }: { t: Dictionary; lang: Locale }) {
   const ch = c.channels;
   const row = "flex items-center gap-4 border-b border-white/15 py-4 transition-colors";
   return (
-    <section id="contact" data-theme="dark" aria-labelledby="contact-title" className="on-dark scroll-mt-16 bg-night/80 sec-finale text-white backdrop-blur-[2px]">
+    <section id="contact" data-theme="dark" aria-labelledby="contact-title" className="on-dark relative isolate scroll-mt-16 overflow-hidden bg-night sec-finale text-white">
+      <RaysLayer className="-z-10" />
       <div className="mx-auto grid max-w-7xl gap-14 px-5 lg:grid-cols-[1fr_1.15fr] lg:px-8">
         <Reveal>
           <h2 id="contact-title" className="h-display">
@@ -35,6 +37,15 @@ export default function Contact({ t, lang }: { t: Dictionary; lang: Locale }) {
                 <span>
                   <span className="block text-sm text-white/65">{ch.call}</span>
                   <span className="num block font-semibold">{facts.contact.phoneDisplay}</span>
+                </span>
+              </TrackedLink>
+            </li>
+            <li>
+              <TrackedLink href={`tel:${facts.contact.phone2E164}`} event="cta_click" props={{ cta: "call2", location: "contact" }} className={row}>
+                <span className="inline-flex size-10 items-center justify-center rounded-md bg-white/10"><PhoneIcon /></span>
+                <span>
+                  <span className="block text-sm text-white/65">{ch.call}</span>
+                  <span className="num block font-semibold" dir="ltr">{facts.contact.phone2Display}</span>
                 </span>
               </TrackedLink>
             </li>

@@ -19,6 +19,7 @@ let failed = 0;
 const results = [];
 
 async function test(name, fn) {
+  if (process.env.E2E_ONLY && !name.includes(process.env.E2E_ONLY)) return; // E2E_ONLY="search" runs just the tests whose name has it
   if (process.env.E2E_VERBOSE) console.log("… " + name);
   const t0 = Date.now();
   try {
@@ -41,6 +42,13 @@ async function open(path, opts = {}, setup) {
   });
   await page.goto(BASE + path, { waitUntil: "networkidle" });
   return { page, ctx, errors };
+}
+
+// The homepage is a book (components/book): open the chapter that holds an element before reaching for it.
+async function reach(page, id) {
+  await page.evaluate((i) => window.dispatchEvent(new CustomEvent("msg-book-go", { detail: { id: i, immediate: true } })), id);
+  await page.locator(`#${id}`).waitFor({ state: "visible" });
+  await page.locator(`#${id}`).scrollIntoViewIfNeeded();
 }
 
 await test("root redirects by Accept-Language", async () => {
@@ -91,17 +99,18 @@ await test("no forbidden claims in rendered copy", async () => {
   }
 });
 
-// the plan builder sits on the sideways deck: open its panel first
+// the plan builder opens in its own window from its chapter's launcher
 async function toPlan(page) {
-  await page.getByRole("tab", { name: /Build your plan/ }).click();
-  await page.locator("#planner").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(900);
+  await reach(page, "planner");
+  await page.locator("#planner").getByRole("button", { name: /Start building my plan/ }).click();
+  await page.locator("#plan-window").waitFor();
+  await page.waitForTimeout(400);
 }
 // the result keeps its detail in tabs; read them all
 async function resultText(page) {
   let all = "";
   for (const name of ["Your quote", "We handle", "Services", "Next steps"]) {
-    await page.locator("#planner").getByRole("tab", { name }).click();
+    await page.locator("#plan-window").getByRole("tab", { name }).click();
     all += "\n" + (await page.locator("#plan-tabpanel").innerText());
   }
   return all;
@@ -117,7 +126,7 @@ await test("planner: build a plan, share it, carry it into the contact form", as
   assert.ok(await page.locator("aside[aria-label='Your configuration, live']").getByText("Warehousing & Inventory").isVisible());
   await page.getByRole("button", { name: /Continue/ }).click();
   // step 3: the network sizer — ~730 orders a day lands in the "scaling" band
-  await page.locator("#planner input[type=range]").first().fill("600");
+  await page.locator("#plan-window input[type=range]").first().fill("600");
   await page.getByRole("button", { name: /Continue/ }).click();
   await page.getByRole("checkbox", { name: /Live tracking/ }).click();
   await page.getByRole("checkbox", { name: /Handling peaks/ }).click();
@@ -127,7 +136,7 @@ await test("planner: build a plan, share it, carry it into the contact form", as
   for (const s of ["Shipping & Last-Mile Delivery", "Warehousing & Inventory", "Real-Time Tracking & Support", "Manpower & Peak Support", "Dedicated Account Management", "Price quote", "Proof of delivery", "Live tracking", "Cash on delivery, on time", "ZATCA", "Licences"])
     assert.ok(result.includes(s), `missing ${s}`);
   assert.ok(!/Daily routes|Couriers on|peak-only|1 courier, every day/i.test(result), "no operating matrix in the client's result");
-  assert.ok(await page.locator("#planner [data-rate-card]").count() >= 0);
+  assert.ok(await page.locator("#plan-window [data-rate-card]").count() >= 0);
   assert.match(decodeURIComponent(page.url()), /[?&]plan=ecommerce~parcels\.storage~scaling~visibility\.peaks/);
   const wa = await page.getByRole("link", { name: /Send on WhatsApp/ }).getAttribute("href");
   assert.match(wa, /^https:\/\/wa\.me\/966578061556\?text=/);
@@ -149,7 +158,7 @@ await test("planner: priorities are capped at three", async () => {
   await page.getByRole("button", { name: /Continue/ }).click();
   for (const n of ["Fast execution", "On-time delivery", "Live tracking"])
     await page.getByRole("checkbox", { name: n }).click();
-  assert.equal(await page.locator('#planner [role=checkbox][aria-checked="true"]').count(), 3);
+  assert.equal(await page.locator('#plan-window [role=checkbox][aria-checked="true"]').count(), 3);
   assert.equal(await page.getByRole("checkbox", { name: "Shipment security" }).getAttribute("aria-disabled"), "true");
   await ctx.close();
 });
@@ -157,19 +166,19 @@ await test("planner: priorities are capped at three", async () => {
 await test("volume step: the quote follows the numbers, and no operating matrix is shown", async () => {
   const { page, ctx, errors } = await open("/en?persona=seller#planner");
   await page.getByRole("button", { name: /Continue/ }).click();
-  const quote = page.locator("#planner aside[data-rate-card]:visible");
+  const quote = page.locator("#plan-window aside[data-rate-card]:visible");
   await quote.waitFor();
   const before = await quote.innerText();
-  await page.locator("#planner").getByRole("radio", { name: "Across the Kingdom" }).click();
+  await page.locator("#plan-window").getByRole("radio", { name: "Across the Kingdom" }).click();
   assert.notEqual(await quote.innerText(), before, "the quote changes with where the orders go");
-  const text = await page.locator("#planner").innerText();
+  const text = await page.locator("#plan-window").innerText();
   const hit = text.match(/Daily routes|Couriers on|Peak-only|Calculated live/i);
   assert.ok(!hit, `routes and courier counts are not shown to the client (${hit})`);
   for (const s of ["Price quote", "Proof of delivery", "Live tracking", "Cash on delivery, on time"]) assert.ok(text.includes(s), `missing ${s}`);
   await page.getByRole("button", { name: /Continue/ }).click();
   await page.getByRole("button", { name: /Build my plan/ }).last().click();
-  await page.locator("#planner").getByRole("tab", { name: "Services" }).click();
-  assert.ok(await page.locator("#planner").getByText("Land Freight", { exact: true }).first().isVisible());
+  await page.locator("#plan-window").getByRole("tab", { name: "Services" }).click();
+  assert.ok(await page.locator("#plan-window").getByText("Land Freight", { exact: true }).first().isVisible());
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -191,35 +200,11 @@ await test("service landing pages: indexable, one h1, FAQ + Service schema, in s
   assert.equal((await fetch(`${BASE}/en/services/not-a-service`)).status, 404);
 });
 
-await test("red sea bands: no walk-in table, live approx cost per order, Sabya slot", async () => {
-  for (const lang of ["en", "ar"]) {
-    const { page, ctx, errors } = await open(`/${lang}`, { viewport: { width: 440, height: 900 } });
-    assert.equal(await page.locator("#network [data-rate-card]").count(), 0, `${lang}: no rate table in the network band`);
-    const sabya = await page.locator("#growth aside[data-rate-card]").last().locator("dd").allTextContents();
-    assert.deepEqual(sabya.map((t) => t.replace(/\D/g, "")), ["17", "28"], `${lang}: Sabya approx per order`);
-    assert.match(await page.locator("#growth h3").first().innerText(), /1,000/);
-    // price band: 120 intra-city = walk-in 33 → 3,960; 300 = 299 band 21 → 6,300
-    const panel = page.locator("#growth aside[data-rate-card]").first();
-    const slider = page.locator("#growth input[type=range]");
-    await slider.fill("120");
-    await page.waitForTimeout(900);
-    assert.equal(await panel.locator("[data-monthly]").getAttribute("data-monthly"), "3960", `${lang}: 120 × 33`);
-    await slider.fill("300");
-    await page.waitForTimeout(900);
-    assert.equal(await panel.locator("[data-monthly]").getAttribute("data-monthly"), "6300", `${lang}: 300 × 21`);
-    assert.match(await panel.getByRole("link").getAttribute("href"), /wa\.me\/966578061556/);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${lang}: no horizontal page scroll`);
-    assert.deepEqual(errors, []);
-    await ctx.close();
-  }
-});
-
-await test("experience: seller questions, 6-step roadmap, partner logos load", async () => {
+await test("experience: seller answers on the map, partner logos load", async () => {
   for (const lang of ["en", "ar"]) {
     const { page, ctx, errors } = await open(`/${lang}`);
-    assert.equal(await page.locator("#sellers .need-card").count(), 9, `${lang}: nine seller questions`);
-    assert.ok(await page.locator("#journey [role=tab]").count() >= 6, `${lang}: roadmap steps`);
-    await page.locator("#partners").scrollIntoViewIfNeeded();
+    assert.equal(await page.locator("#hero [data-stage-answers] li").count(), 9, `${lang}: nine seller answers across the four stages`);
+    await reach(page, "partners");
     await page.waitForTimeout(600);
     const logos = await page.locator("#partners img").evaluateAll((els) => els.map((e) => [e.getAttribute("alt"), e.complete && e.naturalWidth > 0]));
     assert.ok(logos.length >= 3, `${lang}: official partner logos present`);
@@ -229,30 +214,60 @@ await test("experience: seller questions, 6-step roadmap, partner logos load", a
   }
 });
 
-await test("roadmap: segment → steps → estimator → curated plan with approx cost per order", async () => {
+await test("one order on the map: the stage rail moves the hero through set up → settle", async () => {
   const { page, ctx, errors } = await open("/en");
-  const sec = page.locator("#journey");
-  await sec.scrollIntoViewIfNeeded();
-  await sec.getByRole("radio", { name: /Scaling SMEs/ }).first().click();
-  const stage = page.locator("#roadmap-stage");
-  await page.locator("#journey").getByRole("button", { name: "Next step" }).click();
-  await stage.getByText("We map your requirements").waitFor();
-  for (let k = 0; k < 4; k++) await page.locator("#journey").getByRole("button", { name: "Next step" }).click();
-  await stage.getByText("Testing & go-live").waitFor();
-  const est = page.locator("#estimator");
-  await est.locator("input[type=range]").nth(1).fill("40");
-  await est.getByRole("button", { name: "Generate my plan" }).click();
-  await est.getByText("Curated recommendation plan").waitFor();
-  const txt = await est.innerText();
-  // SME opens at 400 a day in Riyadh = 12,000 a month → intra-city card rate 21
-  assert.match(txt, /≈\s*SAR\s*21\b/, "approx cost per order from MSG's rate card");
-  assert.match(txt, /252,000 a month for 12,000 orders/);
-  assert.ok(!/Daily routes|Couriers, (normal|peak)|Operational assets/i.test(txt), "no operating matrix in the roadmap plan");
-  for (const s of ["Proof of delivery", "Live tracking", "Cash on delivery, on time"]) assert.ok(txt.includes(s), `plan covers ${s}`);
-  const wa = await est.getByRole("link", { name: /Get my quote on WhatsApp/ }).getAttribute("href");
-  assert.match(wa, /^https:\/\/wa\.me\/966578061556\?text=/);
-  await est.getByRole("button", { name: "Send plan to MSG" }).click();
-  await page.getByText("Your logistics plan is attached").waitFor();
+  await page.evaluate(() => sessionStorage.setItem("msg-intro", "1"));
+  await page.goto(`${BASE}/en#sellers`);
+  const rail = page.getByRole("navigation", { name: "One order through MSG" });
+  await rail.waitFor();
+  await page.locator('#hero [aria-current="step"]').waitFor({ timeout: 5000 });
+  assert.match(await page.locator('#hero [aria-current="step"]').innerText(), /Set up/);
+  // pressed from the keyboard (as keyboard visitors do): the hero keeps moving under a loaded test browser
+  await rail.getByRole("button", { name: /Settle/ }).focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector('#hero [aria-current="step"]')?.textContent?.includes("Settle"), null, { timeout: 5000 });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+await test("estimator: locked until sign-in, then welcomes and asks to help (answer reaches MSG)", async () => {
+  const { page, ctx, errors } = await open("/en");
+  const posts = [];
+  page.on("request", (r) => { if (r.url().endsWith("/api/lead") && r.method() === "POST") posts.push(JSON.parse(r.postData() || "{}")); });
+  const sec = page.locator("#estimate");
+  await reach(page, "estimate");
+  assert.ok(await sec.locator("#estimator").evaluate((el) => !!el.closest("[inert]")), "estimator is out of reach before sign-in");
+  await sec.getByRole("button", { name: "Open the estimator" }).click();
+  assert.ok(await sec.getByText("This field is required").first().isVisible(), "validation");
+  await page.fill("#est-name", "Test Seller");
+  await page.fill("#est-phone", "0551234567");
+  await page.check("#est-consent");
+  await sec.getByRole("button", { name: "Open the estimator" }).click();
+  await sec.getByText("Welcome, Test. We're happy to see you here.").waitFor();
+  assert.equal(await sec.locator("#estimator").evaluate((el) => !!el.closest("[inert]")), false, "estimator opens");
+  assert.equal(posts[0]?.interest, "estimator_signin");
+  assert.equal(posts[0]?.phone, "+966551234567");
+  await sec.getByRole("button", { name: "No thanks, I'll browse" }).click();
+  await sec.getByText("Need help later? Chat with MSG on WhatsApp.").waitFor();
+  await page.waitForTimeout(300);
+  assert.equal(posts[1]?.interest, "estimator_help_no");
+  // the same device goes straight in next time
+  await page.reload();
+  await reach(page, "estimate");
+  await page.locator("#estimate").getByText("Welcome, Test.", { exact: false }).waitFor();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+await test("peak control: the season ends on the record (outro), and hands back", async () => {
+  const { page, ctx, errors } = await open("/en");
+  const sec = page.locator("#enterprise");
+  await reach(page, "enterprise");
+  await sec.getByRole("button", { name: "Behind every peak" }).click();
+  await sec.getByText(/^The record(?: behind every peak|, and the people who keep it)\./).waitFor();
+  assert.ok(await sec.getByText("couriers on the network").isVisible());
+  await sec.getByRole("button", { name: "Replay the season" }).click();
+  await sec.getByText(/^The record(?: behind every peak|, and the people who keep it)\./).waitFor({ state: "detached" });
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -319,7 +334,9 @@ await test("mobile: no horizontal overflow, CTA bar appears after the hero", asy
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert.ok(over <= 0, `${lang}: horizontal overflow ${over}px`);
     await page.evaluate(() => window.scrollTo(0, window.innerHeight * 2));
-    await page.waitForTimeout(700);
+    // smooth scrolling eases toward the target: wait until the page is past the hero rather than a fixed time
+    await page.waitForFunction(() => window.scrollY > window.innerHeight * 0.8, null, { timeout: 5000 });
+    await page.waitForTimeout(400);
     assert.ok(await page.getByRole("link", { name: lang === "en" ? "Build my plan" : "ابنِ خطتك" }).last().isVisible());
     await ctx.close();
   }
@@ -336,21 +353,21 @@ await test("reduced motion: hero renders final state immediately", async () => {
 
 // Scroll until the route console is close enough for its lazy-loaded map to start.
 async function toConsole(page) {
-  await page.locator("#planner").scrollIntoViewIfNeeded();
+  await page.locator("#plan-window").waitFor();
   for (let k = 0; k < 12; k++) {
-    if (await page.locator("#planner .maplibregl-canvas, #planner canvas[role=img]").count()) break;
-    await page.evaluate(() => window.scrollBy(0, 450));
+    if (await page.locator("#plan-window .maplibregl-canvas, #plan-window canvas[role=img]").count()) break;
+    await page.evaluate(() => document.querySelector("#plan-window [data-lenis-prevent]").scrollBy(0, 450));
     await page.waitForTimeout(400);
   }
   // the map only animates while it is on screen, so bring it fully into view
-  await page.locator("#planner .maplibregl-canvas, #planner canvas[role=img]").first().scrollIntoViewIfNeeded();
+  await page.locator("#plan-window .maplibregl-canvas, #plan-window canvas[role=img]").first().scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
 }
 
 await test("route console: the camera flies the route on a real map (stand-in map services)", async () => {
-  const { page, ctx, errors } = await open("/en#planner", {}, installFakeMap);
+  const { page, ctx, errors } = await open("/en?build=1#planner", {}, installFakeMap);
   await toConsole(page);
-  const host = page.locator("#planner [data-cam]");
+  const host = page.locator("#plan-window [data-cam]");
   await host.waitFor({ state: "attached", timeout: 20000 });
   const read = async () => {
     const [lng, lat, zoom, bearing, pitch, beat] = (await host.getAttribute("data-cam")).split(",").map(Number);
@@ -362,10 +379,10 @@ await test("route console: the camera flies the route on a real map (stand-in ma
   assert.ok(Math.hypot(b.lng - a.lng, b.lat - a.lat) > 0.002, "the camera travels along the route");
   assert.ok(b.pitch >= 45, `tilted like a chase camera (pitch ${b.pitch})`);
   assert.ok(b.zoom > 13 && b.zoom < 17.5, `street-level zoom (${b.zoom})`);
-  const h = await page.locator("#planner .maplibregl-canvas").evaluate((c) => c.clientHeight);
+  const h = await page.locator("#plan-window .maplibregl-canvas").evaluate((c) => c.clientHeight);
   assert.ok(h > 330, `the map fills its box (${h}px tall)`);
   // choosing a step in the strip flies to it
-  await page.locator("#planner [data-beats] button").nth(2).click();
+  await page.locator("#plan-window [data-beats] button").nth(2).click();
   await page.waitForTimeout(1200);
   assert.equal((await read()).beat, 2);
   assert.ok(errors.filter((e) => !/GPU stall/.test(e)).length === 0, errors.join("\n"));
@@ -378,12 +395,12 @@ await test("route console: falls back to the flat map when the map services cann
   const page = await ctx.newPage();
   const crashed = [];
   page.on("pageerror", (e) => crashed.push(e.message));
-  await page.goto(BASE + "/en#planner", { waitUntil: "networkidle" });
+  await page.goto(BASE + "/en?build=1#planner", { waitUntil: "networkidle" });
   await toConsole(page);
-  await page.locator("#planner canvas[role=img]").waitFor({ state: "attached", timeout: 25000 });
-  assert.equal(await page.locator("#planner .maplibregl-canvas").count(), 0, "no broken map left behind");
-  await page.locator("#planner [data-beats] button").nth(1).click();
-  assert.equal(await page.locator("#planner [data-beats] button[aria-current=step]").count(), 1, "the steps still work");
+  await page.locator("#plan-window canvas[role=img]").waitFor({ state: "attached", timeout: 25000 });
+  assert.equal(await page.locator("#plan-window .maplibregl-canvas").count(), 0, "no broken map left behind");
+  await page.locator("#plan-window [data-beats] button").nth(1).click();
+  assert.equal(await page.locator("#plan-window [data-beats] button[aria-current=step]").count(), 1, "the steps still work");
   assert.deepEqual(crashed, []);
   await ctx.close();
 });
@@ -396,7 +413,7 @@ await test("live tracking: nothing is live until the driver approves, then the t
   for (const [lang, approve, waiting, liveTitle, liveSub] of cases) {
     const { page, ctx, errors } = await open(`/${lang}`);
     const sec = page.locator("#live-tracking");
-    await sec.scrollIntoViewIfNeeded();
+    await reach(page, "live-tracking");
     assert.ok(await sec.getByText(waiting).first().isVisible(), `${lang}: starts waiting`);
     assert.equal(await sec.getByText(liveSub).count(), 0, `${lang}: no live location before approval`);
     await sec.getByRole("button", { name: approve, exact: true }).click();
@@ -407,107 +424,212 @@ await test("live tracking: nothing is live until the driver approves, then the t
   }
 });
 
-await test("route: the rail follows the scroll, stops jump, ] and [ hop, the map opens and lands on a stop (en + ar)", async () => {
-  for (const [lang, mapName, closeName] of [["en", "Open the route map", "Close the route map"], ["ar", "افتح خريطة المسار", "أغلق خريطة المسار"]]) {
-    const { page, ctx, errors } = await open(`/${lang}`, { viewport: { width: 1920, height: 1000 }, reducedMotion: "reduce" });
-    const rail = page.getByRole("navigation").filter({ has: page.getByRole("button", { name: mapName }) });
-    await rail.waitFor({ state: "visible" });
-    const topOf = (id) => page.evaluate((i) => { let t = 0, e = document.getElementById(i); while (e) { t += e.offsetTop; e = e.offsetParent; } return t; }, id);
-    const here = () => rail.locator('[aria-current="location"]').getAttribute("aria-label");
-    const first = await here();
-    await page.evaluate((y) => window.scrollTo(0, y), (await topOf("planner")) - 64);
-    await page.waitForTimeout(300);
-    assert.notEqual(await here(), first, `${lang}: the rail moves with the scroll`);
-    await rail.getByRole("button").nth(1).click(); // first stop after the map button
-    await page.waitForTimeout(300);
-    assert.ok((await page.evaluate(() => scrollY)) <= 1, `${lang}: first stop is the top`);
-    await page.keyboard.press("]");
-    await page.waitForTimeout(300);
-    const live = await topOf("why"); // the stop after the start: why MSG
-    assert.ok(Math.abs((await page.evaluate(() => scrollY)) - (live - 64)) < 80, `${lang}: ] hops to the next stop`);
-    await page.keyboard.press("[");
-    await page.waitForTimeout(300);
-    assert.ok((await page.evaluate(() => scrollY)) <= 1, `${lang}: [ hops back`);
-    await page.keyboard.press("m");
-    const dlg = page.getByRole("dialog");
-    await dlg.waitFor({ state: "visible" });
-    assert.ok(await dlg.getByRole("button", { name: closeName }).isVisible(), `${lang}: map open`);
-    const lens = dlg.getByRole("radio").nth(3);
-    await lens.click();
-    assert.equal(await lens.getAttribute("aria-checked"), "true", `${lang}: lens chosen`);
-    await dlg.getByRole("button", { name: /fleet|الأسطول/i }).first().click();
-    await dlg.waitFor({ state: "detached" });
-    const fleet = await topOf("fleet");
-    assert.ok(Math.abs((await page.evaluate(() => scrollY)) - (fleet - 64)) < 80, `${lang}: landed on the chosen stop`);
-    assert.deepEqual(errors, []);
-    await ctx.close();
-  }
-});
-
-await test("deck: tabs, arrow keys, links and swipe pan between live tracking and the plan builder (en + ar)", async () => {
-  for (const [lang, live, plan] of [["en", /Live tracking/, /Build your plan/], ["ar", /التتبع المباشر/, /ابنِ خطتك/]]) {
+await test("book: one continuous page; the rail, #links, ] and [ and the back button move between chapters (en + ar)", async () => {
+  for (const [lang, rail] of [["en", "Chapters"], ["ar", "الفصول"]]) {
     const { page, ctx, errors } = await open(`/${lang}`, { reducedMotion: "reduce" });
-    const tabLive = page.locator("#deck").getByRole("tab", { name: live });
-    const tabPlan = page.locator("#deck").getByRole("tab", { name: plan });
-    assert.equal(await tabLive.getAttribute("aria-selected"), "true", `${lang}: opens on live tracking`);
-    assert.equal(await page.locator("#deck-panel-planner").getAttribute("inert"), "", `${lang}: the hidden panel is inert`);
-    await tabPlan.click();
-    await page.locator("#planner h3").first().waitFor({ state: "visible" });
-    assert.equal(await tabPlan.getAttribute("aria-selected"), "true");
-    assert.equal(await page.locator("#deck-panel-live-tracking").getAttribute("inert"), "", `${lang}: live panel inert now`);
-    await tabPlan.focus();
-    await page.keyboard.press(lang === "ar" ? "ArrowRight" : "ArrowLeft"); // back toward the first panel
-    assert.equal(await tabLive.getAttribute("aria-selected"), "true", `${lang}: arrow key pans back`);
-    // any link to the plan builder pans the deck
-    await page.getByRole("link", { name: /^Plan deliveries with live tracking|^خطّط|^خطط/ }).first().click().catch(() => {});
+    const opened = () => page.evaluate(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter);
+    const topOf = (sel) => page.locator(sel).evaluate((el) => el.getBoundingClientRect().top);
+    assert.equal(await page.locator("[data-chapter]").count(), 10, `${lang}: ten chapters in the HTML`);
+    assert.equal(await opened(), "hero", `${lang}: opens at the start`);
+    // one vertical page: every chapter is laid out, one under the other
+    const tops = await page.$$eval("[data-chapter]", (els) => els.map((e) => e.getBoundingClientRect().top + scrollY));
+    assert.ok(tops.every((t, i) => i === 0 || t > tops[i - 1]), `${lang}: chapters follow one another down the page`);
+    const nav = page.getByRole("navigation", { name: rail });
+    await nav.locator('a[href="#estimate"]').click();
+    await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "estimate");
+    assert.equal(await nav.locator('[aria-current="step"]').getAttribute("href"), "#estimate", `${lang}: the rail lights the current chapter`);
+    assert.ok(Math.abs((await topOf("#estimate")) - 64) < 90, `${lang}: lands at the chapter's top`);
+    await page.keyboard.press("]");
+    await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "planner");
+    await page.keyboard.press("[");
+    await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "estimate");
+    // a #link to a section deep in another chapter lands on the section
+    await page.evaluate(() => { const a = document.createElement("a"); a.href = "#perfmix"; a.id = "t-link"; a.textContent = "x"; document.querySelector("[data-current]").prepend(a); });
+    await page.evaluate(() => document.getElementById("t-link").click());
+    await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "why");
+    await page.waitForTimeout(400);
+    const top = await topOf("#perfmix");
+    assert.ok(Math.abs(top - 64) < 80, `${lang}: landed on the section (${top})`);
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "estimate");
     assert.deepEqual(errors, []);
     await ctx.close();
   }
 });
 
-await test("route: on a phone the progress button opens the route map and a stop lands", async () => {
-  const { page, ctx, errors } = await open("/en", { viewport: { width: 390, height: 844 }, reducedMotion: "reduce", isMobile: true, hasTouch: true });
-  await page.getByRole("button", { name: /^Open the route map/ }).click();
-  const dlg = page.getByRole("dialog");
-  await dlg.waitFor({ state: "visible" });
-  await dlg.getByRole("button", { name: /Go to Services/ }).click();
-  await dlg.waitFor({ state: "detached" });
-  const y = await page.evaluate(() => scrollY);
-  assert.ok(y > 1000, "moved down the page");
+await test("book: a shared link opens on its chapter, and the footer closes the page", async () => {
+  const { page, ctx, errors } = await open("/en#fleet", { reducedMotion: "reduce" });
+  await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "fleet");
+  assert.ok(Math.abs((await page.locator("#fleet").evaluate((el) => el.getBoundingClientRect().top)) - 64) < 90, "opens at the chapter");
+  const [contactBottom, footerTop] = await page.evaluate(() => [document.getElementById("contact").getBoundingClientRect().bottom, document.querySelector("footer").getBoundingClientRect().top]);
+  assert.ok(footerTop >= contactBottom - 1, "the footer comes after the last chapter");
+  await reach(page, "contact");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(300);
+  assert.ok(await page.locator("footer").isVisible(), "footer at the end");
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-await test("accessibility: axe-core finds no serious/critical violations (en + ar)", async () => {
+await test("book: on a phone the rail turns to a chapter, and the theme toggle switches to dark and remembers", async () => {
+  const { page, ctx, errors } = await open("/en", { viewport: { width: 390, height: 844 }, reducedMotion: "reduce", isMobile: true, hasTouch: true });
+  await page.getByRole("navigation", { name: "Chapters" }).locator('a[href="#services"], a[href="#why"]').first().click();
+  await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "why");
+  await page.getByRole("button", { name: "Dark theme" }).click();
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains("dark")), "dark on");
+  await page.reload({ waitUntil: "networkidle" });
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains("dark")), "dark remembered");
+  assert.equal(await page.getByRole("button", { name: "Dark theme" }).getAttribute("aria-pressed"), "true");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no horizontal page scroll");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+await test("search: any service-related keyword (en + ar, typos too) lands on the right MSG page, and nothing dead-ends", async () => {
+  const { page, ctx, errors } = await open("/en", { reducedMotion: "reduce" });
+  const ask = async (q) => {
+    await page.keyboard.press("/");
+    const box = page.getByRole("dialog").getByRole("searchbox");
+    await box.fill(q);
+    const items = await page.getByRole("dialog").locator("ul li a").allTextContents();
+    const msg = await page.getByRole("dialog").getByRole("status").count();
+    await page.keyboard.press("Escape");
+    return { first: items[0] || "", count: items.length, fallback: msg > 0 };
+  };
+  const expectFirst = [
+    ["courier company", /last-mile|courier|parcel/i], ["3PL", /e-commerce|online/i], ["shopify store", /e-commerce|online/i], ["warehouse", /warehous/i], ["wharehouse", /warehous/i],
+    ["trucking", /freight|road/i], ["hire drivers", /driver|manpower/i], ["telematics", /fleet/i], ["how much", /plan|price|quote/i], ["whatsapp", /contact|talk/i],
+  ];
+  for (const [q, re] of expectFirst) {
+    const r = await ask(q);
+    assert.ok(re.test(r.first), `"${q}" → "${r.first}"`);
+  }
+  const none = await ask("zzqxv blorp");
+  assert.ok(none.fallback && none.count >= 2, "an unknown word still offers the plan builder and contact");
+  const many = await ask("best courier company in jeddah");
+  assert.ok(many.count >= 1 && !many.fallback, "extra words and cities do not hide the match");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+
+  const ar = await open("/ar", { reducedMotion: "reduce" });
+  const askAr = async (q) => {
+    await ar.page.keyboard.press("/");
+    await ar.page.getByRole("dialog").getByRole("searchbox").fill(q);
+    const items = await ar.page.getByRole("dialog").locator("ul li a").allTextContents();
+    await ar.page.keyboard.press("Escape");
+    return items[0] || "";
+  };
+  for (const [q, re] of [["شركة توصيل", /توصيل/], ["مستودعات", /تخزين|مستودع/], ["اسطول", /أسطول|أساطيل|الأسطول/], ["سائقين", /مناديب|سائق|عمال|قوى/]]) {
+    const first = await askAr(q);
+    assert.ok(re.test(first), `"${q}" → "${first}"`);
+  }
+  assert.deepEqual(ar.errors, []);
+  await ar.ctx.close();
+});
+
+await test("perfmix: MSG's launch of its own store follows Why MSG, links out safely, and its pictures load (en + ar)", async () => {
   for (const lang of ["en", "ar"]) {
-    // with the stand-in map services, so the audit covers the real-map version of the route console
-    const { page, ctx } = await open(`/${lang}`, { reducedMotion: "reduce" }, installFakeMap);
-    for (let y = 0; y < 16000; y += 800) { await page.evaluate((yy) => window.scrollTo(0, yy), y); await page.waitForTimeout(60); }
-    await page.waitForTimeout(800); // let header/theme transitions settle before sampling colours
-    await page.addScriptTag({ content: AXE });
-    const res = await page.evaluate(async () =>
-      // eslint-disable-next-line no-undef
-      (await axe.run(document, { resultTypes: ["violations"] })).violations.map((v) => ({
-        id: v.id, impact: v.impact, n: v.nodes.length,
-        nodes: v.nodes.slice(0, 20).map((n) => n.target.join(" ") + " :: " + (n.any?.[0]?.message || "").slice(0, 110)),
-      })),
-    );
-    // and once more with the route map open
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.keyboard.press("m");
-    await page.getByRole("dialog").waitFor({ state: "visible" });
-    await page.waitForTimeout(500);
-    const withMap = await page.evaluate(async () =>
-      // eslint-disable-next-line no-undef
-      (await axe.run(document.querySelector('[role="dialog"]'), { resultTypes: ["violations"] })).violations.map((v) => ({
-        id: v.id, impact: v.impact, n: v.nodes.length, nodes: v.nodes.slice(0, 10).map((n) => n.target.join(" ")),
-      })),
-    );
-    res.push(...withMap);
-    const serious = res.filter((v) => v.impact === "serious" || v.impact === "critical");
-    if (res.length) console.log(`  axe ${lang}:`, JSON.stringify(res, null, 1));
-    assert.equal(serious.length, 0, `${lang}: ${serious.map((v) => v.id).join(", ")}`);
+    const { page, ctx, errors } = await open(`/${lang}#perfmix`, { reducedMotion: "reduce" });
+    assert.equal(await page.evaluate(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter), "why", "#perfmix sits in the Why MSG chapter");
+    const links = await page.locator("#perfmix a").evaluateAll((as) => as.map((a) => ({ href: a.href, rel: a.rel, target: a.target })));
+    assert.equal(new Set(links.map((l) => l.href.replace(/\/$/, ""))).size, 4, "the store link and three collections");
+    for (const l of links) {
+      assert.ok(l.href.startsWith("https://perfmix.com"), l.href);
+      assert.ok(l.target === "_blank" && /noopener/.test(l.rel), "external links open in a new tab, noopener");
+    }
+    await page.locator("#perfmix img").last().scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => [...document.querySelectorAll("#perfmix img")].every((i) => i.complete && i.naturalWidth > 0));
+    assert.ok(!/free shipping|P90|شحن مجاني/i.test(await page.locator("#perfmix").innerText()), "the store's promotion is not repeated");
+    assert.deepEqual(errors, []);
     await ctx.close();
+  }
+});
+
+await test("company profile: the dawn, the day, the network, the scale and a WhatsApp hand-off, in both languages", async () => {
+  for (const lang of ["en", "ar"]) {
+    const { page, ctx, errors } = await open(`/${lang}/company-profile`);
+    assert.equal(await page.locator("h1").count(), 1, `${lang}: one h1`);
+    assert.match(await page.locator("h1").innerText(), /HORIZONS/);
+    for (const id of ["top", "day", "network", "paths", "scale", "contact"]) assert.equal(await page.locator(`#${id}`).count(), 1, `${lang}: #${id}`);
+    // scroll through: the map draws, the figures count to their values from facts.ts
+    await page.locator("#network").scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(2600);
+    assert.match(await page.locator("#scale dl").innerText(), /1,000/, `${lang}: couriers counted`);
+    await page.locator("#contact button[type=submit]").click();
+    assert.ok((await page.locator("#pf-status").innerText()).length > 0, `${lang}: the form asks for a name and company`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  const pdf = await fetch(BASE + "/media/profile/MSG-Horizons-Company-Profile-EN.pdf");
+  assert.equal(pdf.status, 200, "the PDF is served");
+});
+
+await test("company profile deck: pages turn by key, the counter follows, and the PDF links resolve", async () => {
+  const { page, ctx, errors } = await open("/en/company-profile/deck");
+  const counter = (n) => page.locator('nav [aria-live="polite"]', { hasText: `${n} / 10` }).waitFor();
+  await counter("01");
+  await page.keyboard.press("PageDown");
+  await counter("02");
+  await page.waitForTimeout(1300);
+  await page.keyboard.press("PageDown");
+  await counter("03");
+  const href = await page.getByRole("link", { name: "Download PDF" }).getAttribute("href");
+  assert.equal((await fetch(BASE + href)).status, 200);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+await test("performance: few film-filled headings at once, none on a weak device, and later chapters' photos wait", async () => {
+  const seen = [];
+  const full = await open("/en?perf=full", { reducedMotion: "no-preference" });
+  full.page.on("response", (r) => /\.(webp|jpg|png)/.test(r.url()) && seen.push(r.url()));
+  await full.page.reload({ waitUntil: "networkidle" });
+  await full.page.waitForTimeout(2500);
+  const drawn = await full.page.evaluate(() => document.querySelectorAll("[data-masked]").length);
+  assert.ok(drawn <= 4, `at most 4 headings filled with the film at once, saw ${drawn}`);
+  assert.ok(!seen.some((u) => /land-freight-truck|photos\/|hub-racks/.test(u)), `photos of chapters nobody opened are not fetched: ${seen.filter((u) => /land-freight-truck|photos\/|hub-racks/.test(u)).join(", ")}`);
+  assert.ok(seen.length <= 14, `first load fetches ${seen.length} images`);
+  await full.ctx.close();
+
+  const low = await open("/en?perf=low", { reducedMotion: "no-preference" });
+  await low.page.waitForTimeout(2500);
+  assert.equal(await low.page.evaluate(() => document.documentElement.dataset.perf), "low");
+  assert.equal(await low.page.evaluate(() => document.querySelectorAll("[data-masked], .masked-heading").length), 0, "plain headings on a weak device");
+  assert.ok((await low.page.evaluate(() => document.querySelectorAll(".light-rays canvas, .rays-backdrop canvas").length)) <= 1, "at most the still backdrop");
+  assert.ok(await low.page.getByRole("heading", { level: 1 }).first().isVisible(), "the heading text is plainly there");
+  await low.ctx.close();
+});
+
+await test("accessibility: axe-core finds no serious/critical violations in any chapter (en + ar, light + dark)", async () => {
+  for (const lang of ["en", "ar"]) {
+    for (const colorScheme of ["light", "dark"]) {
+      // with the stand-in map services, so the audit covers the real-map version of the route console
+      const { page, ctx } = await open(`/${lang}`, { reducedMotion: "reduce", colorScheme }, installFakeMap);
+      await page.addScriptTag({ content: AXE });
+      const res = [];
+      const ids = await page.$$eval("[data-chapter]", (els) => els.map((e) => e.dataset.chapter));
+      for (const id of ids) {
+        await page.evaluate((i) => window.dispatchEvent(new CustomEvent("msg-book-go", { detail: { id: i, immediate: true } })), id);
+        await page.waitForTimeout(300);
+        const h = await page.evaluate(() => document.documentElement.scrollHeight);
+        for (let y = 0; y < h; y += 800) { await page.evaluate((yy) => window.scrollTo(0, yy), y); await page.waitForTimeout(60); }
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(1000); // let header/theme transitions settle before sampling colours
+        const v = await page.evaluate(async () =>
+          // eslint-disable-next-line no-undef
+          (await axe.run(document, { resultTypes: ["violations"] })).violations.map((v) => ({
+            id: v.id, impact: v.impact, n: v.nodes.length,
+            nodes: v.nodes.slice(0, 20).map((n) => n.target.join(" ") + " :: " + (n.any?.[0]?.message || "").slice(0, 110)),
+          })),
+        );
+        res.push(...v.map((x) => ({ chapter: id, ...x })));
+      }
+      const serious = res.filter((v) => v.impact === "serious" || v.impact === "critical");
+      if (res.length) console.log(`  axe ${lang} ${colorScheme}:`, JSON.stringify(res, null, 1));
+      assert.equal(serious.length, 0, `${lang} ${colorScheme}: ${[...new Set(serious.map((v) => v.chapter + ":" + v.id))].join(", ")}`);
+      await ctx.close();
+    }
   }
 });
 

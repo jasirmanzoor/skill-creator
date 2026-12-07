@@ -18,12 +18,12 @@ export default function Footer({ t, lang }: { t: Dictionary; lang: Locale }) {
   const f = t.footer;
   const year = new Date().getFullYear();
   return (
-    <footer data-theme="dark" className="border-t border-white/10 bg-night pb-28 pt-16 text-white lg:pb-12">
+    <footer data-theme="dark" className="push-shift border-t border-white/10 bg-night pb-28 pt-16 text-white lg:pb-12">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div>
           <Logo inverted />
           <p className="mt-4 max-w-sm text-white/65">{f.tagline}</p>
-          <p className="mt-2 text-sm text-white/45">{facts.nameAr}</p>
+          <p className="mt-2 text-sm text-white/60">{facts.nameAr}</p>
         </div>
 
         <nav aria-label={f.services}>
@@ -50,6 +50,12 @@ export default function Footer({ t, lang }: { t: Dictionary; lang: Locale }) {
               </li>
             ))}
             <li>
+              <a className="inline-flex min-h-11 items-center hover:text-white" href={facts.ownStore.url} target="_blank" rel="noopener">
+                {lang === "ar" ? facts.ownStore.nameAr : facts.ownStore.name}
+                <span className="sr-only"> ({lang === "ar" ? "يفتح في تبويب جديد" : "opens in a new tab"})</span>
+              </a>
+            </li>
+            <li>
               <a className="inline-flex min-h-11 items-center hover:text-white" href={`/${lang === "en" ? "ar" : "en"}`} hrefLang={lang === "en" ? "ar" : "en"}>
                 {t.nav.langSwitch}
               </a>
@@ -63,6 +69,11 @@ export default function Footer({ t, lang }: { t: Dictionary; lang: Locale }) {
             <li>
               <a className="inline-flex min-h-11 items-center hover:text-white" href={`tel:${facts.contact.phoneE164}`}>
                 {facts.contact.phoneDisplay}
+              </a>
+            </li>
+            <li>
+              <a className="inline-flex min-h-11 items-center hover:text-white" href={`tel:${facts.contact.phone2E164}`} dir="ltr">
+                {facts.contact.phone2Display}
               </a>
             </li>
             <li>
@@ -90,8 +101,13 @@ export default function Footer({ t, lang }: { t: Dictionary; lang: Locale }) {
           </dl>
         </div>
       </div>
-      <div className="mx-auto mt-12 max-w-7xl border-t border-white/10 px-5 pt-6 text-xs text-white/45 lg:px-8">
+      <div className="mx-auto mt-12 max-w-7xl border-t border-white/10 px-5 pt-6 text-xs text-white/60 lg:px-8">
         © <span className="num">{year}</span> {facts.legalName}. {f.rights}
+        <span className="mt-2 block">
+          {lang === "ar" ? "مكونات الواجهة مستوحاة من " : "Interface components after "}
+          <a href="https://skiper-ui.com" target="_blank" rel="noopener noreferrer" className="underline decoration-white/25 hover:text-white">Skiper UI</a>
+          {lang === "ar" ? "، وشريط الفصول من مكوّن Timeline Slider لـ Matthias Ölschlegel." : ", and the chapter rail after the Timeline Slider by Matthias Ölschlegel."}
+        </span>
       </div>
     </footer>
   );
