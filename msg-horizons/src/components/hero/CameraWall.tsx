@@ -20,7 +20,7 @@ const CAMS: Cam[] = [
   { id: "SORTING", n: "04", src: "/media/msg/hub-sorting.webp", pos: "50% 55%", label: { en: "Sabya hub · Sorting", ar: "مركز صبيا · الفرز" }, feed: process.env.NEXT_PUBLIC_CAM_SORTING },
 ];
 const OUTLET = process.env.NEXT_PUBLIC_CAM_OUTLET;
-if (OUTLET) CAMS.push({ id: "OUTLET", n: "05", src: "/media/msg/hub-floor.webp", pos: "50% 50%", label: { en: "MSG outlet · Counter", ar: "منفذ ام اس جي · الكاونتر" }, feed: OUTLET });
+if (OUTLET) CAMS.push({ id: "OUTLET", n: "05", src: "/media/msg/outlet-counter.webp", pos: "50% 50%", label: { en: "MSG outlet · Counter", ar: "منفذ ام اس جي · الكاونتر" }, feed: OUTLET });
 
 /** which camera each stage of one order watches: set up → entrance, store → racks, deliver → floor, settle → sorting */
 const FOR_STAGE = ["ENTRANCE", "RACKS", "FLOOR", "SORTING"];

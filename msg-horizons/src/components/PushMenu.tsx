@@ -20,7 +20,7 @@ import { PLATE as OPENER_PLATE } from "./book/Opener";
 export const PLATE: Record<string, { src: string; pos: string; srcAr?: string }> = {
   ...OPENER_PLATE,
   hero: { src: "/media/msg/hub-open.webp", pos: "50% 55%" },
-  profile: { src: "/media/msg/facade-sky.jpg", pos: "50% 50%" },
+  profile: { src: "/media/msg/outlet-counter.webp", pos: "50% 50%" },
 };
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";

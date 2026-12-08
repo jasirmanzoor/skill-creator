@@ -12,7 +12,6 @@ import Services from "@/components/sections/Services";
 import Fleet from "@/components/sections/Fleet";
 import Enterprise from "@/components/sections/Enterprise";
 import Proof from "@/components/sections/Proof";
-import Gallery from "@/components/sections/Gallery";
 import ProfileBook from "@/components/sections/ProfileBook";
 import Contact from "@/components/sections/Contact";
 import Footer from "@/components/Footer";
@@ -57,7 +56,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         {c(5, <Stage><Planner t={t} lang={lang} /></Stage>)}
         {c(6, <>
           <Depth><Fleet t={t} lang={lang} /></Depth>
-          <Depth><Gallery t={t} lang={lang} /></Depth>
         </>)}
         {c(7, <>
           <Depth><Proof t={t} /></Depth>

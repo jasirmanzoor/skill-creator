@@ -709,7 +709,8 @@ function oldSeg(o) {
 
 /* ======================= 22.45-28 s: the fleet, on the helix ======================= */
 // src/content/scenes.ts msgFleet; the helix after ui/HelixSpiral (radius, gap, tilt, scale, blur as the site's)
-const FLEET = [["fleet-hub-front", "Five vans, ready at the hub"], ["fleet-hub-side", "At the hub entrance"], ["fleet-hub-row", "The fleet, lined up"], ["fleet-hub", "Refrigerated vans at the hub"], ["fleet-yard", "In the covered yard"], ["hub-facade-day", "The Sabya hub"], ["hub-team-scan", "Scanned on the racks"], ["outlet-counter", "The MSG outlet"]];
+// eight different pictures, none of them used anywhere else in the film
+const FLEET = [[PHOTO("fleet-hub-front"), "Five vans, ready at the hub"], [PHOTO("fleet-yard"), "In the covered yard"], ["/media/illustrative/van-leaving.webp", "Out of the gate, onto the route"], ["/media/photos/van-road.webp", "On the road across the city"], [PHOTO("land-freight-truck"), "Long haul, between regions"], ["/media/photos/van-desert.webp", "On the road out of town"], [PHOTO("hub-aisles"), "Inside the hub, between the racks"], [PHOTO("hub-open"), "The Sabya hub"]];
 const FC = [960, 470], CW = 500, CHH = 330, FWF = CW * 1.2 + 24, FHF = CHH * 1.2 + 24;
 const fleetSteps = (t) => { let p = 0; for (let k = 0; k < 7; k++) p += springO(t, 24.0 + k * 0.5, 17, 0.8); return p; };
 function fleet(t) {
@@ -730,7 +731,7 @@ function fleet(t) {
     const tl = (c.tilt * Math.PI) / 180, m = [Math.cos(tl) * c.sc, -Math.sin(tl) * 0.14 * c.sc, 0, c.sc];
     out.push(`<g transform="translate(${f1(FC[0] + c.x)} ${f1(FC[1] + c.y)}) matrix(${m.map((v) => v.toFixed(4)).join(" ")} 0 0)" opacity="${c.op.toFixed(3)}" ${blur(c.bl + Math.abs(vx) * (c.dist < 1 ? 1 : 0.4), c.bl)}>`);
     out.push(`<g ${clipRR(-cw / 2, -ch / 2, cw, ch, 20)}>`);
-    img(PHOTO(FLEET[c.i][0]), -CW / 2, -CHH / 2, CW, CHH);
+    img(FLEET[c.i][0], -CW / 2, -CHH / 2, CW, CHH);
     out.push("</g></g>");
   }
   // the dot is the ring round the photo in front
@@ -774,11 +775,12 @@ function licences(t) {
 const PSTEPS = [["Stored", "Stock on MSG's racks at the hub"], ["Packed", "Picked and packed by MSG's crews"], ["Delivered", "MSG's own vans and drivers"], ["Tracked & paid", "Live tracking, cash collected"]];
 const PN = [516, 812, 1108, 1404].map((x) => [x, 304]);
 const ARC = [
-  ["/media/perfmix/mens.webp", "Perfmix", "Men's perfumes", 1, "One of Perfmix's collections, stocked, packed and delivered by MSG."],
-  [PHOTO("hub-racks"), "MSG hub", "On MSG's racks"], ["/media/perfmix/unisex.webp", "Perfmix", "Unisex perfumes", 1], [PHOTO("hub-team-scan"), "MSG crews", "Picked and packed"],
-  ["/media/perfmix/alternatives.webp", "Perfmix", "Perfume alternatives", 1], [PHOTO("fleet-hub-side"), "MSG fleet", "Out with MSG's vans"], [PHOTO("outlet-counter"), "MSG outlet", "Licensed from day one"],
+  ["/media/perfmix/womens.webp", "Perfmix", "Women's perfumes", 1, "One of Perfmix's collections, stocked, packed and delivered by MSG."],
+  [PHOTO("hub-room"), "MSG hub", "On MSG's racks"], ["/media/perfmix/unisex.webp", "Perfmix", "Unisex perfumes", 1], [PHOTO("hub-team-scan"), "MSG crews", "Picked and packed"],
+  ["/media/perfmix/alternatives.webp", "Perfmix", "Perfume alternatives", 1], ["/media/illustrative/dispatch-loading.webp", "MSG fleet", "Out with MSG's vans"],
+  ["/media/perfmix/testers.webp", "Perfmix", "Perfume testers", 1], [PHOTO("outlet-counter"), "MSG outlet", "Licensed from day one"],
 ];
-const AW = 300, AH = 408, AR = 1700, ASTEP = 324, ATOP = 452, ACOUNT = 14;
+const AW = 300, AH = 408, AR = 1700, ASTEP = 324, ATOP = 452, ACOUNT = 8; // eight cards, eight pictures: none shows twice
 const pmPush = (t) => pushFrom(t, 31.9);
 const arcOff = (t) => -170 * (1 - expoOut(seg(t, 34.0, 35.3)));
 const arcGrow = (t) => expoOut(seg(t, 34.25, 34.8));
@@ -935,7 +937,7 @@ function perfBrowser(t) {
 }
 
 // then the backend: four steps, one per second, the dot hopping from card to card
-const BSTEPS = [["Stored", "Stock on MSG's racks at the hub", PHOTO("hub-racks")], ["Packed", "Picked and packed by MSG's crews", PHOTO("hub-team-scan")], ["Delivered", "MSG's own vans and drivers", PHOTO("fleet-hub-side")], ["Tracked & paid", "Live tracking, cash collected", null]];
+const BSTEPS = [["Stored", "Stock on MSG's racks at the hub", PHOTO("hub-racks")], ["Packed", "Picked and packed by MSG's crews", "/media/photos/sorting.webp"], ["Delivered", "MSG's own vans and drivers", "/media/photos/courier-route.webp"], ["Tracked & paid", "Live tracking, cash collected", null]];
 const BCW = 372, BCH = 470, BGAP = 40, BX0 = 156, BY0 = 330;
 const bcx = (i) => BX0 + BCW / 2 + i * (BCW + BGAP);
 const BDP = (i) => [bcx(i) - BCW / 2 + 46, BY0 + 250]; // the badge on each photo's lower edge, where the dot parks
@@ -1240,9 +1242,122 @@ function drawCur60(t) {
 }
 
 /* ======================= the frame ======================= */
-function seek(t) {
-  t = clamp(t, 0, 72);
-  out = []; defs = []; FIL = new Map(); clipN = 0;
+/* ======================= 35.5-44.1 s: Perfmix's home page, section by section, full screen ======================= */
+// The click on the Women's card opens the store's home page: its section banners, one after another, each wiping in
+// over the last while the camera pans across it, from the bottles to the store's own title. The last, Men's, settles
+// into the browser, on the men's category. The banners are the store's own (perfmix.com, home page).
+const SHF = 8; // the browser, and everything after it, plays 8 s later than before
+const BANS = [
+  ["womens", "Women's perfumes", "Stored on MSG's racks, counted and ready to pick."],
+  ["unisex", "Unisex perfumes", "Scanned, picked and packed by MSG's crews."],
+  ["sets", "Perfume sets", "Out with MSG's own vans and in-house drivers."],
+  ["childrens", "Children's perfumes", "Tracked live to the door, cash on delivery collected."],
+  ["mens", "Men's perfumes", "Every collection, one MSG line behind it."],
+];
+const BT = [35.5, 37.0, 38.5, 40.0, 41.5, 43.5]; // each banner's start; the window settles over 43.5-44.1
+const BEND = 44.1, BRAT = 1440 / 685, WHIP = 0.44, FULL = { x: 0, y: 0, w: 1920, h: 1080 };
+/** banner k drawn into rect R: q pans it (0 the bottles at the left edge, 1 the title at the right), z zooms it */
+function banDraw(k, R, q, z) {
+  const h = Math.max(R.h, R.w / BRAT) * z, w = h * BRAT;
+  img(`/media/perfmix/${BANS[k][0]}.webp`, R.x - q * (w - R.w), R.y + (R.h - h) * 0.5, w, h, "none");
+}
+/** banner k's own camera: a pan across, a slow zoom out, a little roll that settles */
+function banCam(k, t) {
+  const a = k === 0 ? 36.0 : BT[k] - WHIP / 2, b = BT[k + 1] + WHIP / 2, u = clamp((t - a) / (b - a), 0, 1);
+  const e = u * u * (3 - 2 * u) * 0.7 + u * 0.3;
+  return { q: lerp(0.02, 0.98, e), z: lerp(1.2, 1.06, e), r: lerp(k % 2 ? 1.2 : -1.2, k % 2 ? -0.5 : 0.5, e) };
+}
+function banLayer(k, t, o) {
+  const c = banCam(k, t), s = (o.s ?? 1) * 1.05;
+  out.push(`<g transform="translate(${f1(960 + (o.dx || 0))} ${f1(540 + (o.dy || 0))}) rotate(${(c.r + (o.rot || 0)).toFixed(3)}) scale(${s.toFixed(4)}) translate(-960 -540)" ${o.op !== undefined && o.op < 1 ? `opacity="${Math.max(0, o.op).toFixed(3)}"` : ""} ${camBlur(o.bx || 0, o.by || 0)}>`);
+  RR(-60, -60, 2040, 1200, 0, WHITE);
+  banDraw(k, FULL, c.q, c.z);
+  out.push("</g>");
+}
+/** the whip from banner k-1 to banner k: across, up, across with a roll, then a zoom through */
+function banWhip(k, t) {
+  const t0 = BT[k] - WHIP / 2, e = expoInOut(seg(t, t0, t0 + WHIP)), e0 = expoInOut(seg(t - DT, t0, t0 + WHIP)), d = Math.abs(e - e0);
+  if (k === 1 || k === 3) {
+    const roll = k === 3 ? 7 : 0, bx = d * 1920 * 0.12;
+    banLayer(k - 1, t, { dx: -1920 * e, rot: -roll * e, bx });
+    banLayer(k, t, { dx: 1920 * (1 - e), rot: roll * (1 - e), bx });
+    if (e > 0.02 && e < 0.98) { out.push(`<g ${camBlur(bx * 1.5, 0)}>`); RR(1920 * (1 - e) - 5, -20, 10, 1120, 0, ACC, null, 1, 'fill-opacity="0.85"'); out.push("</g>"); }
+  } else if (k === 2) {
+    const by = d * 1080 * 0.14;
+    banLayer(k - 1, t, { dy: -1080 * e, by });
+    banLayer(k, t, { dy: 1080 * (1 - e), by });
+    if (e > 0.02 && e < 0.98) { out.push(`<g ${camBlur(0, by * 1.5)}>`); RR(-20, 1080 * (1 - e) - 5, 1960, 10, 0, ACC, null, 1, 'fill-opacity="0.85"'); out.push("</g>"); }
+  } else {
+    const b = d * 60;
+    banLayer(k - 1, t, { s: 1 + 1.5 * e, op: 1 - expoIn(seg(t, t0, t0 + WHIP * 0.8)), bx: b, by: b });
+    banLayer(k, t, { s: 0.72 + 0.28 * e, op: Math.min(1, e * 2.2), bx: b * 0.6, by: b * 0.6 });
+  }
+}
+/** the caption card, lower left: the store, the section, and the part MSG runs */
+function banCaption(t) {
+  BANS.forEach(([, title, step], k) => {
+    const tIn = k === 0 ? 36.1 : BT[k] + WHIP / 2 + 0.02, tOut = k < 4 ? BT[k + 1] - WHIP / 2 - 0.22 : 43.3;
+    const cu = expoOut(seg(t, tIn, tIn + 0.35)) * (1 - expoIn(seg(t, tOut, tOut + 0.22)));
+    if (cu <= 0.002) return;
+    const x = 96, y = 718 + (1 - cu) * 40, w = 700, h = 270;
+    out.push(`<g opacity="${cu.toFixed(3)}">`);
+    RR(x, y, w, h, 30, "#0B1730", WHITE, 1.2, 'fill-opacity="0.9" stroke-opacity="0.12"');
+    out.push("</g>");
+    riseT(t, tIn + 0.04, tOut, x + 40, y + 58, `PERFMIX  ·  0${k + 1} / 05`, 17, ACC, 600, 'letter-spacing="4"');
+    riseT(t, tIn + 0.08, tOut, x + 38, y + 130, title, 58, WHITE, 600, 'letter-spacing="-1.5"');
+    riseG(t, tIn + 0.14, tOut, x + 10, y + 158, w - 20, 40, () => { T(x + 40, y + 186, "MSG runs:", 24, ACC, 600); T(x + 40 + tw("MSG runs: ", 24, 600), y + 186, step, 24, SILVER, 500); });
+    if (cu > 0.01) {
+      out.push(`<g opacity="${cu.toFixed(3)}">`);
+      for (let j = 0; j < 5; j++) {
+        const px = x + 40 + j * 126, fill = clamp((t - (j === 0 ? 36.0 : BT[j])) / ((j < 4 ? BT[j + 1] : 43.5) - (j === 0 ? 36.0 : BT[j])), 0, 1);
+        RR(px, y + 226, 114, 6, 3, WHITE, null, 1, 'fill-opacity="0.2"');
+        if (fill > 0) RR(px, y + 226, 114 * fill, 6, 3, ACC);
+      }
+      out.push("</g>");
+    }
+  });
+}
+function showcase(t) {
+  if (t < 36.0) {
+    // the Women's card opens to the whole screen over the store's front, frozen at the click
+    scene(35.5);
+    const u = expoInOut(seg(t, 35.5, 36.0)), u0 = expoInOut(seg(t - DT, 35.5, 36.0));
+    const c0 = arcCard(0, 35.5), pc = pmPush(35.5), cc = PP(pc, [c0.cx, c0.cy]), sw = AW * c0.sc * pc, sh = AH * c0.sc * pc;
+    const R = { x: lerp(cc[0] - sw / 2, 0, u), y: lerp(cc[1] - sh / 2, 0, u), w: lerp(sw, 1920, u), h: lerp(sh, 1080, u) };
+    const bl = (u - u0) * 260;
+    out.push(`<g ${clipRR(R.x, R.y, R.w, R.h, lerp(22 * pc, 0, u))}>`);
+    RR(R.x, R.y, R.w, R.h, 0, WHITE);
+    out.push(`<g transform="translate(960 540) rotate(${lerp(0, -1.2, u).toFixed(3)}) scale(${lerp(1, 1.05, u).toFixed(4)}) translate(-960 -540)" ${camBlur(bl, bl * 0.6)}>`);
+    banDraw(0, R, lerp(0, 0.02, u), lerp(1, 1.2, u));
+    out.push("</g></g>");
+    return;
+  }
+  if (t >= BT[5]) {
+    // Men's settles into the browser, onto the men's category
+    scene(36.1);
+    const v = expoInOut(seg(t, BT[5], BEND)), op = 1 - seg(t, BT[5] + 0.32, BEND);
+    if (op <= 0) return;
+    const R = { x: lerp(0, WIN.x, v), y: lerp(0, WIN.y, v), w: lerp(1920, WIN.w, v), h: lerp(1080, WIN.h, v) };
+    const c = banCam(4, t);
+    out.push(`<g opacity="${op.toFixed(3)}" ${clipRR(R.x, R.y, R.w, R.h, lerp(0, 18, v))}>`);
+    RR(R.x, R.y, R.w, R.h, 0, WHITE);
+    banDraw(4, R, c.q, c.z);
+    out.push("</g>");
+    return;
+  }
+  RR(0, 0, W, H, 0, WHITE); // the store's page is white: nothing dark shows round a moving banner
+  // a handheld drift over the whole run
+  out.push(`<g transform="translate(${f1(7 * Math.sin(t * 1.6))} ${f1(5 * Math.sin(t * 2.2 + 1))})">`);
+  let k = 0;
+  while (k < 4 && t >= BT[k + 1] - WHIP / 2) k++;
+  if (k > 0 && t < BT[k] + WHIP / 2) banWhip(k, t);
+  else banLayer(k, t, {});
+  out.push("</g>");
+  banCaption(t);
+}
+
+/** the film before the showcase was added: t in its own time */
+function scene(t) {
   RR(0, 0, W, H, 0, PITCH);
   hookScene(t);
   whoScene(t);
@@ -1258,11 +1373,18 @@ function seek(t) {
   if (t - SH >= 50.5) endCard2(t - SH);
   dotS(t);
   drawCur60(t);
+}
+function seek(t) {
+  t = clamp(t, 0, 80);
+  out = []; defs = []; FIL = new Map(); clipN = 0;
+  if (t < 35.5) scene(t);
+  else if (t < BEND) showcase(t);
+  else scene(t - SHF);
   svg.innerHTML = `<defs>${[...FIL.values()].join("")}${defs.join("")}</defs>${out.join("")}`;
 }
 
 window.seek = seek;
-window.LEN = 72;
+window.LEN = 80;
 window.seekDecoded = async (t) => {
   seek(t);
   const ims = [...svg.querySelectorAll("image")];
@@ -1275,7 +1397,7 @@ window.ready = (async () => {
   layoutHook2(); layoutWho();
   QUOTE = [...wrapM("Turning strategy into action.", 30, 600, 332).map((l) => [l, WHITE]), ...wrapM("Delivering excellence every day.", 30, 600, 332).map((l) => [l, SILVER])];
   // every photo, decoded once before the first frame
-  const urls = [...FLEET.map((f) => PHOTO(f[0])), ...LICS.map((id) => `/media/licences/${id}.webp`), ...ARC.map((a) => a[0]), "/media/perfmix/wordmark.png", "/leadership/coo.jpg", "/site/cat.jpg", "/site/prod.jpg", "/site/added.jpg", "/site/cart.jpg", "/site/checkout.jpg", PHOTO("hub-racks"), PHOTO("hub-team-scan"), PHOTO("fleet-hub-side")];
+  const urls = [...FLEET.map((f) => f[0]), ...LICS.map((id) => `/media/licences/${id}.webp`), ...ARC.map((a) => a[0]), "/media/perfmix/wordmark.png", "/leadership/coo.jpg", "/site/cat.jpg", "/site/prod.jpg", "/site/added.jpg", "/site/cart.jpg", "/site/checkout.jpg", PHOTO("hub-racks"), "/media/photos/sorting.webp", "/media/photos/courier-route.webp", ...BANS.map((b) => `/media/perfmix/${b[0]}.webp`)];
   await Promise.all([...new Set(urls)].map((u) => { const im = new Image(); im.src = u; IMGS.push(im); return im.decode().catch(() => console.error("image failed: " + u)); }));
   seek(0);
 })();

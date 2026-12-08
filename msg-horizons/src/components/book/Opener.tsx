@@ -6,14 +6,14 @@ import ReelBackdrop from "../fx/ReelBackdrop";
 
 /** each chapter's opening plate: one of MSG's own photographs (public/media/msg) */
 export const PLATE: Record<string, { src: string; pos: string; srcAr?: string }> = {
-  why: { src: "/media/msg/hub-open.webp", pos: "50% 55%" },
+  why: { src: "/media/photos/seller.webp", pos: "50% 45%" }, // a seller packing an order at home: the problems MSG takes off their hands
   estimate: { src: "/media/photos/price-en.webp", srcAr: "/media/photos/price-ar.webp", pos: "50% 50%" }, // MSG's rate set against SMSA, Aramex and iMile (names only)
   planner: { src: "/media/photos/plan-fleet.webp", pos: "85% 30%" }, // MSG vans on a Riyadh highway, plan → dispatch → track → deliver (supplied by MSG)
   "live-tracking": { src: "/media/photos/van-desert.webp", pos: "74% 62%" }, // the van in the new livery, on the road out of town
-  fleet: { src: "/media/msg/hub-aerial.webp", pos: "50% 50%" },
-  proof: { src: "/media/msg/hub-team.webp", pos: "60% 55%" },
+  fleet: { src: "/media/photos/van-road.webp", pos: "50% 60%" },
+  proof: { src: "/media/msg/hub-team-scan.webp", pos: "50% 40%" }, // a parcel scanned on the racks: standards you can check
   enterprise: { src: "/media/photos/sorting.webp", pos: "50% 50%" },
-  contact: { src: "/media/msg/facade.jpg", pos: "50% 45%" },
+  contact: { src: "/media/msg/facade-sky.jpg", pos: "50% 70%" },
 };
 
 /**

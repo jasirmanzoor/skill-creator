@@ -6,7 +6,7 @@
  * mark, and a bell as the logo lands. Deterministic: the noise comes from a seeded generator.
  */
 (() => {
-  const SR = 48000, LEN = 72, BEAT = 0.5;
+  const SR = 48000, LEN = 80, BEAT = 0.5, X = (t) => (t >= 36 ? t + 8 : t); // the store showcase (35.5-44.1 s) pushes everything after it 8 s later
 
   function seeded(seed) {
     let s = seed >>> 0;
@@ -80,14 +80,14 @@
   function bass(ctx, out, duck) {
     // one root per bar: A, F, C, G, A, F, (riser bar on E), A
     const cyc = [55, 43.65, 65.41, 49];
-    const roots = [...Array(36)].map((_, b) => (b === 30 ? 41.2 : b >= 31 ? [55, 43.65, 65.41, 55, 55][b - 31] : cyc[b % 4]));
+    const roots = [...Array(40)].map((_, b) => (b === 34 ? 41.2 : b >= 35 ? [55, 43.65, 65.41, 55, 55][b - 35] : cyc[b % 4]));
     const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
     o.type = "sawtooth";
     roots.forEach((f, b) => o.frequency.setValueAtTime(f, b * 2));
     lp.type = "lowpass"; lp.frequency.value = 320; lp.Q.value = 1.2;
     g.gain.value = 0.0;
     // the kick ducks the bass on every beat (sidechain pump)
-    for (let i = 0; i < 144; i++) {
+    for (let i = 0; i < 160; i++) {
       const t = i * BEAT;
       g.gain.setValueAtTime(0.0, t);
       g.gain.linearRampToValueAtTime(0.16 * duck(t), t + 0.18);
@@ -163,33 +163,37 @@
     const out = ctx.createGain(); out.gain.value = 0.55;
     out.connect(master).connect(ctx.destination);
     // a kick on every beat (120); the biggest on the network's beat at 50 s
-    for (let i = 0; i < 144; i++) kick(ctx, out, i * BEAT, i === 124 ? 1.25 : i >= 138 ? 0.8 : 1);
-    for (let i = 0; i < 142; i++) if (i % 4 !== 0 || i < 4) hat(ctx, out, i * BEAT + BEAT / 2);
+    for (let i = 0; i < 160; i++) kick(ctx, out, i * BEAT, i === 140 ? 1.25 : i >= 154 ? 0.8 : 1);
+    for (let i = 0; i < 158; i++) if (i % 4 !== 0 || i < 4) hat(ctx, out, i * BEAT + BEAT / 2);
     // a hit on every scene change
-    [2, 6, 14, 16, 18, 22.45, 28, 32, 50, 54].forEach((t) => hit(ctx, out, t, 1));
-    hit(ctx, out, 35.5, 0.7); hit(ctx, out, 43, 0.9); // the store opens; the backend takes over
-    hit(ctx, out, 62, 1.7); hit(ctx, out, 63, 0.8);
+    [2, 6, 14, 16, 18, 22.45, 28, 32, 50, 54].forEach((t) => hit(ctx, out, X(t), 1));
+    hit(ctx, out, 35.5, 0.7); hit(ctx, out, X(43), 0.9); // the store opens; the backend takes over
+    hit(ctx, out, X(62), 1.7); hit(ctx, out, X(63), 0.8);
+    // the store's home page: a whoosh and a note on each banner, a soft hit as the browser takes over
+    [37.0, 38.5, 40.0, 41.5].forEach((t) => sweep(ctx, out, t - 0.2, t + 0.25));
+    [36.0, 37.0, 38.5, 40.0, 41.5].forEach((t, i) => pluck(ctx, out, t + 0.02, [81, 84, 88, 86, 93][i], 0.1));
+    sweep(ctx, out, 43.5, 44.1); hit(ctx, out, 44.1, 0.5);
     // the store's pages change; the order is added; each backend step lands
-    [37.5, 40.0, 41.0].forEach((t) => sweep(ctx, out, t, t + 0.35));
-    pluck(ctx, out, 39.05, 88, 0.1);
-    [43, 44, 45, 46].forEach((t, i) => pluck(ctx, out, t + 0.02, [76, 79, 81, 84][i], 0.1));
+    [37.5, 40.0, 41.0].map(X).forEach((t) => sweep(ctx, out, t, t + 0.35));
+    pluck(ctx, out, X(39.05), 88, 0.1);
+    [43, 44, 45, 46].map(X).forEach((t, i) => pluck(ctx, out, t + 0.02, [76, 79, 81, 84][i], 0.1));
     // the comparison handle's wipes (6-13.4 s): a short sweep each
     for (let k = 0; k < 4; k++) { const Tk = 6 + 2 * k; sweep(ctx, out, Tk + 0.02, Tk + 0.42); sweep(ctx, out, Tk + 1.02, Tk + 1.42); }
     // the cursor: grabs and lets go of the handle, its clicks, the slider's drag
     for (let k = 0; k < 4; k++) { const Tk = 6 + 2 * k; tick(ctx, out, Tk - 0.03, 0.1); tick(ctx, out, Tk + 0.44, 0.07); tick(ctx, out, Tk + 0.97, 0.1); tick(ctx, out, Tk + 1.44, 0.07); }
-    [14.55, 15.5, 16.55, 17.55, 19.0, 35.5, 37.5, 39.0, 40.0, 41.0, 52.0, 68.0].forEach((t) => tick(ctx, out, t));
+    [14.55, 15.5, 16.55, 17.55, 19.0, 35.5, 37.5, 39.0, 40.0, 41.0, 52.0, 68.0].map(X).forEach((t) => tick(ctx, out, t));
     tick(ctx, out, 15.22, 0.1);
     // the figures and the licences land with a pluck each
     [3, 3.5, 4, 4.5].forEach((t, i) => pluck(ctx, out, t, [81, 84, 88, 93][i], 0.09));
     for (let i = 0; i < 4; i++) pluck(ctx, out, 28.5 + i * 0.5, [76, 79, 81, 84][i], 0.09);
     // plucked arpeggio (A minor pentatonic) on eighth notes through the product and proof scenes
     const arp = [69, 72, 76, 79, 76, 72, 81, 79];
-    for (let t = 14, k = 0; t < 60; t += 0.25, k++) if (t < 28 || t >= 32) pluck(ctx, out, t, arp[k % arp.length], (t >= 36 && t < 43) || (t >= 50 && t < 54) ? 0.045 : 0.065);
-    riser(ctx, out, 60, 62);
-    for (let t = 62.0, k = 0; t < 63.0; t += 0.25, k++) pluck(ctx, out, t, [81, 84, 88, 93][k % 4], 0.09);
-    sweep(ctx, out, 62.5, 63.15);
-    bass(ctx, out, (t) => (t >= 60 && t < 62 ? 0.6 : t >= 69 ? 0.7 : 1));
-    bell(ctx, out, 63.15); bell(ctx, out, 63.85); bell(ctx, out, 68.0);
+    for (let t = 14, k = 0; t < 68; t += 0.25, k++) if (t < 28 || t >= 32) pluck(ctx, out, t, arp[k % arp.length], (t >= 44 && t < 51) || (t >= 58 && t < 62) ? 0.045 : 0.065);
+    riser(ctx, out, X(60), X(62));
+    for (let t = X(62.0), k = 0; t < X(63.0); t += 0.25, k++) pluck(ctx, out, t, [81, 84, 88, 93][k % 4], 0.09);
+    sweep(ctx, out, X(62.5), X(63.15));
+    bass(ctx, out, (t) => (t >= 68 && t < 70 ? 0.6 : t >= 77 ? 0.7 : 1));
+    bell(ctx, out, X(63.15)); bell(ctx, out, X(63.85)); bell(ctx, out, X(68.0));
     const buffer = await ctx.startRendering();
     return wav(buffer);
   };

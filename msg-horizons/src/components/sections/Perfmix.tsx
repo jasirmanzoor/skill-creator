@@ -3,14 +3,12 @@
 import Image from "next/image";
 import { facts } from "@/content/facts";
 import type { Locale } from "@/content/i18n";
-import ArcCarousel, { type ArcCard } from "../ui/ArcCarousel";
+import PerfmixShowcase from "./PerfmixShowcase";
 
 type Copy = {
   eyebrow: string; title: string; titleAccent: string; lead: string; visit: string; newTab: string;
   steps: { t: string; d: string }[];
   next: string; nextCta: string; separate: string; hint: string;
-  labels: { prev: string; next: string; flip: string; back: string };
-  cards: { tag: string; title: string; back: string; cta?: string }[];
 };
 
 const copy: Record<Locale, Copy> = {
@@ -30,17 +28,7 @@ const copy: Record<Locale, Copy> = {
     next: "Your brand could be next.",
     nextCta: "Build my plan",
     separate: "Perfmix is a separate store at perfmix.com; its product pictures are its own.",
-    hint: "Drag the arc, or click a card to turn it over.",
-    labels: { prev: "Previous card", next: "Next card", flip: "turn it over", back: "turn it back" },
-    cards: [
-      { tag: "Perfmix", title: "Men's perfumes", back: "One of Perfmix's collections, stocked, packed and delivered by MSG.", cta: "Shop men's perfumes" },
-      { tag: "MSG hub", title: "On MSG's racks", back: "Perfmix's stock is stored at MSG's hub, counted and ready to pick the moment an order lands." },
-      { tag: "Perfmix", title: "Unisex perfumes", back: "Orders from every collection go out through the same MSG line.", cta: "Shop unisex perfumes" },
-      { tag: "MSG crews", title: "Picked and packed", back: "MSG's crews scan, pick and pack each order, so it leaves the hub the way the customer expects." },
-      { tag: "Perfmix", title: "Perfume alternatives", back: "A growing range, carried by infrastructure that was already in place.", cta: "Shop perfume alternatives" },
-      { tag: "MSG fleet", title: "Out with MSG's vans", back: "MSG's own vans and in-house drivers take Perfmix orders to the door, tracked live, cash on delivery collected." },
-      { tag: "MSG outlet", title: "Licensed from day one", back: "Perfmix launched on MSG's licences and compliance, with nothing to set up first." },
-    ],
+    hint: "Scroll through the store, section by section.",
   },
   ar: {
     eyebrow: "انطلق مع ام اس جي",
@@ -58,50 +46,21 @@ const copy: Record<Locale, Copy> = {
     next: "علامتك قد تكون التالية.",
     nextCta: "ابنِ خطتي",
     separate: "بيرفمكس متجر مستقل على perfmix.com، وصور منتجاته من المتجر نفسه.",
-    hint: "اسحب القوس، أو اضغط على بطاقة لقلبها.",
-    labels: { prev: "البطاقة السابقة", next: "البطاقة التالية", flip: "اقلبها", back: "أعدها" },
-    cards: [
-      { tag: "بيرفمكس", title: "عطور رجالية", back: "إحدى مجموعات بيرفمكس، تُخزَّن وتُجهَّز وتُوصَّل مع ام اس جي.", cta: "تسوّق العطور الرجالية" },
-      { tag: "مركز ام اس جي", title: "على رفوف ام اس جي", back: "مخزون بيرفمكس في مركز ام اس جي، معدود وجاهز للتجهيز لحظة وصول الطلب." },
-      { tag: "بيرفمكس", title: "عطور للجنسين", back: "طلبات كل المجموعات تخرج عبر خط ام اس جي نفسه.", cta: "تسوّق العطور للجنسين" },
-      { tag: "فرق ام اس جي", title: "تجهيز وتغليف", back: "فرق ام اس جي تمسح كل طلب وتجهّزه وتغلّفه، ليخرج من المركز كما ينتظره العميل." },
-      { tag: "بيرفمكس", title: "بدائل العطور", back: "تشكيلة تكبر، تحملها بنية كانت جاهزة من قبل.", cta: "تسوّق بدائل العطور" },
-      { tag: "أسطول ام اس جي", title: "مع مركبات ام اس جي", back: "مركبات ام اس جي ومناديبها يوصلون طلبات بيرفمكس إلى الباب، بتتبّع مباشر وتحصيل عند الاستلام." },
-      { tag: "منفذ ام اس جي", title: "مرخّص من اليوم الأول", back: "انطلق بيرفمكس على تراخيص ام اس جي والتزامها، دون أي إعداد مسبق." },
-    ],
+    hint: "مرّر عبر المتجر، قسماً بقسم.",
   },
 };
 
 const S = facts.ownStore;
-// front pictures: the store's own category banners (bottles sit on the left), then MSG's own photos
-const FRONT = [
-  { src: "/media/perfmix/mens.webp", pos: "18% 50%", href: S.categories.mens },
-  { src: "/media/msg/hub-racks.webp", pos: "50% 60%" },
-  { src: "/media/perfmix/unisex.webp", pos: "20% 50%", href: S.categories.unisex },
-  { src: "/media/msg/hub-team-scan.webp", pos: "40% 45%" },
-  { src: "/media/perfmix/alternatives.webp", pos: "18% 50%", href: S.categories.alternatives },
-  { src: "/media/msg/fleet-hub-side.webp", pos: "40% 60%" },
-  { src: "/media/msg/outlet-counter.webp", pos: "30% 50%" },
-];
 
 /**
  * Perfmix, MSG's own store, as MSG's launch story: what MSG put under it (stored, packed, delivered, tracked and
- * paid), then a fanned arc (ui/ArcCarousel, after Framer's "Flip Arc Carousel") mixing the store's collections with
- * MSG's hub, crews, fleet and outlet; each card turns over to say what MSG does there, and the store's cards link out
+ * paid), then the store's own home page, section by section, full screen (PerfmixShowcase), each section linking out
  * to that collection. It ends on the plan builder. No price, promotion or shipping claim of the store is repeated.
  */
 export default function Perfmix({ lang }: { lang: Locale }) {
   const c = copy[lang];
-  const cards: ArcCard[] = c.cards.map((x, i) => ({
-    ...x,
-    src: FRONT[i].src,
-    pos: FRONT[i].pos,
-    alt: x.title,
-    href: FRONT[i].href,
-    cta: x.cta ? `${x.cta}` : undefined,
-  }));
   return (
-    <section id="perfmix" aria-labelledby="perfmix-title" data-theme="dark" className="relative isolate overflow-hidden bg-[#0b1730] py-24 text-white lg:py-32">
+    <section id="perfmix" aria-labelledby="perfmix-title" data-theme="dark" className="relative isolate overflow-clip bg-[#0b1730] py-24 text-white lg:py-32">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(55%_50%_at_80%_10%,rgba(0,157,248,0.20),transparent_70%),radial-gradient(45%_45%_at_10%_90%,rgba(196,30,58,0.14),transparent_70%)]" />
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
@@ -133,9 +92,9 @@ export default function Perfmix({ lang }: { lang: Locale }) {
         </div>
       </div>
 
-      <div className="mt-14">
-        <ArcCarousel cards={cards} label={`${S.name} · ${c.eyebrow}`} labels={c.labels} rtl={lang === "ar"} />
-        <p className="mt-3 text-center text-xs text-white/55">{c.hint}</p>
+      <p className="mx-auto mt-14 max-w-7xl px-5 text-xs text-white/55 lg:px-8">{c.hint}</p>
+      <div className="mt-4">
+        <PerfmixShowcase lang={lang} />
       </div>
 
       <div className="mx-auto mt-14 flex max-w-7xl flex-col items-start justify-between gap-5 px-5 sm:flex-row sm:items-center lg:px-8">

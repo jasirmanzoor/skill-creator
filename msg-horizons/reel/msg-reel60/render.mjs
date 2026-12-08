@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [mode = "beats", outdir = path.join(here, "out")] = process.argv.slice(2);
-const FPS = 60, SUB = 3, LEN = 72, WORKERS = Number(process.env.WORKERS || 3);
+const FPS = 60, SUB = 3, LEN = 80, WORKERS = Number(process.env.WORKERS || 3);
 
 const types = { ".html": "text/html", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png" };
 // the site's own photos are served from its public folder

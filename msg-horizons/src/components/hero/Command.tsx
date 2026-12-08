@@ -28,7 +28,7 @@ export function CommandBackdrop({ stars = true }: { stars?: boolean }) {
   return (
     <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[#03161a]">
       <div className="absolute inset-0 motion-safe:animate-[hero-breathe_24s_var(--ease-ambient)_infinite_alternate]">
-        <Image src="/media/msg/hub-aerial.webp" alt="" fill priority sizes="100vw" className="object-cover object-[50%_40%] opacity-[0.22] [filter:grayscale(1)_contrast(1.15)]" />
+        <Image src="/media/msg/hub-floor-soft.webp" alt="" fill priority sizes="100vw" className="object-cover object-[50%_50%] opacity-[0.22] [filter:grayscale(1)_contrast(1.15)]" />
       </div>
       <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_72%_42%,rgba(0,157,248,0.20),transparent_70%),radial-gradient(50%_40%_at_10%_100%,rgba(0,107,182,0.16),transparent_70%),linear-gradient(180deg,rgba(8,11,16,0.7)_0%,rgba(8,11,16,0.35)_40%,rgba(8,11,16,0.92)_100%)]" />
       {stars ? <StarfieldBackground particleCount={420} interactionRadius={170} particleColor="#6ee79a" activeColor="#e6fff0" speed={0.5} className="mix-blend-screen" /> : null}
