@@ -62,7 +62,7 @@ export const facts = {
     name: "Perfmix",
     nameAr: "بيرفمكس",
     url: "https://perfmix.com",
-    categories: { womens: "https://perfmix.com/-/c765104488", mens: "https://perfmix.com/category/yNaZwD", unisex: "https://perfmix.com/category/voGnjo", alternatives: "https://perfmix.com/category/XRyxnY" },
+    categories: { mens: "https://perfmix.com/category/yNaZwD", unisex: "https://perfmix.com/category/voGnjo", alternatives: "https://perfmix.com/category/XRyxnY" },
   },
   partners: ["AJEX", "Keeta", "iMile", "Logistiq", "J&T Express", "Naqel", "Landmark"],
   /** Official licences and certificates, as supplied by MSG on 8 Nov 2026, with the number and dates printed on each. */
