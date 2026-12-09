@@ -49,6 +49,20 @@ export const facts = {
 
   /** MSG's Sabya hub (Jazan), confirmed by MSG on 6 Oct 2026. */
   sabyaHub: { areaM2: 1000, fleet: "MSG-owned Toyota Hiace vans", drivers: "in-house", coverageKm2: 300_000 },
+  /**
+   * Cities MSG delivers to, all including cash on delivery, as listed by MSG on 9 Dec 2026.
+   * "Edabi" read as Al-Eidabi (Jazan) and "Al Rumah" as Rumah (Riyadh Region).
+   */
+  coverage: {
+    cashOnDelivery: true,
+    cities: [
+      "riyadh", "al-kharj", "rumah",
+      "dammam", "khobar", "hofuf",
+      "jazan", "sabya", "al-eidabi",
+      "abha", "khamis-mushait",
+      "madinah", "tabarjal", "najran", "tabuk",
+    ],
+  },
   /** iMile franchise outlet owned and run by MSG (6 Oct 2026): walk-in parcel kiosk, delivery within 5 km. */
   outlet: { brand: "iMile", model: "franchise", deliveryRadiusKm: 5 },
 
