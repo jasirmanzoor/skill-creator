@@ -6,7 +6,7 @@ import type { Locale } from "@/content/i18n";
  * (keyword clusters taken from Google's Saudi autocomplete, gl=sa, EN + AR, Sept 2026).
  *
  * Content rules match the rest of the site: every claim traces to src/content/facts.ts.
- * No prices, SLAs, delivery times, named cities beyond the Riyadh HQ, cash-on-delivery or customs.
+ * No prices, SLAs, delivery times or customs. Cities and cash on delivery come from facts.coverage.
  */
 
 export const SERVICE_SLUGS = [
@@ -16,6 +16,7 @@ export const SERVICE_SLUGS = [
   "land-freight-saudi-arabia",
   "fleet-management-saudi-arabia",
   "delivery-drivers-manpower-saudi-arabia",
+  "cash-on-delivery-saudi-arabia",
 ] as const;
 export type ServiceSlug = (typeof SERVICE_SLUGS)[number];
 
@@ -111,12 +112,12 @@ export const pageChrome: Record<Locale, Chrome> = {
 };
 
 const riyadhKingdomEn =
-  "MSG Horizons is headquartered in Al Malaz, Riyadh, and moves shipments within cities and across regions of the Kingdom. Share your destinations and MSG confirms coverage for your routes.";
+  "MSG Horizons is headquartered in Al Malaz, Riyadh, and delivers in 15 cities with cash on delivery: Riyadh, Al Kharj, Rumah, Dammam, Khobar, Hofuf, Jazan, Sabya, Al-Eidabi, Abha, Khamis Mushait, Madinah, Tabarjal, Najran and Tabuk.";
 const riyadhKingdomAr =
-  "يقع مقر MSG Horizons في حي الملز بالرياض، وتنقل الشحنات داخل المدن وبين مناطق المملكة. شارك وجهاتك وتؤكد MSG التغطية لمساراتك.";
-const pricingEn =
+  "يقع مقر MSG Horizons في حي الملز بالرياض، وتوصل في 15 مدينة مع الدفع عند الاستلام: الرياض، الخرج، رماح، الدمام، الخبر، الهفوف، جازان، صبيا، العيدابي، أبها، خميس مشيط، المدينة المنورة، طبرجل، نجران وتبوك.";
+export const pricingEn =
   "Every MSG setup is tailored, so pricing is confirmed after MSG's team reviews your volumes and requirements. The website planner gives you a sized structure in under a minute, with no sign-up.";
-const pricingAr =
+export const pricingAr =
   "كل إعداد لدى MSG مخصص، لذا يُؤكد السعر بعد أن يراجع فريق MSG حجم طلباتك ومتطلباتك. يمنحك المخطط على الموقع هيكلاً محسوباً في أقل من دقيقة ودون تسجيل.";
 
 export const servicePages: Record<Locale, Record<ServiceSlug, ServicePage>> = {
@@ -275,6 +276,32 @@ export const servicePages: Record<Locale, Record<ServiceSlug, ServicePage>> = {
       ],
       related: ["fleet-management-saudi-arabia", "last-mile-delivery-saudi-arabia", "land-freight-saudi-arabia"],
     },
+    "cash-on-delivery-saudi-arabia": {
+      scene: "last-mile",
+      persona: "seller",
+      metaTitle: "Cash on Delivery Shipping Company in Saudi Arabia",
+      metaDescription:
+        "Shipping with cash on delivery (COD) across Saudi Arabia: MSG Horizons delivers your orders and collects payment at the door in 15 cities, with 1,000+ couriers and 24/7 operations.",
+      keywords: ["cash on delivery Saudi Arabia", "COD delivery KSA", "cash on delivery shipping company", "COD courier Riyadh", "cash on delivery for online stores Saudi Arabia"],
+      eyebrow: "Cash on delivery",
+      h1: "Cash on delivery shipping across Saudi Arabia",
+      lead:
+        "Your customers pay at the door; MSG Horizons delivers the order and collects the cash for you, in every city it serves, with real-time tracking on every shipment.",
+      included: [
+        { t: "Payment collected at the door", d: "MSG's couriers collect cash from your customer when the order is handed over." },
+        { t: "15 cities", d: "Cash on delivery runs in every city MSG serves, from Riyadh to Jazan, Dammam, Madinah and Tabuk." },
+        { t: "Real-time tracking", d: "Follow every cash-on-delivery order from pickup to the door, with responsive 24/7 support." },
+        { t: "Settlement in your proposal", d: "How and when collected cash is settled with you is agreed in your MSG proposal." },
+      ],
+      forWho: ["Online sellers and social-media stores", "New online stores whose customers prefer to pay in cash", "Growing e-commerce brands", "Retailers delivering to homes"],
+      faqs: [
+        { q: "Does MSG Horizons offer cash on delivery?", a: "Yes. MSG delivers your orders and collects cash on delivery in every city it serves." },
+        { q: "Which cities have cash on delivery?", a: "Riyadh, Al Kharj, Rumah, Dammam, Khobar, Hofuf, Jazan, Sabya, Al-Eidabi, Abha, Khamis Mushait, Madinah, Tabarjal, Najran and Tabuk." },
+        { q: "When do I receive the cash MSG collects?", a: "Settlement terms are agreed with MSG's team in your proposal, based on your volumes." },
+        { q: "How much does cash on delivery cost?", a: pricingEn },
+      ],
+      related: ["last-mile-delivery-saudi-arabia", "ecommerce-delivery-saudi-arabia", "warehousing-storage-riyadh"],
+    },
   },
   ar: {
     "last-mile-delivery-saudi-arabia": {
@@ -430,6 +457,32 @@ export const servicePages: Record<Locale, Record<ServiceSlug, ServicePage>> = {
         { q: "كيف تُسعّر القوى العاملة؟", a: pricingAr },
       ],
       related: ["fleet-management-saudi-arabia", "last-mile-delivery-saudi-arabia", "land-freight-saudi-arabia"],
+    },
+    "cash-on-delivery-saudi-arabia": {
+      scene: "last-mile",
+      persona: "seller",
+      metaTitle: "شركة شحن بالدفع عند الاستلام في السعودية",
+      metaDescription:
+        "شحن بالدفع عند الاستلام في أنحاء السعودية: توصل MSG Horizons طلباتك وتحصّل المبلغ عند الباب في 15 مدينة، بأكثر من 1,000 مندوب وتشغيل على مدار الساعة.",
+      keywords: ["الدفع عند الاستلام", "شركة شحن الدفع عند الاستلام", "شحن الدفع عند الاستلام السعودية", "توصيل الدفع عند الاستلام", "شركة توصيل الدفع عند الاستلام الرياض"],
+      eyebrow: "الدفع عند الاستلام",
+      h1: "شحن بالدفع عند الاستلام في أنحاء السعودية",
+      lead:
+        "عميلك يدفع عند الباب، وMSG Horizons توصل الطلب وتحصّل المبلغ نيابة عنك، في كل مدينة تخدمها، مع تتبع لحظي لكل شحنة.",
+      included: [
+        { t: "تحصيل المبلغ عند الباب", d: "يحصّل مناديب MSG المبلغ نقداً من عميلك عند تسليم الطلب." },
+        { t: "15 مدينة", d: "الدفع عند الاستلام متاح في كل مدينة تخدمها MSG، من الرياض إلى جازان والدمام والمدينة المنورة وتبوك." },
+        { t: "تتبع لحظي", d: "تابع كل طلب بالدفع عند الاستلام من الاستلام حتى الباب، مع دعم سريع على مدار الساعة." },
+        { t: "التسوية في عرضك", d: "طريقة وموعد تسوية المبالغ المحصّلة يُتفق عليهما في عرض MSG المقدم لك." },
+      ],
+      forWho: ["البائعون عبر الإنترنت ومتاجر التواصل الاجتماعي", "المتاجر الجديدة التي يفضل عملاؤها الدفع نقداً", "العلامات التجارية الإلكترونية المتنامية", "تجار التجزئة الذين يوصلون إلى المنازل"],
+      faqs: [
+        { q: "هل توفر MSG Horizons الدفع عند الاستلام؟", a: "نعم. توصل MSG طلباتك وتحصّل المبلغ عند الاستلام في كل مدينة تخدمها." },
+        { q: "ما المدن التي يتوفر فيها الدفع عند الاستلام؟", a: "الرياض، الخرج، رماح، الدمام، الخبر، الهفوف، جازان، صبيا، العيدابي، أبها، خميس مشيط، المدينة المنورة، طبرجل، نجران وتبوك." },
+        { q: "متى أستلم المبالغ التي تحصّلها MSG؟", a: "تُتفق شروط التسوية مع فريق MSG في عرضك، بحسب حجم طلباتك." },
+        { q: "كم تكلفة الدفع عند الاستلام؟", a: pricingAr },
+      ],
+      related: ["last-mile-delivery-saudi-arabia", "ecommerce-delivery-saudi-arabia", "warehousing-storage-riyadh"],
     },
   },
 };

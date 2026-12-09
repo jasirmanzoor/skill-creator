@@ -78,7 +78,14 @@ export default async function ServicePage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(lang, slug) }} />
-      <ServicePageView t={getDictionary(lang)} lang={lang} slug={slug} />
+      <ServicePageView
+        t={getDictionary(lang)}
+        lang={lang}
+        pg={servicePages[lang][slug]}
+        path={`/services/${slug}`}
+        section={{ href: "/services", label: pageChrome[lang].services }}
+        related={servicePages[lang][slug].related.map((r) => ({ href: `/services/${r}`, label: servicePages[lang][r].h1 }))}
+      />
     </>
   );
 }

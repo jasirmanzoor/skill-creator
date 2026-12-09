@@ -3,6 +3,7 @@ import { facts, whatsappLink } from "@/content/facts";
 import { FOOTER_NAV } from "@/content/nav";
 import type { Dictionary, Locale } from "@/content/i18n";
 import { SERVICE_SLUGS, servicePages } from "@/content/servicePages";
+import { cityChrome } from "@/content/cityPages";
 
 const LABEL: Record<string, keyof Dictionary["nav"]> = {
   services: "services",
@@ -36,6 +37,11 @@ export default function Footer({ t, lang }: { t: Dictionary; lang: Locale }) {
                 </a>
               </li>
             ))}
+            <li>
+              <a className="inline-flex min-h-11 items-center hover:text-white" href={`/${lang}/delivery`}>
+                {cityChrome[lang].hubLink}
+              </a>
+            </li>
           </ul>
         </nav>
 

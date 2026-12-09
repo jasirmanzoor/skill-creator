@@ -4,11 +4,22 @@ import ServiceScene from "./scenes/ServiceScene";
 import { ArrowIcon, CheckIcon, WhatsAppIcon } from "./ui/icons";
 import { whatsappLink } from "@/content/facts";
 import type { Dictionary, Locale } from "@/content/i18n";
-import { pageChrome, servicePages, type ServiceSlug } from "@/content/servicePages";
+import { pageChrome, type ServicePage } from "@/content/servicePages";
 
-/** Server-rendered search landing page for one service cluster. Light, fast, fully crawlable. */
-export default function ServicePageView({ t, lang, slug }: { t: Dictionary; lang: Locale; slug: ServiceSlug }) {
-  const pg = servicePages[lang][slug];
+type Link = { href: string; label: string };
+
+/**
+ * Server-rendered search landing page (a service, or a city MSG delivers to). Light, fast, fully crawlable.
+ * `path`, `section.href` and `related[].href` are given without the language prefix.
+ */
+export default function ServicePageView({ t, lang, pg, path, section, related }: {
+  t: Dictionary;
+  lang: Locale;
+  pg: ServicePage;
+  path: string;
+  section: Link;
+  related: Link[];
+}) {
   const c = pageChrome[lang];
   const other: Locale = lang === "en" ? "ar" : "en";
   const planHref = `/${lang}?persona=${pg.persona}#planner`;
@@ -21,7 +32,7 @@ export default function ServicePageView({ t, lang, slug }: { t: Dictionary; lang
             <Logo />
           </a>
           <nav className="flex items-center gap-2 sm:gap-4">
-            <a href={`/${other}/services/${slug}`} hrefLang={other} className="rounded px-2 py-1 text-sm text-muted hover:text-ink">
+            <a href={`/${other}${path}`} hrefLang={other} className="rounded px-2 py-1 text-sm text-muted hover:text-ink">
               {c.langSwitch}
             </a>
             <a href={planHref} className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-3">
@@ -36,7 +47,7 @@ export default function ServicePageView({ t, lang, slug }: { t: Dictionary; lang
           <ol className="flex flex-wrap items-center gap-2">
             <li><a className="hover:text-ink" href={`/${lang}`}>{c.home}</a></li>
             <li aria-hidden="true">/</li>
-            <li><a className="hover:text-ink" href={`/${lang}/services`}>{c.services}</a></li>
+            <li><a className="hover:text-ink" href={`/${lang}${section.href}`}>{section.label}</a></li>
             <li aria-hidden="true">/</li>
             <li aria-current="page" className="text-ink">{pg.eyebrow}</li>
           </ol>
@@ -141,10 +152,10 @@ export default function ServicePageView({ t, lang, slug }: { t: Dictionary; lang
           <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8">
             <h2 id="related-title" className="font-display text-2xl font-semibold text-ink">{c.relatedTitle}</h2>
             <ul className="mt-6 grid gap-3 sm:grid-cols-3">
-              {pg.related.map((r) => (
-                <li key={r}>
-                  <a href={`/${lang}/services/${r}`} className="group flex h-full items-center justify-between gap-3 rounded-lg border border-line p-5 hover:border-ink">
-                    <span className="font-medium text-ink">{servicePages[lang][r].h1}</span>
+              {related.map((r) => (
+                <li key={r.href}>
+                  <a href={`/${lang}${r.href}`} className="group flex h-full items-center justify-between gap-3 rounded-lg border border-line p-5 hover:border-ink">
+                    <span className="font-medium text-ink">{r.label}</span>
                     <ArrowIcon className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
                   </a>
                 </li>
