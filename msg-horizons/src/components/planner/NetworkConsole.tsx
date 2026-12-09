@@ -16,7 +16,8 @@ const FlyoverMap = dynamic(() => import("./FlyoverMap"), { ssr: false });
 const REAL_MAP = process.env.NEXT_PUBLIC_REAL_MAP !== "0";
 const STYLE_STREET = process.env.NEXT_PUBLIC_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/liberty";
 const MAPTILER_KEY = process.env.NEXT_PUBLIC_MAPTILER_KEY || "";
-const STYLE_SAT = MAPTILER_KEY ? `https://api.maptiler.com/maps/hybrid/style.json?key=${MAPTILER_KEY}` : "";
+// satellite imagery (Esri World Imagery with place and road labels) needs no key; MapTiler hybrid is used when a key is set
+const STYLE_SAT = MAPTILER_KEY ? `https://api.maptiler.com/maps/hybrid/style.json?key=${MAPTILER_KEY}` : "/maps/satellite.json";
 /** read once per page: can this browser run the real map? ("pending" while rendering on the server) */
 let capability: "real" | "canvas" | null = null;
 const readCapability = (): "real" | "canvas" => {
@@ -64,7 +65,7 @@ export default function NetworkConsole({ locale, cfg, compact = false }: { local
   const mode: "pending" | "real" | "canvas" = mapFailed ? "canvas" : capable;
   const [near, setNear] = useState(false);
   const [mapReady, setMapReady] = useState(false);
-  const [sat, setSat] = useState(false);
+  const [sat, setSat] = useState(true);
   const [rt, setRt] = useState<Timeline | null>(null);
 
   const plan = useMemo(() => {

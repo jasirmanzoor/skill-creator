@@ -187,7 +187,7 @@ export default function FlyoverMap(p: Props) {
     const host = box.current!;
     const map = new MapLibre({
       container: host,
-      style: p.styleUrl,
+      style: p.styleUrl.startsWith("/") ? `${window.location.origin}${p.styleUrl}` : p.styleUrl,
       center: placeLL(p.plan.places[0]),
       zoom: 11.5,
       pitch: 40,
@@ -383,7 +383,8 @@ export default function FlyoverMap(p: Props) {
       if (disposed) return;
       loaded = true;
       window.clearTimeout(loadTimer);
-      if (!props.current.styleUrl.includes("maptiler.com")) applyNightSkin(map);
+      // satellite styles keep their real colours; only the street map gets the night skin
+      if (!/maptiler\.com|satellite/.test(props.current.styleUrl)) applyNightSkin(map);
       addLayers();
       api.current?.setModel(props.current.plan);
     });

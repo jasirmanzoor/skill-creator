@@ -92,8 +92,9 @@ export const msgFleet = {
   next: { en: "Next photo", ar: "الصورة التالية" },
   scenes: [
     { src: "/media/msg/fleet-hub-front.webp", pos: "50% 60%", alt: { en: "Five MSG Horizons refrigerated vans lined up in front of the MSG hub", ar: "خمس مركبات مبرّدة من ام اس جي هورايزونز أمام مركز ام اس جي" }, caption: { en: "Five vans, ready at the hub", ar: "خمس مركبات جاهزة أمام المركز" } },
-    { src: "/media/illustrative/fleet-parked.webp", pos: "50% 60%", alt: { en: "A row of white delivery vans parked outside a warehouse, ready for the day", ar: "صف من مركبات التوصيل البيضاء أمام مستودع، جاهزة ليوم العمل" }, caption: { en: "Before the first run: parked and ready", ar: "قبل أول رحلة: متوقفة وجاهزة" } },
-    { src: "/media/illustrative/van-leaving.webp", pos: "55% 60%", alt: { en: "A delivery van pulling out of the yard onto the road", ar: "مركبة توصيل تخرج من الساحة إلى الطريق" }, caption: { en: "Out of the gate, onto the route", ar: "خارج البوابة، على المسار" } },
+    { src: "/media/msg/fleet-hub-side.webp", pos: "45% 60%", alt: { en: "An MSG Horizons refrigerated van parked in front of the MSG hub, more vans lined up behind it", ar: "مركبة مبرّدة من ام اس جي هورايزونز أمام مركز ام اس جي وخلفها صف من المركبات" }, caption: { en: "Branded, chilled and on standby", ar: "بعلامتنا، مبرّدة وجاهزة" } },
+    { src: "/media/msg/fleet-yard.webp", pos: "40% 55%", alt: { en: "MSG Horizons vans parked under the covered fleet yard", ar: "مركبات ام اس جي هورايزونز تحت مظلة ساحة الأسطول" }, caption: { en: "The covered fleet yard", ar: "ساحة الأسطول المظللة" } },
+    { src: "/media/msg/hub-facade-day.webp", pos: "50% 55%", alt: { en: "The front of the MSG Horizons hub with its loading bay open", ar: "واجهة مركز ام اس جي هورايزونز وبوابة التحميل مفتوحة" }, caption: { en: "The hub, doors open", ar: "المركز، أبوابه مفتوحة" } },
     { src: "/media/msg/hub-aisles.webp", pos: "50% 55%", alt: { en: "Aisles of racked parcels inside the MSG hub", ar: "ممرات الطرود على الرفوف داخل مركز ام اس جي" }, caption: { en: "Inside the hub, between the racks", ar: "داخل المركز، بين الرفوف" } },
   ],
 };
