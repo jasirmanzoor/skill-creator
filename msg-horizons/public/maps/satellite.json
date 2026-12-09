@@ -22,7 +22,9 @@
       "maxzoom": 19
     }
   },
+  "sky": { "sky-color": "#0b1220", "horizon-color": "#1c2c51", "sky-horizon-blend": 0.6, "fog-color": "#1c2c51", "fog-ground-blend": 0.85 },
   "layers": [
+    { "id": "bg", "type": "background", "paint": { "background-color": "#0b1220" } },
     { "id": "imagery", "type": "raster", "source": "imagery", "paint": { "raster-saturation": 0.08, "raster-contrast": 0.06 } },
     { "id": "roads", "type": "raster", "source": "roads", "paint": { "raster-opacity": 0.45 } },
     { "id": "labels", "type": "raster", "source": "labels", "paint": { "raster-opacity": 0.9 } }
