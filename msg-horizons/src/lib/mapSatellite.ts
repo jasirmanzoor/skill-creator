@@ -6,8 +6,6 @@ import type { Locale } from "@/content/i18n";
  *
  * - Imagery: Esri World Imagery. On high-density screens the tiles are requested one zoom level deeper
  *   (tileSize 128), so a 2x display gets one image pixel per screen pixel instead of a stretched tile.
- * - Relief: AWS terrain tiles (Terrarium) as real 3D terrain plus a soft hillshade, so the Hejaz and Asir
- *   mountains stand up in the Kingdom view. Riyadh itself is flat, so city flyovers are unaffected.
  * - Labels and roads: crisp vector text and lines from OpenFreeMap (OpenMapTiles schema) laid over the
  *   imagery, in the visitor's language, instead of label images baked into the tilted photo.
  * - Globe and atmosphere: the Kingdom view curves with the earth under a daylight sky.
@@ -15,6 +13,8 @@ import type { Locale } from "@/content/i18n";
  */
 
 export const SATELLITE = "satellite";
+/** imagery only (no vector labels or globe): the step down if the full view cannot load */
+export const SATELLITE_LITE = "satellite-lite";
 
 const OFM = "https://tiles.openfreemap.org";
 const FONT = ["Noto Sans Regular"];
@@ -27,9 +27,21 @@ const nameExpr = (locale: Locale): ExpressionSpecification =>
 
 const roadClass = (...c: string[]): ExpressionSpecification => ["match", ["get", "class"], c, true, false];
 
-export function satelliteStyle(locale: Locale, dpr = 1): StyleSpecification {
+export function satelliteStyle(locale: Locale, dpr = 1, lite = false): StyleSpecification {
   const name = nameExpr(locale);
   const sharp = dpr >= 1.5;
+  const full = fullStyle(locale, name, sharp);
+  if (!lite) return full;
+  return {
+    version: 8,
+    name: "MSG satellite (lite)",
+    sky: full.sky,
+    sources: { imagery: full.sources.imagery },
+    layers: full.layers.filter((l) => l.id === "bg" || l.id === "imagery"),
+  };
+}
+
+function fullStyle(locale: Locale, name: ExpressionSpecification, sharp: boolean): StyleSpecification {
   return {
     version: 8,
     name: "MSG satellite",
@@ -44,7 +56,6 @@ export function satelliteStyle(locale: Locale, dpr = 1): StyleSpecification {
       "fog-ground-blend": 0.82,
       "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 7, 0.9, 10, 0],
     },
-    terrain: { source: "dem", exaggeration: 1.35 },
     sources: {
       imagery: {
         type: "raster",
@@ -52,14 +63,6 @@ export function satelliteStyle(locale: Locale, dpr = 1): StyleSpecification {
         tileSize: sharp ? 128 : 256,
         maxzoom: 19,
         attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
-      },
-      dem: {
-        type: "raster-dem",
-        tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
-        encoding: "terrarium",
-        tileSize: 256,
-        maxzoom: 13,
-        attribution: "Terrain: Mapzen, AWS Open Data",
       },
       vec: {
         type: "vector",
@@ -80,18 +83,6 @@ export function satelliteStyle(locale: Locale, dpr = 1): StyleSpecification {
           "raster-brightness-max": 0.98,
           "raster-resampling": "linear",
           "raster-fade-duration": 250,
-        },
-      },
-      {
-        id: "relief",
-        type: "hillshade",
-        source: "dem",
-        maxzoom: 12,
-        paint: {
-          "hillshade-exaggeration": ["interpolate", ["linear"], ["zoom"], 4, 0.45, 11, 0.12],
-          "hillshade-shadow-color": "rgba(10,14,28,0.55)",
-          "hillshade-highlight-color": "rgba(255,246,230,0.25)",
-          "hillshade-accent-color": "rgba(0,0,0,0)",
         },
       },
 

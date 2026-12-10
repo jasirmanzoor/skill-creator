@@ -1,3 +1,4 @@
+import { deflateSync } from "node:zlib";
 // A stand-in for the real map services, for tests that run without internet access: a MapLibre style with a
 // street grid, parks and 3D buildings over central Riyadh, and a routing answer that follows that grid.
 // The e2e suite and the visual checks serve these in place of the live tile and routing hosts.
@@ -52,8 +53,28 @@ export function fakeRoute(a, b) {
 }
 
 /** wire both fakes into a Playwright browser context */
+// a 256px tile of plain desert colour stands in for satellite imagery (PNG, so no image library is needed)
+function solidPng(r, g, b, size = 256) {
+  const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (buf) => { let c = 0xffffffff; for (const x of buf) c = crcT[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([len, td, c]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: size }, () => [r, g, b]).flat())]);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(Buffer.concat(Array(size).fill(row)))), chunk("IEND", Buffer.alloc(0))]);
+}
+const SAND = solidPng(176, 148, 112);
+const CORS = { "access-control-allow-origin": "*" };
+const VECTOR_LAYERS = ["transportation", "transportation_name", "place", "boundary", "water_name"].map((id) => ({ id, fields: {} }));
+
 export async function installFakeMap(ctx, { routing = true } = {}) {
-  await ctx.route("https://tiles.openfreemap.org/**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(fakeStyle()) }));
+  // OpenFreeMap: the street style, plus the vector tiles and fonts the satellite view's labels use (served empty)
+  await ctx.route("https://tiles.openfreemap.org/**", (r) => {
+    const u = r.request().url();
+    if (u.includes("/styles/")) return r.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: JSON.stringify(fakeStyle()) });
+    if (/\/planet\/?$/.test(u)) return r.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: JSON.stringify({ tilejson: "3.0.0", tiles: ["https://tiles.openfreemap.org/planet/t/{z}/{x}/{y}.pbf"], minzoom: 0, maxzoom: 14, vector_layers: VECTOR_LAYERS }) });
+    return r.fulfill({ status: 200, contentType: "application/x-protobuf", headers: CORS, body: Buffer.alloc(0) });
+  });
+  await ctx.route("https://server.arcgisonline.com/**", (r) => r.fulfill({ status: 200, contentType: "image/png", headers: CORS, body: SAND }));
   if (routing) {
     await ctx.route("https://router.project-osrm.org/**", (r) => {
       const m = r.request().url().match(/driving\/([-\d.]+),([-\d.]+);([-\d.]+),([-\d.]+)/);

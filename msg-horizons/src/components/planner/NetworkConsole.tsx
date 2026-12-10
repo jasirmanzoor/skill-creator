@@ -10,7 +10,7 @@ import { W, H, ROWS, COLS, rowY, colX, node, type SimConfig } from "@/lib/networ
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { NIGHT } from "@/lib/mapNight";
 import type { Timeline } from "./FlyoverMap";
-import { SATELLITE } from "@/lib/mapSatellite";
+import { SATELLITE, SATELLITE_LITE } from "@/lib/mapSatellite";
 
 // The real-map flyover (MapLibre) loads on demand; the flat canvas below is the fallback.
 const FlyoverMap = dynamic(() => import("./FlyoverMap"), { ssr: false });
@@ -63,11 +63,13 @@ export default function NetworkConsole({ locale, cfg, compact = false }: { local
   const [playing, setPlaying] = useState(true);
   const [active, setActive] = useState(0);
   const [mapFailed, setMapFailed] = useState(false);
+  const [satLite, setSatLite] = useState(false);
   const capable = useSyncExternalStore(noopSubscribe, readCapability, () => "pending" as const);
   const mode: "pending" | "real" | "canvas" = mapFailed ? "canvas" : capable;
   const [near, setNear] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const [sat, setSat] = useState(true);
+  const mapStyle = sat && STYLE_SAT ? (STYLE_SAT === SATELLITE && satLite ? SATELLITE_LITE : STYLE_SAT) : STYLE_STREET;
   const [rt, setRt] = useState<Timeline | null>(null);
 
   const plan = useMemo(() => {
@@ -705,18 +707,23 @@ export default function NetworkConsole({ locale, cfg, compact = false }: { local
           {mode === "canvas" ? <canvas ref={canvas} className="absolute inset-0 size-full" role="img" aria-label={c.canvasLabel} /> : null}
           {mode === "real" && near ? (
             <FlyoverMap
-              key={sat && STYLE_SAT ? STYLE_SAT : STYLE_STREET}
+              key={mapStyle}
               plan={plan}
               c={c}
               locale={locale}
-              styleUrl={sat && STYLE_SAT ? STYLE_SAT : STYLE_STREET}
+              styleUrl={mapStyle}
               playing={playing}
               reduce={reduce}
               clock={clock}
               progBar={progBar}
               onTimeline={setRt}
               onBeat={setActive}
-              onStatus={(s) => (s === "failed" ? setMapFailed(true) : setMapReady(true))}
+              onStatus={(s) => {
+                if (s === "ready") return setMapReady(true);
+                // the full satellite view steps down to imagery only before giving up on the real map
+                if (mapStyle === SATELLITE) return setSatLite(true);
+                setMapFailed(true);
+              }}
             />
           ) : null}
           {/* the viewfinder: this is a camera following your route, not a picture of it */}

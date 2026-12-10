@@ -10,7 +10,7 @@ import { placeLL } from "@/content/routeGeo";
 import { angleDiff, arc, bearing, clamp, haversine, makePath, metresPerPixel, offsetPath, pointAt, slicePath, type LngLat, type Path } from "@/lib/geoRoute";
 import { roadRoute } from "@/lib/routing";
 import { NIGHT, applyNightSkin } from "@/lib/mapNight";
-import { SATELLITE, satelliteStyle } from "@/lib/mapSatellite";
+import { SATELLITE, SATELLITE_LITE, satelliteStyle } from "@/lib/mapSatellite";
 import type { Beat, RoutePlan } from "@/lib/routePlan";
 
 /**
@@ -191,11 +191,11 @@ export default function FlyoverMap(p: Props) {
   // the map and its loop live for as long as the style does
   useEffect(() => {
     const host = box.current!;
-    const sat = p.styleUrl === SATELLITE;
+    const sat = p.styleUrl === SATELLITE || p.styleUrl === SATELLITE_LITE;
     if (sat && p.locale === "ar") loadRtl();
     const map = new MapLibre({
       container: host,
-      style: sat ? satelliteStyle(p.locale, window.devicePixelRatio || 1) : p.styleUrl,
+      style: sat ? satelliteStyle(p.locale, window.devicePixelRatio || 1, p.styleUrl === SATELLITE_LITE) : p.styleUrl,
       canvasContextAttributes: { antialias: true },
       maxTileCacheZoomLevels: 6,
       center: placeLL(p.plan.places[0]),
@@ -389,10 +389,16 @@ export default function FlyoverMap(p: Props) {
       },
     };
 
+    // satellite only: if not one imagery tile arrives, the view would be an empty dark box, so give up on it
+    let imageryOk = false;
+    let imageryTimer = 0;
+    map.on("data", (e) => { if (sat && "sourceId" in e && e.sourceId === "imagery" && "tile" in e && e.tile) imageryOk = true; });
+
     map.on("load", () => {
       if (disposed) return;
       loaded = true;
       window.clearTimeout(loadTimer);
+      if (sat) imageryTimer = window.setTimeout(() => { if (!imageryOk) fail(); }, 12000);
       // satellite styles keep their real colours; only the street map gets the night skin
       if (!sat && !props.current.styleUrl.includes("maptiler.com")) applyNightSkin(map);
       addLayers();
@@ -400,7 +406,8 @@ export default function FlyoverMap(p: Props) {
     });
     // before the style has loaded, any error is fatal; afterwards a missing tile is just a gap
     // a single tile, glyph or terrain request failing is never fatal: the timer above catches a map that never loads
-    map.on("error", (e) => { if (!loaded && !("sourceId" in e) && !("tile" in e)) fail(); });
+    // the satellite style is built here, so only a fetched style can fail outright; anything else waits for the timer
+    map.on("error", (e) => { if (!loaded && !sat && !("sourceId" in e) && !("tile" in e)) fail(); });
 
     const ro = new ResizeObserver(() => map.resize());
     ro.observe(host);
@@ -411,6 +418,7 @@ export default function FlyoverMap(p: Props) {
     return () => {
       disposed = true;
       window.clearTimeout(loadTimer);
+      window.clearTimeout(imageryTimer);
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
