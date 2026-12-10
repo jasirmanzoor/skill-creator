@@ -10,14 +10,16 @@ import { W, H, ROWS, COLS, rowY, colX, node, type SimConfig } from "@/lib/networ
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { NIGHT } from "@/lib/mapNight";
 import type { Timeline } from "./FlyoverMap";
+import { SATELLITE } from "@/lib/mapSatellite";
 
 // The real-map flyover (MapLibre) loads on demand; the flat canvas below is the fallback.
 const FlyoverMap = dynamic(() => import("./FlyoverMap"), { ssr: false });
 const REAL_MAP = process.env.NEXT_PUBLIC_REAL_MAP !== "0";
 const STYLE_STREET = process.env.NEXT_PUBLIC_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/liberty";
 const MAPTILER_KEY = process.env.NEXT_PUBLIC_MAPTILER_KEY || "";
-// satellite imagery (Esri World Imagery with place and road labels) needs no key; MapTiler hybrid is used when a key is set
-const STYLE_SAT = MAPTILER_KEY ? `https://api.maptiler.com/maps/hybrid/style.json?key=${MAPTILER_KEY}` : "/maps/satellite.json";
+// satellite view (lib/mapSatellite: imagery, 3D terrain, vector labels, globe), built in code and needing no key;
+// a MapTiler key swaps in MapTiler's hybrid style only when NEXT_PUBLIC_MAP_SAT=maptiler
+const STYLE_SAT = MAPTILER_KEY && process.env.NEXT_PUBLIC_MAP_SAT === "maptiler" ? `https://api.maptiler.com/maps/hybrid/style.json?key=${MAPTILER_KEY}` : SATELLITE;
 /** read once per page: can this browser run the real map? ("pending" while rendering on the server) */
 let capability: "real" | "canvas" | null = null;
 const readCapability = (): "real" | "canvas" => {

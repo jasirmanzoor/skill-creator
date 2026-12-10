@@ -1,7 +1,7 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Map as MapLibre, Marker, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
+import { Map as MapLibre, Marker, setWorkerUrl, setRTLTextPlugin, getRTLTextPluginStatus, type GeoJSONSource } from "maplibre-gl";
 import type { Feature, FeatureCollection, LineString } from "geojson";
 import { useEffect, useRef, type MutableRefObject } from "react";
 import type { Locale } from "@/content/i18n";
@@ -10,6 +10,7 @@ import { placeLL } from "@/content/routeGeo";
 import { angleDiff, arc, bearing, clamp, haversine, makePath, metresPerPixel, offsetPath, pointAt, slicePath, type LngLat, type Path } from "@/lib/geoRoute";
 import { roadRoute } from "@/lib/routing";
 import { NIGHT, applyNightSkin } from "@/lib/mapNight";
+import { SATELLITE, satelliteStyle } from "@/lib/mapSatellite";
 import type { Beat, RoutePlan } from "@/lib/routePlan";
 
 /**
@@ -22,6 +23,11 @@ import type { Beat, RoutePlan } from "@/lib/routePlan";
 
 // served from /public by scripts/copy-maplibre-worker.mjs: the bundle cannot locate the worker itself
 if (typeof window !== "undefined") setWorkerUrl(`${window.location.origin}/maplibre/maplibre-gl-worker.mjs`);
+/** Arabic labels need shaping; the plugin is fetched only when an Arabic label is first drawn */
+const loadRtl = () => {
+  if (getRTLTextPluginStatus() !== "unavailable") return;
+  setRTLTextPlugin(`${window.location.origin}/maplibre/mapbox-gl-rtl-text.js`, true).catch(() => {});
+};
 
 type Copy = (typeof routeCopy)["en"];
 export type Timeline = { plan: RoutePlan; starts: number[]; durs: number[]; total: number };
@@ -185,9 +191,13 @@ export default function FlyoverMap(p: Props) {
   // the map and its loop live for as long as the style does
   useEffect(() => {
     const host = box.current!;
+    const sat = p.styleUrl === SATELLITE;
+    if (sat && p.locale === "ar") loadRtl();
     const map = new MapLibre({
       container: host,
-      style: p.styleUrl.startsWith("/") ? `${window.location.origin}${p.styleUrl}` : p.styleUrl,
+      style: sat ? satelliteStyle(p.locale, window.devicePixelRatio || 1) : p.styleUrl,
+      canvasContextAttributes: { antialias: true },
+      maxTileCacheZoomLevels: 6,
       center: placeLL(p.plan.places[0]),
       zoom: 11.5,
       pitch: 40,
@@ -384,12 +394,13 @@ export default function FlyoverMap(p: Props) {
       loaded = true;
       window.clearTimeout(loadTimer);
       // satellite styles keep their real colours; only the street map gets the night skin
-      if (!/maptiler\.com|satellite/.test(props.current.styleUrl)) applyNightSkin(map);
+      if (!sat && !props.current.styleUrl.includes("maptiler.com")) applyNightSkin(map);
       addLayers();
       api.current?.setModel(props.current.plan);
     });
     // before the style has loaded, any error is fatal; afterwards a missing tile is just a gap
-    map.on("error", () => { if (!loaded) fail(); });
+    // a single tile, glyph or terrain request failing is never fatal: the timer above catches a map that never loads
+    map.on("error", (e) => { if (!loaded && !("sourceId" in e) && !("tile" in e)) fail(); });
 
     const ro = new ResizeObserver(() => map.resize());
     ro.observe(host);
@@ -410,7 +421,7 @@ export default function FlyoverMap(p: Props) {
     };
     // the map is created once per style; everything else flows through `props`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p.styleUrl]);
+  }, [p.styleUrl, p.locale]);
 
   // a new plan: resolve its geometry and restart the tour
   useEffect(() => { api.current?.setModel(p.plan); }, [p.plan]);
