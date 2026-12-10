@@ -1,7 +1,7 @@
 import Reveal from "../ui/Reveal";
 import OpsClock from "../fleet/OpsClock";
 import { msgFleet } from "@/content/scenes";
-import HelixSpiral from "../ui/HelixSpiral";
+import ScrollStack from "../ui/ScrollStack";
 import type { Dictionary, Locale } from "@/content/i18n";
 
 export default function Fleet({ t, lang }: { t: Dictionary; lang: Locale }) {
@@ -21,12 +21,12 @@ export default function Fleet({ t, lang }: { t: Dictionary; lang: Locale }) {
           </Reveal>
         </div>
 
-        {/* MSG's own fleet and sites on a helix (ui/HelixSpiral, after Framer's Helix Spiral) */}
-        <div className="mt-16">
-          <HelixSpiral
+        {/* MSG's own fleet and sites as a scroll stack (ui/ScrollStack): each photo pins, the next slides over it */}
+        <div className="mt-16 lg:mt-20">
+          <ScrollStack
+            lang={lang}
             label={msgFleet.title[lang]}
-            labels={{ prev: msgFleet.prev[lang], next: msgFleet.next[lang] }}
-            items={msgFleet.scenes.map((x) => ({ src: x.src, pos: x.pos, alt: x.alt[lang], caption: x.caption[lang] }))}
+            items={msgFleet.scenes.map((x) => ({ src: x.src, pos: x.pos, alt: x.alt[lang], caption: x.caption[lang], tag: x.tag[lang] }))}
           />
         </div>
 

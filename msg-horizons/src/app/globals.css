@@ -453,6 +453,7 @@ html[dir="rtl"].push-open .push-shift { translate: var(--push-w) 0; }
 @keyframes hi-console { from { opacity: 0; transform: translateY(70px) rotateX(28deg) scale(0.92); } }
 /* the console's floor and scan (components/hero/Command.tsx) */
 @keyframes cmd-floor { to { background-position: 0 64px; } }
+@keyframes cmd-route { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes cmd-scan { from { transform: translateY(-100%); } to { transform: translateY(420%); } }
 [data-intro="skip"] .hi { animation: none !important; }
 /* once the walk-in has left the facade behind, its ambient loops stop */

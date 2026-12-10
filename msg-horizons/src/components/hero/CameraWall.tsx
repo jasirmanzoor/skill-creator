@@ -37,7 +37,7 @@ function View({ cam, big, reduce }: { cam: Cam; big: boolean; reduce: boolean })
       animate={reduce || !big ? { scale: 1.08, x: "0%" } : { scale: [1.08, 1.16], x: ["-1.5%", "1.5%"] }}
       transition={reduce || !big ? { duration: 0 } : { duration: 9, ease: "linear", repeat: Infinity, repeatType: "reverse" }}
     >
-      <Image src={cam.src} alt="" fill sizes={big ? "(min-width:1024px) 640px, 90vw" : "160px"} className="object-cover [filter:saturate(0.85)_contrast(1.05)]" style={{ objectPosition: cam.pos }} />
+      <Image src={cam.src} alt="" fill loading="eager" sizes={big ? "(min-width:1024px) 640px, 90vw" : "160px"} className="object-cover [filter:saturate(0.85)_contrast(1.05)]" style={{ objectPosition: cam.pos }} />
     </motion.div>
   );
 }

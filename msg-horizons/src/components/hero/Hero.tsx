@@ -265,7 +265,7 @@ export default function Hero({ t, lang }: { t: Dictionary; lang?: Locale }) {
     `transition-[opacity,translate,rotate] duration-500 ease-[cubic-bezier(.23,1,.32,1)] ${on ? "translate-y-0 rotate-0 opacity-100" : "pointer-events-none translate-y-4 rotate-[-2deg] opacity-0"}`;
 
   const console3d = (
-    <div className="relative mx-auto w-full max-w-[640px] max-lg:w-[min(100%,calc(29svh*1100/850+1rem))] lg:my-12 lg:w-[min(100%,calc((100svh-25rem)*1100/850))] [perspective:1700px]">
+    <div className={`relative mx-auto w-full max-w-[640px] transition-[width] duration-700 ${inStage ? "max-lg:w-[min(100%,calc(17svh*1100/850+1rem))]" : "max-lg:w-[min(100%,calc(25svh*1100/850+1rem))]"} lg:my-12 lg:w-[min(100%,calc((100svh-25rem)*1100/850))] [perspective:1700px]`}>
       <motion.div style={staged ? { rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" } : undefined} className="relative">
         <ConsoleWindow c={c} lang={L} lane={lane} onLane={setLane} map={!staged || beat >= 2} title={c.command.console} stage={inStage ? stage : -1} />
         {/* front, lower corner: the order card over the network; each stage's own card while the order plays */}
@@ -308,24 +308,32 @@ export default function Hero({ t, lang }: { t: Dictionary; lang?: Locale }) {
   );
 
   const scene = (
-    <div className="relative mx-auto grid h-full max-w-7xl grid-rows-[1fr_auto] px-4 pb-[5.5rem] pt-[4.5rem] sm:px-5 lg:px-8 lg:pb-[5.75rem] lg:pt-20">
+    <div className={`relative mx-auto grid h-full max-w-7xl grid-rows-[1fr_auto] px-4 pt-[4.5rem] transition-[padding] duration-700 ${inStage ? "pb-[9.5rem]" : "pb-[5.5rem]"} sm:px-5 lg:px-8 lg:pb-[5.75rem] lg:pt-20`}>
       <div className="grid content-center items-center gap-4 lg:grid-cols-[0.92fr_1.08fr] lg:gap-6 xl:gap-10">
         <div className="order-2 grid [grid-template-areas:'s'] lg:order-1">
           <Panel on={!inStage}>{overview}</Panel>
-          {staged
-            ? NEED_STAGES.map((st, i) => (
-                <Panel key={st} on={inStage && stage === i}>
-                  <p className="mb-3 text-sm font-semibold text-brand-mint max-lg:hidden">{c.kingdom.title}</p>
-                  <StageCopy n={n} st={st} i={i} on={inStage && stage === i} dark />
-                </Panel>
-              ))
-            : null}
+          {staged ? (
+            <div aria-hidden={inStage ? undefined : true} inert={!inStage} className={`[grid-area:s] transition-opacity duration-500 ${inStage ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+              <p className="text-xs font-semibold text-brand-mint sm:text-sm">{c.kingdom.title}</p>
+              <FlowHeading n={n} label={c.kingdom.rail} stage={inStage ? stage : -1} onStage={goStage} progress={sp} />
+              <div className="mt-2 grid overflow-hidden [grid-template-areas:'s'] sm:mt-3 lg:mt-5">
+                {NEED_STAGES.map((st, i) => (
+                  <Slide key={st} at={inStage ? i - stage : i + 1} rtl={rtl}>
+                    <StageCopy n={n} st={st} i={i} on={inStage && stage === i} dark bare />
+                  </Slide>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
         <div className="order-1 lg:order-2 lg:ps-6 xl:ps-10">{console3d}</div>
       </div>
-      <div className="mt-4 grid border-t border-white/12 pt-3.5 [grid-template-areas:'s'] lg:mt-6 lg:pt-5">
-        <Panel on={!inStage}><Strengths c={c} go={!staged || beat === 3} reduce={reduce} ar={rtl} /></Panel>
-        {staged ? <Panel on={inStage}><StageRail n={n} label={c.kingdom.rail} stage={inStage ? stage : -1} onStage={goStage} progress={sp} dark /></Panel> : null}
+      <div className={`grid transition-[grid-template-rows,opacity] duration-700 ease-[cubic-bezier(.2,.7,.2,1)] ${inStage ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"}`}>
+        <div className="min-h-0 overflow-hidden">
+          <div className="mt-4 border-t border-white/12 pt-3.5 lg:mt-6 lg:pt-5">
+            <Panel on={!inStage}><Strengths c={c} go={!staged || beat === 3} reduce={reduce} ar={rtl} /></Panel>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -422,7 +430,22 @@ type NeedsC = (typeof experience)["en"]["needs"];
 type Stage = (typeof NEED_STAGES)[number];
 
 /** one stage's answers; `dark` sets them on the network console's night */
-function StageCopy({ n, st, i, on, dark = false }: { n: NeedsC; st: Stage; i: number; on: boolean; dark?: boolean }) {
+function StageCopy({ n, st, i, on, dark = false, bare = false }: { n: NeedsC; st: Stage; i: number; on: boolean; dark?: boolean; bare?: boolean }) {
+  if (bare) {
+    return (
+      <div className="text-white">
+        <p className="flex items-center gap-3 text-white/80 sm:text-lg">
+          <span className="num font-display text-sm font-semibold text-brand-bright" dir="ltr">0{i + 1} / 0{NEED_STAGES.length}</span>
+          <span className="text-pretty">{n.stages[st].d}</span>
+          <span className="ms-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/90 max-sm:hidden">
+            <span className="size-1.5 rounded-full bg-brand-bright" />{n.owner}
+          </span>
+        </p>
+        <StageAnswers n={n} st={st} on={on} dark />
+        {st === "settle" ? <p className="mt-3 text-xs text-white/70 max-lg:hidden">{n.note}</p> : null}
+      </div>
+    );
+  }
   return (
     <div className={dark ? "text-white" : undefined}>
       <p className={`flex items-baseline gap-3 ${dark ? "text-brand-bright" : "text-teal"}`}>
@@ -435,48 +458,81 @@ function StageCopy({ n, st, i, on, dark = false }: { n: NeedsC; st: Stage; i: nu
       </p>
       <h3 className="mt-2 font-display text-4xl font-semibold tracking-[-0.035em] sm:text-5xl rtl:tracking-normal">{n.stages[st].t}</h3>
       <p className={`mt-1 sm:text-lg ${dark ? "text-white/75" : "text-teal-deep/70"}`}>{n.stages[st].d}</p>
-      <ul data-stage-answers data-inview={on || undefined} className={`needs-grid mt-3 divide-y border-y lg:mt-5 ${dark ? "divide-white/10 border-white/10" : "divide-teal/10 border-teal/10"}`}>
-        {NEEDS_BY_STAGE[st].map((id, k) => (
-          <li
-            key={id}
-            className={`flex items-start gap-3 py-2.5 transition-[opacity,translate] duration-700 lg:gap-4 lg:py-3.5 ${on ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
-            style={{ transitionDelay: on ? `${150 + k * 90}ms` : "0ms" }}
-          >
-            <span className={`inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-white lg:size-11 [&_svg]:size-6 lg:[&_svg]:size-7 ${dark ? "bg-white/[0.08] text-brand-bright ring-1 ring-white/15" : "bg-gradient-to-br from-teal to-teal-deep shadow-[0_10px_20px_-10px_rgba(28,44,81,0.8)]"}`}>
-              <NeedIcon id={id} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h4 className={`text-sm max-lg:hidden ${dark ? "text-white/70" : "text-teal-deep/70"}`}>{n.items[id].q}</h4>
-              <p className="font-display text-[15px] font-semibold leading-snug text-pretty sm:text-lg lg:mt-0.5 xl:text-xl">{n.items[id].a}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <StageAnswers n={n} st={st} on={on} dark={dark} />
       {st === "settle" ? <p className={`mt-3 text-xs max-lg:hidden ${dark ? "text-white/70" : "text-teal-deep/75"}`}>{n.note}</p> : null}
     </div>
   );
 }
 
-/** the four stages under the map: where the order is now, and a way to jump to any stage */
-function StageRail({ n, label, stage, onStage, progress, dark = false }: { n: NeedsC; label: string; stage: number; onStage: (i: number) => void; progress: MotionValue<number>; dark?: boolean }) {
+/** a stage's answers, each with its icon, arriving one after another */
+function StageAnswers({ n, st, on, dark }: { n: NeedsC; st: Stage; on: boolean; dark: boolean }) {
   return (
-    <nav aria-label={label}>
-      <ol className="grid grid-cols-4 gap-2">
+      <ul data-stage-answers data-inview={on || undefined} className={`needs-grid mt-3 divide-y border-y lg:mt-5 ${dark ? "divide-white/10 border-white/10" : "divide-teal/10 border-teal/10"}`}>
+        {NEEDS_BY_STAGE[st].map((id, k) => (
+          <li
+            key={id}
+            className={`flex items-start gap-3 py-2 transition-[opacity,translate] duration-700 sm:py-2.5 lg:gap-4 lg:py-3.5 ${on ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
+            style={{ transitionDelay: on ? `${150 + k * 90}ms` : "0ms" }}
+          >
+            <span className={`inline-flex size-8 shrink-0 items-center justify-center rounded-xl text-white sm:size-9 lg:size-11 [&_svg]:size-6 lg:[&_svg]:size-7 ${dark ? "bg-white/[0.08] text-brand-bright ring-1 ring-white/15" : "bg-gradient-to-br from-teal to-teal-deep shadow-[0_10px_20px_-10px_rgba(28,44,81,0.8)]"}`}>
+              <NeedIcon id={id} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h4 className={`text-sm max-lg:hidden ${dark ? "text-white/70" : "text-teal-deep/70"}`}>{n.items[id].q}</h4>
+              <p className="font-display text-[14px] font-semibold leading-snug text-pretty sm:text-lg lg:mt-0.5 xl:text-xl">{n.items[id].a}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+  );
+}
+
+/**
+ * The order's flow as the scene's heading: set up → store → deliver → settle in display type, the stage the order is
+ * in lit, the others waiting, a light running under each as the scroll carries the order through it. Each word jumps
+ * to its stage.
+ */
+function FlowHeading({ n, label, stage, onStage, progress }: { n: NeedsC; label: string; stage: number; onStage: (i: number) => void; progress: MotionValue<number> }) {
+  return (
+    <nav aria-label={label} className="mt-1.5 sm:mt-2">
+      <h3 className="sr-only">{NEED_STAGES.map((st) => n.stages[st].t).join(" → ")}</h3>
+      <ol className="flex flex-wrap items-end gap-x-1.5 gap-y-1 font-display text-[clamp(1.05rem,5.3vw,2.3rem)] sm:gap-x-2 font-semibold leading-[1.05] tracking-[-0.035em] lg:text-[clamp(1.7rem,2.5vw,2.6rem)] rtl:tracking-normal">
         {NEED_STAGES.map((st, i) => (
-          <li key={st}>
-            <button type="button" onClick={() => onStage(i)} aria-current={i === stage ? "step" : undefined} className="group tap block w-full text-start">
-              <span className={`block h-1 overflow-hidden rounded-full ${dark ? "bg-white/15" : "bg-teal/15"}`}>
-                <StageFill p={progress} i={i} dark={dark} />
-              </span>
-              <span className={`mt-2 flex items-baseline gap-1.5 text-xs font-semibold transition-colors sm:text-sm ${dark ? (i === stage ? "text-white" : "text-white/70 group-hover:text-white") : i === stage ? "text-teal-deep" : "text-teal-deep/60 group-hover:text-teal-deep"}`}>
-                <span className={`num text-[11px] ${dark ? "text-brand-bright" : "text-teal"}`} dir="ltr">0{i + 1}</span>
-                {n.stages[st].t}
+          <li key={st} className="flex items-end gap-1.5 sm:gap-2">
+            <button type="button" onClick={() => onStage(i)} aria-current={i === stage ? "step" : undefined}
+              className={`tap group relative pb-2 text-start transition-colors duration-500 ${i === stage ? "text-white" : i < stage ? "text-white/45 hover:text-white/80" : "text-white/25 hover:text-white/70"}`}>
+              {n.stages[st].t}
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 block h-[3px] overflow-hidden rounded-full bg-white/10">
+                <StageFill p={progress} i={i} dark />
               </span>
             </button>
+            {i < NEED_STAGES.length - 1 ? (
+              <svg aria-hidden="true" viewBox="0 0 24 24" className={`mb-[0.55em] size-[0.5em] shrink-0 transition-colors duration-500 rtl:-scale-x-100 ${i < stage ? "text-brand-bright" : "text-white/25"}`} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            ) : null}
           </li>
         ))}
       </ol>
     </nav>
+  );
+}
+
+/**
+ * One stage's answers in the copy column. Stages travel along the flow: the one in play sits in place, the ones done
+ * have slid out toward the start and the ones to come wait toward the end, so scrolling on moves the order forward
+ * and scrolling back brings it back the way it came.
+ */
+function Slide({ at, rtl, children }: { at: number; rtl: boolean; children: React.ReactNode }) {
+  const on = at === 0;
+  const dx = (at < 0 ? -1 : 1) * (rtl ? -1 : 1);
+  return (
+    <div
+      aria-hidden={on ? undefined : true}
+      inert={!on}
+      className="[grid-area:s] transition-[opacity,transform,filter] duration-[800ms] ease-[cubic-bezier(.22,1,.36,1)]"
+      style={on ? undefined : { opacity: 0, transform: `translateX(${dx * 14}%)`, filter: "blur(6px)", pointerEvents: "none" }}
+    >
+      {children}
+    </div>
   );
 }
 

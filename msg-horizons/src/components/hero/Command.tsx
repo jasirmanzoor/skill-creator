@@ -9,7 +9,6 @@ import { facts } from "@/content/facts";
 import type { Locale } from "@/content/i18n";
 import { EASE_OUT, SPRING_UI } from "@/lib/motion";
 import CameraWall from "./CameraWall";
-import { StarfieldBackground } from "../ui/starfield-hero";
 
 /*
  * The opening screen's parts: MSG's network shown as the console a seller would run it from.
@@ -20,23 +19,49 @@ import { StarfieldBackground } from "../ui/starfield-hero";
 type C = (typeof heroCopy)["en"];
 
 /**
- * The night the console sits in: MSG's Sabya hub, toned down, a field of points in MSG green that scatter from
- * the cursor and settle back, and a floor of light receding under it. `stars` mounts the field only when the scene
- * is about to be seen, so it costs nothing during the walk-in.
+ * The night the console sits in, in the site's own colours: MSG's Sabya hub toned into MSG navy, the brand blue
+ * pooling where the console stands, and a few thin route lines drawn slowly across it, the network at work. No
+ * particle field: the scene carries the same calm ground as the rest of the site. `stars` (kept for callers) now only
+ * starts the route lines once the scene is about to be seen.
  */
 export function CommandBackdrop({ stars = true }: { stars?: boolean }) {
   return (
-    <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[#03161a]">
+    <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[#0b1326]">
       <div className="absolute inset-0 motion-safe:animate-[hero-breathe_24s_var(--ease-ambient)_infinite_alternate]">
-        <Image src="/media/msg/hub-aerial.webp" alt="" fill priority sizes="100vw" className="object-cover object-[50%_40%] opacity-[0.22] [filter:grayscale(1)_contrast(1.15)]" />
+        <Image src="/media/msg/hub-aerial.webp" alt="" fill priority sizes="100vw" className="object-cover object-[50%_40%] opacity-[0.16] [filter:grayscale(1)_contrast(1.1)]" />
       </div>
-      <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_72%_42%,rgba(0,157,248,0.20),transparent_70%),radial-gradient(50%_40%_at_10%_100%,rgba(0,107,182,0.16),transparent_70%),linear-gradient(180deg,rgba(8,11,16,0.7)_0%,rgba(8,11,16,0.35)_40%,rgba(8,11,16,0.92)_100%)]" />
-      {stars ? <StarfieldBackground particleCount={420} interactionRadius={170} particleColor="#6ee79a" activeColor="#e6fff0" speed={0.5} className="mix-blend-screen" /> : null}
-      {/* the floor: lines run toward the viewer, the network never stops */}
-      <div className="absolute inset-x-[-30%] bottom-0 h-[55%] origin-bottom [transform:perspective(520px)_rotateX(62deg)] [mask-image:linear-gradient(0deg,#000_10%,transparent_85%)]">
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(108,195,195,0.16)_1px,transparent_1px),linear-gradient(0deg,rgba(108,195,195,0.16)_1px,transparent_1px)] bg-[size:64px_64px] motion-safe:animate-[cmd-floor_3.2s_linear_infinite]" />
-      </div>
+      <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_70%_40%,rgba(0,157,248,0.22),transparent_70%),radial-gradient(45%_40%_at_8%_95%,rgba(0,107,182,0.2),transparent_70%),linear-gradient(180deg,rgba(11,19,38,0.78)_0%,rgba(11,19,38,0.45)_42%,rgba(11,19,38,0.95)_100%)]" />
+      {stars ? <RouteLines /> : null}
+      {/* a soft horizon under the console, the brand blue on the floor */}
+      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-[radial-gradient(60%_100%_at_50%_100%,rgba(0,157,248,0.14),transparent_70%)]" />
     </div>
+  );
+}
+
+/** three thin routes in brand blue, each with a light running along it */
+function RouteLines() {
+  const paths = [
+    "M-40 620 C 260 520, 420 640, 700 470 S 1120 300, 1480 360",
+    "M-40 300 C 240 360, 520 220, 820 300 S 1240 520, 1480 470",
+    "M120 900 C 380 760, 640 820, 900 640 S 1260 420, 1480 220",
+  ];
+  return (
+    <svg className="absolute inset-0 size-full opacity-70 max-sm:opacity-40" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="cmd-route" x1="0" x2="1">
+          <stop offset="0" stopColor="#009df8" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#7fcbfb" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#009df8" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {paths.map((d, i) => (
+        <g key={i}>
+          <path d={d} fill="none" stroke="rgba(127,203,251,0.12)" strokeWidth="1.2" />
+          <path d={d} fill="none" stroke="url(#cmd-route)" strokeWidth="2" strokeLinecap="round" pathLength={100}
+            strokeDasharray="14 86" className="motion-safe:animate-[cmd-route_9s_linear_infinite] motion-reduce:hidden" style={{ animationDelay: `${i * -3}s` }} />
+        </g>
+      ))}
+    </svg>
   );
 }
 
