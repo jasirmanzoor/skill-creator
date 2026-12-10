@@ -4,46 +4,70 @@ import type { Dictionary, Locale } from "@/content/i18n";
 import { pitchCopy } from "@/content/pitch";
 import { whatsappLink } from "@/content/facts";
 import TrackedLink from "../ui/TrackedLink";
-import ScrollTimeline, { type TimelinePanel } from "../ui/ScrollTimeline";
+import Image from "next/image";
+import MotionGallery from "../ui/MotionGallery";
 import { CheckIcon, WhatsAppIcon } from "../ui/icons";
-import { OwnArt, WinArt } from "./PanelArt";
-
-/** on your own: one charcoal ground; with MSG: the brand's own colours, in turn */
-const OWN = { bg: "#16191f", fg: "#ece7e1" };
-const WIN = [
-  { bg: "#009df8", fg: "#0b1730" },
-  { bg: "#e5f3fe", fg: "#142240" },
-  { bg: "#1c2c51", fg: "#7fcbfb" },
-];
 
 const cross = (
-  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#e5735c]/25 text-[#ffb3a3] ring-1 ring-[#e5735c]/50">
-    <svg viewBox="0 0 24 24" className="size-3" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M7 7l10 10M17 7 7 17" /></svg>
+  <span className="grid size-4 shrink-0 place-items-center rounded-full bg-[#e5735c]/30">
+    <svg viewBox="0 0 24 24" className="size-2.5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M7 7l10 10M17 7 7 17" /></svg>
   </span>
 );
 const check = (
-  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-current/15 ring-1 ring-current/40">
-    <CheckIcon className="size-3.5" />
+  <span className="grid size-4 shrink-0 place-items-center rounded-full bg-brand-bright/30">
+    <CheckIcon className="size-3" />
   </span>
 );
 
+/** one MSG photograph for each hard part, in the order of the rows */
+const PHOTOS = [
+  { src: "/media/photos/plan-room.webp", pos: "40% 50%" },
+  { src: "/media/msg/hub-racks.webp", pos: "50% 60%" },
+  { src: "/media/photos/van-desert.webp", pos: "60% 55%" },
+  { src: "/media/photos/courier-route.webp", pos: "40% 40%" },
+  { src: "/media/msg/outlet-counter.webp", pos: "50% 45%" },
+  { src: "/media/photos/manpower.webp", pos: "50% 40%" },
+];
+
+const GALLERY: Record<Locale, { prev: string; next: string; go: string }> = {
+  en: { prev: "Previous", next: "Next", go: "Go to {n}" },
+  ar: { prev: "السابق", next: "التالي", go: "انتقل إلى {n}" },
+};
+
 /**
- * Why MSG, as a scroll timeline (Framer's "Scrolltimeline"): the six hard parts of selling online, each first as it is
- * on your own (charcoal, the problem and one big word) and then wiped over by MSG's answer in the brand's colours, a
- * seam of light running along the wipe. Each side holds still for a moment, so it reads as before and after, not a
- * scrub. The close and the WhatsApp line follow.
+ * Why MSG, as one gallery (Framer's "Motion Gallery", ui/MotionGallery): the six hard parts of selling online, one card
+ * each. Every card shows where the business gets stuck on its own, crossed out, and MSG's answer over a photograph of
+ * MSG doing it. It replaced a twelve-panel scroll timeline, so the section is now about one screen tall.
  */
 export default function Pitch({ t, lang }: { t: Dictionary; lang: Locale }) {
   const c = pitchCopy[lang];
+  const g = GALLERY[lang];
   const total = String(c.rows.length).padStart(2, "0");
-  const panels: TimelinePanel[] = c.rows.flatMap((r, i) => {
-    // the count stays "01 / 06" in Arabic too (isolated left to right)
-    const n = `\u2066${String(i + 1).padStart(2, "0")} / ${total}\u2069`;
-    return [
-      { eyebrow: `${n} · ${c.toggle[0]}`, mark: cross, desc: r.pain, big: r.own, art: <OwnArt i={i} />, ...OWN },
-      { eyebrow: `${n} · ${c.toggle[1]}`, mark: check, desc: r.fix, big: r.win, glow: true, art: <WinArt i={i} lang={lang} bg={WIN[i % WIN.length].bg} />, ...WIN[i % WIN.length] },
-    ];
-  });
+  const card = (i: number, active: boolean) => {
+    const r = c.rows[i];
+    return (
+      <article className={`relative size-full overflow-hidden rounded-[22px] bg-[#0b1326] ring-1 ring-white/10 transition-[opacity,filter] duration-500 sm:rounded-[28px] ${active ? "" : "opacity-55 [filter:saturate(0.6)]"}`} dir={lang === "ar" ? "rtl" : "ltr"}>
+        <Image src={PHOTOS[i].src} alt="" fill sizes="(min-width:1024px) 980px, 85vw" className="pointer-events-none select-none object-cover" style={{ objectPosition: PHOTOS[i].pos }} draggable={false} />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,19,38,0.7)_0%,rgba(11,19,38,0.15)_34%,rgba(11,19,38,0.25)_55%,rgba(11,19,38,0.94)_100%)]" />
+        {/* on your own */}
+        <div className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-x-3 gap-y-2 p-5 sm:p-7">
+          <span className="num font-mono text-xs font-semibold tracking-[0.14em] text-white/75" dir="ltr">{String(i + 1).padStart(2, "0")} / {total}</span>
+          <span className="inline-flex items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 text-xs font-semibold text-[#ffb3a3] ring-1 ring-[#e5735c]/40 backdrop-blur-md">
+            {cross}{c.toggle[0]}
+          </span>
+          <span className="basis-full text-[15px] text-white/80 line-through decoration-[#e5735c]/70 decoration-2 sm:basis-auto sm:text-base">{r.pain}</span>
+        </div>
+        {/* with MSG */}
+        <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-8 lg:p-10">
+          <span className="inline-flex items-center gap-2 rounded-full bg-brand-bright/20 px-3 py-1.5 text-xs font-semibold text-brand-mint ring-1 ring-brand-bright/40 backdrop-blur-md">
+            {check}{c.toggle[1]}
+          </span>
+          <p className={`mt-3 font-display text-[clamp(2.2rem,6vw,4.6rem)] font-semibold leading-none ${lang === "ar" ? "leading-[1.25]" : "tracking-[-0.04em]"}`}>{r.win}</p>
+          <p className="mt-2 max-w-xl text-base leading-snug text-white/85 text-pretty sm:mt-3 sm:text-xl">{r.fix}</p>
+        </div>
+      </article>
+    );
+  };
 
   return (
     <section id="why" data-theme="dark" aria-labelledby="why-title" className="on-dark relative isolate scroll-mt-16 bg-pitch pb-16 pt-24 text-white lg:pb-24 lg:pt-28">
@@ -54,14 +78,18 @@ export default function Pitch({ t, lang }: { t: Dictionary; lang: Locale }) {
           <h2 id="why-title" className="h-scene">{c.title}</h2>
           <p className="max-w-xl text-lg leading-relaxed text-white/80 text-pretty lg:justify-self-end">{c.lead}</p>
         </div>
-        <p className="mt-8 flex items-center gap-2 text-sm font-semibold text-white/60">
-          <svg viewBox="0 0 24 24" className="size-4 animate-bounce" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
-          {c.scrollHint}
-        </p>
       </div>
 
-      <div className="mx-auto mt-6 max-w-[96rem] px-3 lg:px-6">
-        <ScrollTimeline panels={panels} rtl={lang === "ar"} label={c.toggleLabel} />
+      <div className="mx-auto mt-10 max-w-[96rem] px-0 lg:mt-14 lg:px-6">
+        <div className="lg:px-2">
+          <MotionGallery
+            count={c.rows.length}
+            render={card}
+            label={c.toggleLabel}
+            rtl={lang === "ar"}
+            labels={{ prev: g.prev, next: g.next, go: (n) => g.go.replace("{n}", String(n)) }}
+          />
+        </div>
       </div>
 
       <div className="mx-auto mt-10 max-w-7xl px-5 lg:px-8">
