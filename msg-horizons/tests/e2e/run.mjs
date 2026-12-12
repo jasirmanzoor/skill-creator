@@ -360,7 +360,11 @@ async function toConsole(page) {
     await page.waitForTimeout(400);
   }
   // the map only animates while it is on screen, so bring it fully into view
-  await page.locator("#plan-window .maplibregl-canvas, #plan-window canvas[role=img]").first().scrollIntoViewIfNeeded();
+  // the map can swap for its fallback while we scroll, so retry on a fresh element
+  for (let k = 0; k < 3; k++) {
+    try { await page.locator("#plan-window .maplibregl-canvas, #plan-window canvas[role=img]").first().scrollIntoViewIfNeeded({ timeout: 5000 }); break; }
+    catch (e) { if (k === 2) throw e; await page.waitForTimeout(500); }
+  }
   await page.waitForTimeout(500);
 }
 
@@ -392,12 +396,14 @@ await test("route console: the camera flies the route on a real map (stand-in ma
 await test("route console: falls back to the flat map when the map services cannot be reached", async () => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await ctx.route("https://tiles.openfreemap.org/**", (r) => r.abort());
+  await ctx.route("https://server.arcgisonline.com/**", (r) => r.abort());
   const page = await ctx.newPage();
   const crashed = [];
   page.on("pageerror", (e) => crashed.push(e.message));
   await page.goto(BASE + "/en?build=1#planner", { waitUntil: "networkidle" });
   await toConsole(page);
-  await page.locator("#plan-window canvas[role=img]").waitFor({ state: "attached", timeout: 25000 });
+  // satellite → imagery-only satellite → flat map: each step waits for its own timeout
+  await page.locator("#plan-window canvas[role=img]").waitFor({ state: "attached", timeout: 70000 });
   assert.equal(await page.locator("#plan-window .maplibregl-canvas").count(), 0, "no broken map left behind");
   await page.locator("#plan-window [data-beats] button").nth(1).click();
   assert.equal(await page.locator("#plan-window [data-beats] button[aria-current=step]").count(), 1, "the steps still work");

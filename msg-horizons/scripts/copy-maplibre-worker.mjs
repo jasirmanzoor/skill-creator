@@ -8,3 +8,7 @@ const to = new URL("../public/maplibre/", import.meta.url);
 if (!existsSync(from)) process.exit(0); // not installed yet
 mkdirSync(to, { recursive: true });
 for (const f of ["maplibre-gl-worker.mjs", "maplibre-gl-shared.mjs"]) cpSync(new URL(f, from), new URL(f, to));
+
+// the Arabic shaping plugin for map labels (FlyoverMap loads it on demand)
+const rtl = new URL("../node_modules/@mapbox/mapbox-gl-rtl-text/dist/mapbox-gl-rtl-text.js", import.meta.url);
+if (existsSync(rtl)) cpSync(rtl, new URL("mapbox-gl-rtl-text.js", to));
