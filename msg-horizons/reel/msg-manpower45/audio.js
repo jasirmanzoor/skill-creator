@@ -1,5 +1,5 @@
 /*
- * The 45 s manpower film's soundtrack, written in code and rendered offline (Web Audio, OfflineAudioContext) to a 16-bit WAV.
+ * The 45 s manpower film ("What we have, and what we aspire")'s soundtrack, written in code and rendered offline (Web Audio, OfflineAudioContext) to a 16-bit WAV.
  * 120 BPM: plucks on the hook's words, the kick in as the crowd fills (3.5 s), a hit on every scene change and a
  * whoosh on every whip, a riser into the mark (37-39 s), the biggest hit and a bell as the logo lands. Seeded noise.
  */
@@ -168,19 +168,26 @@
     for (let i = 7; i < 90; i++) { const t = i * BEAT; if (t >= 37 && t < 39) continue; kick(ctx, out, t, t >= 39.5 ? 0.75 : 1); }
     for (let i = 7; i < 89; i++) { const t = i * BEAT + BEAT / 2; if (t >= 37 && t < 39) continue; if (i % 4 !== 0) hat(ctx, out, t); }
     // the scene changes
-    [3.5, 15, 19.5, 24, 28.5, 33].forEach((t) => hit(ctx, out, t, 1));
+    [3.5, 15, 18.75, 22.5, 26.25].forEach((t) => hit(ctx, out, t, 1));
+    hit(ctx, out, 30, 1.3);
     hit(ctx, out, 9.5, 1.2);
     hit(ctx, out, 39.05, 1.7);
     // whooshes: the blue circle and every whip
     sweep(ctx, out, 8.95, 9.55);
-    [15, 19.5, 24, 28.5, 33].forEach((t) => sweep(ctx, out, t - 0.28, t + 0.3));
+    [15, 18.75, 22.5, 26.25, 30].forEach((t) => sweep(ctx, out, t - 0.28, t + 0.3));
     // the crowd's pop-in and the roll call, the brief's three lines, each task's title, the sites
     for (let k = 0; k < 8; k++) pluck(ctx, out, 3.75 + k * 0.25, [69, 72, 76, 79, 81, 84, 88, 93][k], 0.06);
     for (let k = 0; k < 4; k++) pluck(ctx, out, 6.6 + k * 0.4, [81, 84, 88, 93][k], 0.07);
     [10.3, 10.85, 11.4].forEach((t, i) => pluck(ctx, out, t, [76, 79, 84][i], 0.1));
-    [15.4, 19.9, 24.4, 28.9].forEach((t, i) => pluck(ctx, out, t, [81, 79, 84, 88][i], 0.1));
-    [33.9, 34.04, 34.18].forEach((t, i) => pluck(ctx, out, t, [76, 81, 84][i], 0.1));
-    for (let s = 0; s < 3; s++) for (let j = 0; j < 10; j += 3) tick(ctx, out, 35.15 + s * 0.22 + j * 0.06, 0.06);
+    [15.3, 19.05, 22.8, 26.55].forEach((t, i) => pluck(ctx, out, t, [81, 79, 84, 88][i], 0.1));
+    // the count to 1,000+, the role chips, the standards
+    for (let k = 0; k < 10; k++) tick(ctx, out, 15.3 + 1.5 * (1 - Math.pow(1 - k / 10, 2)), 0.05);
+    for (let i = 0; i < 7; i++) tick(ctx, out, 23.35 + i * 0.07, 0.05);
+    for (let i = 0; i < 5; i++) pluck(ctx, out, 26.95 + i * 0.1, [76, 79, 81, 84, 88][i], 0.06);
+        // the aspiration: the Kingdom draws, Riyadh and Sabya land, the network reaches every region
+    [30.6, 30.9].forEach((t, i) => pluck(ctx, out, t, [76, 84][i], 0.1));
+    [31.3, 31.55].forEach((t, i) => pluck(ctx, out, t, [88, 81][i], 0.09));
+    for (let i = 0; i < 12; i++) pluck(ctx, out, 32.9 + i * 0.13, [69, 72, 76, 79, 81, 84][i % 6] + 12 * (i >= 6), 0.05);
     // an arpeggio under the operations
     const arp = [69, 72, 76, 79, 76, 72, 81, 79];
     for (let t = 9.5, k = 0; t < 37; t += 0.25, k++) pluck(ctx, out, t, arp[k % arp.length], t < 15 ? 0.04 : 0.055);

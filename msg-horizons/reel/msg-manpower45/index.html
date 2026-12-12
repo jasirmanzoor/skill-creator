@@ -1,9 +1,10 @@
 <!doctype html>
 <!--
-  MSG Horizons, 45 s film: "Hundreds of hands" (Manpower & Peak Support).
+  MSG Horizons, 45 s film: "What we have, and what we aspire" (Manpower & Peak Support).
   Built on the 60 s film's engine: every pixel is computed from time inside window.seek(t), no CSS animation, no state.
   120 BPM, a beat every 0.5 s. One typeface (Funnel Sans), one accent (#009DF8): the blue crew member who becomes the mark.
-  Copy follows the site: "Manpower & Peak Support", "Sourced, screened, trained", "ongoing operations and peaks".
+  Copy follows the site and src/content/facts.ts: 1,000+ couriers, 24/7 operations, the 7 roles, the workforce stages and
+  the standards crews are held to (en.ts), the Sabya hub, and the company vision (profile.ts). The second half is ambition, labelled so.
   Photos are MSG's own, from the site (public/media); the van's maker badge is blurred (img/dispatch.webp).
 -->
 <html>
@@ -18,6 +19,7 @@
 </head>
 <body>
 <svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080"></svg>
+<script src="ksa.js"></script>
 <script src="lockup.js"></script>
 <script src="audio.js"></script>
 <script>
@@ -133,19 +135,17 @@ const CREW = mixc(PITCH, SILVER, 0.5), CREWD = mixc(PITCH, SILVER, 0.22);
 
 /* ---------- photos: MSG's own, from the site ---------- */
 const P_BRIEF = "/media/photos/manpower.webp";
-const TASKS = [
-  ["/media/photos/sorting.webp", "Sorting", "Every parcel to the right lane.", [1.14, 1.04, -30, 10]],
-  ["/media/photos/warehousing.webp", "Picking", "Orders picked from the racks, line by line.", [1.04, 1.14, 40, -10]],
-  ["/media/msg/hub-team-scan.webp", "Packing", "Scanned, packed and labelled.", [1.16, 1.06, 30, 30]],
-  ["img/dispatch.webp", "Loading", "Loaded onto the vans, ready to roll.", [1.05, 1.15, -40, 20]],
-];
-const TS = [15, 19.5, 24, 28.5, 33], WHIP = 0.5;
+const PROOF = ["img/lastmile.webp", "/media/photos/riyadh-night.webp", "/media/msg/hub-team-scan.webp", "/media/photos/warehousing.webp"];
+const KB = [[1.12, 1.03, -30, 10], [1.04, 1.16, 40, -10], [1.16, 1.06, 40, 20], [1.05, 1.15, -40, 10]];
+const ROLES = ["Couriers & drivers", "Warehouse operatives", "Sortation & hub staff", "Dispatch coordinators", "Fleet support", "Team leaders", "Site supervisors"];
+const HELD = ["Operational discipline", "Safety", "Attendance control", "Service quality", "SOP adherence"];
+const TS = [15, 18.75, 22.5, 26.25, 30], WHIP = 0.5;
 
 /* ======================= 0-3.5 s: the hook ======================= */
 function hook(t) {
   if (t > 3.9) return;
-  words(t, 0.15, 3.15, 960, 520, "Hundreds of hands.", 150, 2);
-  riseT(t, 1.25, 3.25, 960, 640, "Ready to work.", 54, SILVER, 500, "", "middle");
+  words(t, 0.15, 3.15, 960, 520, "Built on people.", 160, 2);
+  riseT(t, 1.25, 3.25, 960, 640, "MSG Horizons · Manpower & Peak Support", 40, SILVER, 500, 'letter-spacing="1"', "middle");
 }
 
 /* ======================= 3.5-9.6 s: the crowd ======================= */
@@ -200,79 +200,110 @@ function brief(t, dx = 0) {
   img(P_BRIEF, 0, 0, W, H);
   out.push("</g>");
   out.push(`<rect x="0" y="0" width="1920" height="1080" fill="url(#shadeL)"/>`);
-  riseT(t, 10.0, 14.35, 150, 330, "SOURCED · SCREENED · TRAINED", 22, SILVER, 600, 'letter-spacing="4"');
+  riseT(t, 10.0, 14.35, 150, 330, "SOURCED · SCREENED · ONBOARDED · TRAINED", 22, SILVER, 600, 'letter-spacing="4"');
   [["Trained.", WHITE, 10.3], ["Well mannered.", WHITE, 10.85], ["Ready.", ACC, 11.4]].forEach(([s, col, t0], i) =>
     riseT(t, t0, 14.4 + i * 0.05, 146, 470 + i * 128, s, 118, col, 600, 'letter-spacing="-3"'));
   riseT(t, 12.0, 14.55, 150, 880, "Crews for warehouses, fulfilment and peaks.", 30, SILVER, 500);
   out.push("</g>");
 }
 
-/* ======================= 15-33 s: the daily operations ======================= */
-function task(k, t, dx = 0) {
-  const [src, name, line, [z0, z1, px, py]] = TASKS[k], a = TS[k] - 0.25, b = TS[k + 1] + 0.25;
-  const u = seg(t, a, b), e = lerp(0, 1, u);
+/* ======================= 15-30 s: what we have ======================= */
+function proof(k, t, dx = 0) {
+  const [z0, z1, px, py] = KB[k], e = seg(t, TS[k] - 0.25, TS[k + 1] + 0.25);
   out.push(`<g transform="translate(${f1(dx)} 0)">`);
   out.push(`<g transform="translate(${f1(960 + px * e)} ${f1(540 + py * e)}) scale(${lerp(z0, z1, e).toFixed(5)}) translate(-960 -540)">`);
-  img(src, 0, 0, W, H);
+  img(PROOF[k], 0, 0, W, H);
   out.push("</g>");
-  out.push(`<rect x="0" y="0" width="1920" height="1080" fill="url(#shadeB)"/>`);
-  const t1 = k < 3 ? TS[k + 1] - 0.55 : 32.45;
-  riseT(t, TS[k] + 0.3, t1, 124, 790, `${String(k + 1).padStart(2, "0")} / 04`, 24, SILVER, 600, 'letter-spacing="3"');
-  riseT(t, TS[k] + 0.4, t1 + 0.04, 116, 920, name, 136, WHITE, 600, 'letter-spacing="-3.5"');
-  riseT(t, TS[k] + 0.55, t1 + 0.08, 124, 982, line, 34, SILVER, 500);
+  out.push(`<rect x="0" y="0" width="1920" height="1080" fill="url(#shadeL)"/>`);
+  out.push(`<rect x="0" y="0" width="1920" height="1080" fill="url(#shadeB)" opacity="0.6"/>`);
+  const a = TS[k] + 0.3, t1 = k < 3 ? TS[k + 1] - 0.6 : 29.45;
+  const big = (s) => riseG(t, a, t1, 90, 640 - 250, 1300, 330, () => T(136, 640, s, 250, WHITE, 600, 'letter-spacing="-9"'));
+  if (k === 0) {
+    const n = Math.round((1000 * expoOut(seg(t, a, a + 1.5))) / 10) * 10;
+    big(n.toLocaleString("en-US") + "+");
+    riseT(t, a + 0.25, t1 + 0.05, 146, 735, "couriers in our workforce", 52, SILVER, 500);
+  } else if (k === 1) {
+    big("24/7");
+    riseT(t, a + 0.25, t1 + 0.05, 146, 735, "operations, around the clock", 52, SILVER, 500);
+  } else if (k === 2) {
+    big("7 roles");
+    riseT(t, a + 0.25, t1 + 0.05, 146, 735, "from couriers to site supervisors", 52, SILVER, 500);
+    let x = 146, y = 800;
+    ROLES.forEach((r, i) => {
+      const w = tw(r, 26, 600) + 48;
+      if (x + w > 1180) { x = 146; y += 72; }
+      const cx = x;
+      riseG(t, a + 0.55 + i * 0.07, t1 + 0.1 + i * 0.02, cx - 4, y - 4, w + 8, 64, () => { RR(cx, y, w, 56, 28, "rgba(255,255,255,0.14)", "rgba(255,255,255,0.28)", 1.5); T(cx + 24, y + 37, r, 26, WHITE, 600); });
+      x += w + 14;
+    });
+  } else {
+    riseT(t, a, t1, 140, 390, "Held to", 150, WHITE, 600, 'letter-spacing="-5"');
+    HELD.forEach((h, i) => riseG(t, a + 0.35 + i * 0.1, t1 + 0.05 + i * 0.03, 130, 470 + i * 84, 1000, 76, () => {
+      IC("check", 146, 488 + i * 84, 40, ACC, 2.2); T(206, 524 + i * 84, h, 52, i === 2 ? WHITE : WHITE, 600, 'letter-spacing="-1"');
+    }));
+  }
   out.push("</g>");
 }
-/** the frame that stays put while the photos whip past: the section name and the four steps */
-function opsChrome(t) {
-  if (t < 15.1 || t > 33.2) return;
-  riseT(t, 15.2, 32.7, 124, 112, "DAILY OPERATIONS", 22, WHITE, 600, 'letter-spacing="4"');
-  const a = expoOut(seg(t, 15.3, 15.9)) * (1 - expoIn(seg(t, 32.6, 33.0)));
+/** what stays put while the photos whip past: the chapter, and the four proofs */
+function chrome(t) {
+  if (t > 3.6 && t < 30.2) riseT(t, 3.75, 29.6, 124, 112, "01 · WHAT WE HAVE", 24, WHITE, 600, 'letter-spacing="4"');
+  if (t < 15.1 || t > 30.2) return;
+  const a = expoOut(seg(t, 15.3, 15.9)) * (1 - expoIn(seg(t, 29.6, 30.0)));
   for (let i = 0; i < 4; i++) {
     const x = 1796 - (3 - i) * 92 - 72, y = 100, w = 72;
     RR(x, y, w * a, 4, 2, "rgba(255,255,255,0.28)");
     const f = clamp(seg(t, TS[i], TS[i + 1])) * a;
-    if (f > 0) RR(x, y, w * f, 4, 2, i === Math.min(3, Math.floor(seg(t, 15, 33) * 4)) ? ACC : WHITE);
+    if (f > 0) RR(x, y, w * f, 4, 2, i === Math.min(3, Math.floor(seg(t, 15, 30) * 4)) ? ACC : WHITE);
   }
 }
 
-/* ======================= 33-39 s: deployed where you need them ======================= */
-const SITES = [["building", "Warehouse floors", 410], ["box", "Pick & pack lines", 960], ["truck", "Loading bays", 1510]];
-const CW = 500, CH = 400, CY = 470;
-const SLOT = (s, j) => [SITES[s][2] - 168 + (j % 5) * 84, CY + 222 + Math.floor(j / 5) * 92];
-function deploy(t, dx = 0) {
-  if (t < 32.6) return;
+/* ======================= 30-39 s: what we aspire ======================= */
+const MSC = 0.74, MOX = 1810 - 1000 * MSC, MOY = 560 - 410 * MSC;
+const MP = (p) => [MOX + p[0] * MSC, MOY + p[1] * MSC];
+const LLm = (lon, lat) => MP([(lon - 34.49) * 47.2, (32.15 - lat) * 51.9]);
+const RIY = LLm(46.6753, 24.7136), SAB = LLm(42.6253, 17.1495);
+const CITIES = [[39.1728, 21.5433], [39.8579, 21.3891], [39.6111, 24.4672], [50.0888, 26.4207], [49.5876, 25.3648], [43.975, 26.326], [41.7208, 27.5114], [36.5662, 28.3838], [40.4183, 21.2854], [42.5053, 18.2164], [44.1322, 17.4917], [42.625, 17.149]].map(([a, b]) => LLm(a, b));
+const MARKP = [960, 408];
+function aspire(t, dx = 0) {
+  if (t < 29.6 || t > 39.2) return;
   out.push(`<g transform="translate(${f1(dx)} 0)">`);
   RR(0, 0, W, H, 0, PITCH);
-  const cu = expoInOut(seg(t, 38.45, 39.05)); // everyone converges on the mark
-  words(t, 33.3, 38.25, 960, 220, "Deployed where you need them.", 88, -1);
-  riseT(t, 33.75, 38.3, 960, 300, "For daily operations and peak season.", 38, SILVER, 500, "", "middle");
-  SITES.forEach(([ic, label, x], s) => {
-    const p = springO(t, 33.9 + s * 0.14, 18), q = 1 - expoIn(seg(t, 38.2 + s * 0.05, 38.55 + s * 0.05));
-    if (p <= 0.01 || q <= 0.01) return;
-    const y = CY + (1 - p) * 160 + (1 - q) * 120;
-    out.push(`<g opacity="${(Math.min(1, p * 1.5) * q).toFixed(3)}">`);
-    RR(x - CW / 2, y, CW, CH, 26, NAVY, "rgba(255,255,255,0.12)", 1.5);
-    RR(x - CW / 2 + 36, y + 36, 76, 76, 20, "rgba(0,157,248,0.16)");
-    IC(ic, x - CW / 2 + 55, y + 55, 38, ACC, 2);
-    T(x - CW / 2 + 136, y + 87, label, 36, WHITE, 600);
-    LN(x - CW / 2 + 36, y + 146, x + CW / 2 - 36, y + 146, "rgba(255,255,255,0.12)", 1.5);
-    out.push("</g>");
+  const fade = 1 - expoIn(seg(t, 38.25, 38.85));
+  const OUT = window.KSA_OUTLINE.map(MP);
+  out.push(`<g opacity="${fade.toFixed(3)}">`);
+  const fu = expoOut(seg(t, 30.9, 32.0));
+  const du = expoInOut(seg(t, 30.2, 31.7));
+  out.push(`<polygon points="${OUT.map((q) => f1(q[0]) + "," + f1(q[1])).join(" ")}" fill="${css(NAVY)}" fill-opacity="${(0.9 * fu).toFixed(3)}" stroke="rgba(255,255,255,0.55)" stroke-width="2" pathLength="1" stroke-dasharray="${du.toFixed(4)} 1"/>`);
+  // the Kingdom lights up outward from Riyadh
+  window.KSA_DOTS.forEach((p, i) => {
+    const q = MP(p), d = Math.hypot(q[0] - RIY[0], q[1] - RIY[1]);
+    const u = expoOut(seg(t, 30.9 + d / 520 + hash(i) * 0.15, 31.5 + d / 520 + hash(i) * 0.15));
+    if (u > 0) CI(q[0], q[1], 2.4 * u, mixc(NAVY, SILVER, 0.45 + 0.4 * bump(t, 31.0 + d / 520, 0.5)));
   });
-  // the crews arrive: from below the frame into each site, a beat apart
-  const target = [960, 470];
-  for (let s = 0; s < 3; s++) for (let j = 0; j < 10; j++) {
-    const i = s * 10 + j, t0 = 34.35 + s * 0.22 + j * 0.06 + hash(i) * 0.05, u = expoInOut(seg(t, t0, t0 + 0.8));
-    if (u <= 0) continue;
-    const st = [200 + hash(i * 7) * 1520, 1180], en = SLOT(s, j);
-    const ctl = [lerp(st[0], en[0], 0.4), en[1] - 260 - hash(i * 3) * 120];
-    let x = (1 - u) * (1 - u) * st[0] + 2 * u * (1 - u) * ctl[0] + u * u * en[0], y = (1 - u) * (1 - u) * st[1] + 2 * u * (1 - u) * ctl[1] + u * u * en[1];
-    y -= 4 * bump(t, t0 + 0.8, 0.3);
-    const cv = expoInOut(seg(t, 38.45 + hash(i * 5) * 0.12, 39.0 + hash(i * 5) * 0.08));
-    x = lerp(x, target[0], cv); y = lerp(y, target[1], cv);
-    const lead = j === 2 && s === 1;
-    person(x, y, 34 * (1 - cv * 0.85), lead ? ACC : mixc(CREW, WHITE, 0.25), 1 - cv * 0.6);
-  }
-  if (cu > 0) CI(target[0], target[1], 22 * bump(t, 38.75, 0.6), ACC);
+  // the network we aspire to: Riyadh to every region
+  CITIES.forEach((c, i) => {
+    const t0 = 32.3 + i * 0.13, u = expoInOut(seg(t, t0, t0 + 0.6));
+    if (u <= 0) return;
+    const mid = [(RIY[0] + c[0]) / 2, (RIY[1] + c[1]) / 2 - 60];
+    const pts = []; for (let k = 0; k <= 24 * u; k++) { const v = k / 24; pts.push([(1 - v) * (1 - v) * RIY[0] + 2 * v * (1 - v) * mid[0] + v * v * c[0], (1 - v) * (1 - v) * RIY[1] + 2 * v * (1 - v) * mid[1] + v * v * c[1]]); }
+    PL(pts, mixc(ACC, WHITE, 0.15), 2.2, 'stroke-opacity="0.8"');
+    if (u >= 1) { CI(c[0], c[1], 5, WHITE); const r = seg(t, t0 + 0.6, t0 + 1.4); if (r > 0 && r < 1) CI(c[0], c[1], 6 + 22 * expoOut(r), null, `stroke="${ACC}" stroke-width="2" stroke-opacity="${(1 - r).toFixed(2)}"`); }
+  });
+  // what is ours today: the Riyadh HQ and the Sabya hub
+  const hu = springO(t, 31.3, 18), su = springO(t, 31.55, 18);
+  if (su > 0.01) { CI(SAB[0], SAB[1], 8 * su, WHITE); riseT(t, 31.6, 38.1, SAB[0] - 20, SAB[1] + 8, "Sabya hub", 24, WHITE, 600, "", "end"); }
+  if (hu > 0.01) riseT(t, 31.4, 38.1, RIY[0] + 18, RIY[1] + 46, "Riyadh HQ", 24, WHITE, 600);
+  out.push("</g>");
+  // Riyadh's dot carries on into the mark
+  const cv = expoInOut(seg(t, 38.35, 39.0)), pr = [lerp(RIY[0], MARKP[0], cv), lerp(RIY[1], MARKP[1], cv)];
+  const pulse = 1 + 0.25 * Math.sin(t * 6) * (1 - cv);
+  if (hu > 0.01) { CI(pr[0], pr[1], 11 * hu * pulse * (1 + 1.5 * bump(t, 38.5, 0.6)), ACC); }
+  // the line
+  riseT(t, 30.3, 38.1, 124, 112, "02 · WHAT WE ASPIRE", 24, ACC, 600, 'letter-spacing="4"');
+  words(t, 30.6, 38.05, 140, 440, "The manpower partner", 86, -1, WHITE, "start");
+  words(t, 30.9, 38.1, 140, 545, "the Kingdom relies on.", 86, 2, WHITE, "start");
+  riseT(t, 31.6, 38.15, 146, 665, "A hub for logistics in the Kingdom,", 36, SILVER, 500);
+  riseT(t, 31.75, 38.2, 146, 715, "aligned with Saudi Vision 2030.", 36, SILVER, 500);
   out.push("</g>");
 }
 
@@ -289,7 +320,7 @@ function endCard(t) {
     out.push("</g></g>");
   }
   words(t, 39.6, 0, 960, 640, "Manpower & Peak Support", 70, 0);
-  riseT(t, 40.0, 0, 960, 700, "Hundreds of trained hands, ready to deploy.", 30, SILVER, 500, "", "middle");
+  riseT(t, 40.0, 0, 960, 700, "Reliable manpower for logistics across Saudi Arabia.", 30, SILVER, 500, "", "middle");
   const lab = "Discuss peak & manpower needs", pwf = tw(lab, 23, 600) + 72, pu = spring(t, 40.45, 16), pw = pwf * pu;
   if (pu > 0.01) { RR(960 - pw / 2, 760, pw, 64, 32, WHITE); const c = clipRect(960 - pw / 2, 760, pw, 64); out.push(`<g ${c}>`); T(960, 800, lab, 23, NAVY, 600, 'text-anchor="middle"'); out.push("</g>"); }
   riseT(t, 40.7, 0, 960, 880, "www.msg-horizons.com", 21, SILVER, 500, 'letter-spacing="1.2"', "middle");
@@ -297,9 +328,9 @@ function endCard(t) {
 }
 
 /* ======================= the whips between photos ======================= */
-const layerAt = (i) => (i === 0 ? (t, dx) => brief(t, dx) : i <= 4 ? (t, dx) => task(i - 1, t, dx) : (t, dx) => deploy(t, dx));
+const layerAt = (i) => (i === 0 ? (t, dx) => brief(t, dx) : i <= 4 ? (t, dx) => proof(i - 1, t, dx) : (t, dx) => aspire(t, dx));
 function whipOrHold(t) {
-  // boundary b (15, 19.5, 24, 28.5, 33) hands layer b over to layer b + 1; directions alternate
+  // boundary b (15, 18.75, 22.5, 26.25, 30) hands layer b over to layer b + 1; directions alternate
   for (let b = 0; b < 5; b++) {
     const B = TS[b], u = expoInOut(seg(t, B - WHIP / 2, B + WHIP / 2));
     if (u > 0 && u < 1) {
@@ -312,7 +343,7 @@ function whipOrHold(t) {
       return;
     }
   }
-  const i = t < 15 ? 0 : t < 33 ? 1 + Math.min(3, Math.floor((t - 15) / 4.5)) : 5;
+  const i = t < 15 ? 0 : t < 30 ? 1 + Math.min(3, Math.floor((t - 15) / 3.75)) : 5;
   layerAt(i)(t, 0);
 }
 
@@ -329,7 +360,7 @@ function seek(t) {
   if (wc) { out.push(`<g ${wc}>`); brief(t); out.push("</g>"); }
   else if (t >= 9.6 && t < 39.1) whipOrHold(t);
   endCard(t);
-  opsChrome(t);
+  chrome(t);
   svg.innerHTML = `<defs>${[...FIL.values()].join("")}${defs.join("")}</defs>${out.join("")}`;
 }
 
@@ -345,7 +376,7 @@ window.ready = (async () => {
   for (const w of [500, 600, 700, 800]) await document.fonts.load(`${w} 100px "Funnel"`);
   await document.fonts.ready;
   MC = document.createElement("canvas").getContext("2d");
-  const urls = [P_BRIEF, ...TASKS.map((k) => k[0])];
+  const urls = [P_BRIEF, ...PROOF];
   await Promise.all(urls.map((u) => { const im = new Image(); im.src = u; IMGS.push(im); return im.decode().catch(() => console.error("image failed: " + u)); }));
   seek(0);
 })();
