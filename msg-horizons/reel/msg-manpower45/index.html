@@ -1,0 +1,355 @@
+<!doctype html>
+<!--
+  MSG Horizons, 45 s film: "Hundreds of hands" (Manpower & Peak Support).
+  Built on the 60 s film's engine: every pixel is computed from time inside window.seek(t), no CSS animation, no state.
+  120 BPM, a beat every 0.5 s. One typeface (Funnel Sans), one accent (#009DF8): the blue crew member who becomes the mark.
+  Copy follows the site: "Manpower & Peak Support", "Sourced, screened, trained", "ongoing operations and peaks".
+  Photos are MSG's own, from the site (public/media); the van's maker badge is blurred (img/dispatch.webp).
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Funnel"; src: url("FunnelSans-Variable.woff2") format("woff2"); font-weight: 300 800; font-display: block; }
+  html, body { margin: 0; background: #142240; }
+  #stage { width: 1920px; height: 1080px; overflow: hidden; display: block; background: #142240; }
+  text { font-family: "Funnel"; }
+</style>
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080"></svg>
+<script src="lockup.js"></script>
+<script src="audio.js"></script>
+<script>
+(() => {
+const PITCH = "#142240", NAVY = "#1C2C51", INK = "#111A33", MUTED = "#556079", FAINT = "#8A93A6", LINE = "#E2E5EC", CARD = "#F4F6FA", SOFT = "#E7ECF4", WHITE = "#FFFFFF", SILVER = "#C5CCD8", ACC = "#009DF8";
+const W = 1920, H = 1080, FX = 960, FY = 470, DT = 1 / 180;
+const svg = document.getElementById("stage");
+
+/* ---------- time: every easing is a function of time ---------- */
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, u) => a + (b - a) * u;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const expoOut = (u) => (u >= 1 ? 1 : 1 - Math.pow(2, -10 * u));
+const expoIn = (u) => (u <= 0 ? 0 : Math.pow(2, 10 * (u - 1)) - 0.001 * (1 - u));
+const expoInOut = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u < 0.5 ? Math.pow(2, 20 * u - 10) / 2 : (2 - Math.pow(2, -20 * u + 10)) / 2);
+/** a critically damped spring (no overshoot) */
+const spring = (t, t0, w = 18) => { const x = Math.max(0, t - t0); return 1 - (1 + w * x) * Math.exp(-w * x); };
+/** a lightly under-damped spring: zeta 0.72 overshoots by about 4%, the most the brief allows */
+const springO = (t, t0, w = 22, z = 0.72) => { const x = Math.max(0, t - t0); if (!x) return 0; const wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * x) * (Math.cos(wd * x) + (z / Math.sqrt(1 - z * z)) * Math.sin(wd * x)); };
+const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const lp2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+const lpa = (A, B, u) => A.map((p, i) => lp2(p, B[i], u));
+const bump = (t, t0, d) => (t < t0 || t > t0 + d ? 0 : Math.sin(((t - t0) / d) * Math.PI));
+const RGB = {};
+const rgb = (h) => RGB[h] || (RGB[h] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+const mixc = (a, b, u) => { const A = typeof a === "string" ? rgb(a) : a, B = typeof b === "string" ? rgb(b) : b; return [lerp(A[0], B[0], u), lerp(A[1], B[1], u), lerp(A[2], B[2], u)]; };
+const css = (c) => (typeof c === "string" ? c : `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`);
+
+/* ---------- drawing: the frame is one SVG string ---------- */
+let out = [], defs = [], FIL = new Map(), clipN = 0;
+const f1 = (v) => (Math.round(v * 10) / 10).toString();
+const E = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const T = (x, y, s, size, fill = INK, weight = 500, extra = "") => { if (s === "") return; out.push(`<text x="${f1(x)}" y="${f1(y)}" font-size="${size}" font-weight="${weight}" fill="${css(fill)}" ${extra}>${E(s)}</text>`); };
+const RR = (x, y, w, h, r, fill, stroke, sw = 1, extra = "") => { if (w <= 0 || h <= 0) return; out.push(`<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(Math.min(r, w / 2, h / 2))}" fill="${fill ? css(fill) : "none"}" ${stroke ? `stroke="${css(stroke)}" stroke-width="${sw}"` : ""} ${extra}/>`); };
+const CI = (x, y, r, fill, extra = "") => { if (r > 0) out.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${fill ? css(fill) : "none"}" ${extra}/>`); };
+const LN = (x1, y1, x2, y2, stroke = LINE, sw = 1, extra = "") => out.push(`<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${css(stroke)}" stroke-width="${sw}" stroke-linecap="round" ${extra}/>`);
+const PL = (p, stroke, sw, extra = "") => p.length > 1 && out.push(`<polyline points="${p.map((q) => f1(q[0]) + "," + f1(q[1])).join(" ")}" fill="none" stroke="${css(stroke)}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`);
+const PG = (p, fill, extra = "") => out.push(`<polygon points="${p.map((q) => f1(q[0]) + "," + f1(q[1])).join(" ")}" fill="${css(fill)}" ${extra}/>`);
+const clipRect = (x, y, w, h) => { const id = "c" + clipN++; defs.push(`<clipPath id="${id}"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(Math.max(0, w))}" height="${f1(Math.max(0, h))}"/></clipPath>`); return `clip-path="url(#${id})"`; };
+const clipCircle = (x, y, r) => { const id = "c" + clipN++; defs.push(`<clipPath id="${id}"><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(Math.max(0, r))}"/></clipPath>`); return `clip-path="url(#${id})"`; };
+const blur = (sx, sy) => {
+  sx = Math.min(24, Math.abs(sx)); sy = Math.min(24, Math.abs(sy));
+  if (sx < 0.5 && sy < 0.5) return "";
+  const qx = Math.round(sx * 2) / 2, qy = Math.round(sy * 2) / 2, id = `b${qx * 2}_${qy * 2}`;
+  if (!FIL.has(id)) FIL.set(id, `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${qx} ${qy}"/></filter>`);
+  return `filter="url(#${id})"`;
+};
+const camBlur = (sx, sy) => {
+  sx = Math.min(16, Math.abs(sx)); sy = Math.min(16, Math.abs(sy));
+  if (sx < 0.5 && sy < 0.5) return "";
+  const qx = Math.round(sx * 2) / 2, qy = Math.round(sy * 2) / 2, id = `k${qx * 2}_${qy * 2}`;
+  if (!FIL.has(id)) FIL.set(id, `<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${qx} ${qy}"/></filter>`);
+  return `filter="url(#${id})"`;
+};
+
+/* ---------- icons (24-grid, stroked) ---------- */
+const ICONS = {
+  whatsapp: '<path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/>',
+  check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>',
+  cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  building: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+  truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  stack: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  arrowR: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  arrowL: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  refresh: '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/>',
+  door: '<path d="M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14"/><path d="M2 20h20"/><path d="M14 12v.01"/>',
+};
+const IC = (name, x, y, size, color = MUTED, sw = 1.9, extra = "") => out.push(`<g transform="translate(${f1(x)} ${f1(y)}) scale(${(size / 24).toFixed(4)})" fill="none" stroke="${css(color)}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICONS[name]}</g>`);
+
+/* ---------- the MSG mark (from the brand vector, centred on its hexagon) ---------- */
+const PA = [[4.69, -0.01], [-18.46, -31.6], [-36.67, 0.06], [-18.36, 31.66]];
+const CHEV = [[-7.34, -31.63], [18.36, -31.66], [36.67, -0.06], [18.46, 31.59], [-7.23, 31.63], [36.67, -0.06]];
+const place = (shape, s, x, y) => shape.map((p) => [x + p[0] * s, y + p[1] * s]);
+const miniMark = (x, y, s, fill = WHITE, chev = ACC) => { PG(place(PA, s, x, y), fill); PG(place(CHEV, s, x, y), chev); };
+
+/* ---------- measuring: type is measured at runtime ---------- */
+let MC = null;
+const tw = (s, size, weight = 500, track = 0) => { MC.font = `${weight} ${size}px Funnel`; return MC.measureText(s).width + track * Math.max(0, s.length - 1); };
+const img = (href, x, y, w, h, par = "xMidYMid slice", extra = "") => out.push(`<image href="${href}" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" preserveAspectRatio="${par}" ${extra}/>`);
+const clipRR = (x, y, w, h, r) => { const id = "c" + clipN++; defs.push(`<clipPath id="${id}"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(Math.max(0, w))}" height="${f1(Math.max(0, h))}" rx="${f1(Math.max(0, Math.min(r, w / 2, h / 2)))}"/></clipPath>`); return `clip-path="url(#${id})"`; };
+const G = (s, cx = 960, cy = 540) => `<g transform="translate(${cx} ${cy}) scale(${s.toFixed(5)}) translate(${-cx} ${-cy})">`;
+function riseG(t, t0, t1, x0, top, w, h, fn, up = false, xd = 0.3, xe = expoIn) {
+  if (t < t0 || (t1 && t > t1 + xd)) return;
+  const f = (q) => (1 - expoOut(seg(q, t0, t0 + 0.42))) * h * 1.05 + (t1 ? xe(seg(q, t1, t1 + xd)) * h * 1.15 * (up ? -1 : 1) : 0);
+  const c = clipRect(x0, top, w, h);
+  out.push(`<g ${c}><g transform="translate(0 ${f1(f(t))})" ${blur(0, (f(t) - f(t - DT)) * 0.5)}>`);
+  fn();
+  out.push("</g></g>");
+}
+const riseT = (t, t0, t1, x, y, s, size, fill, weight = 500, extra = "", anchor = "start", up = false) => {
+  const w = tw(s, size, weight) * 1.3 + 80, x0 = anchor === "middle" ? x - w / 2 : anchor === "end" ? x - w + 30 : x - 30;
+  riseG(t, t0, t1, x0, y - size * 1.0, w, size * 1.32, () => T(x, y, s, size, fill, weight, `${anchor !== "start" ? `text-anchor="${anchor}"` : ""} ${extra}`), up);
+};
+/** a line of words, each rising into its own mask; `acc` is the index of the word that takes the accent */
+function words(t, t0, t1, cx, y, s, size, acc = -1, fill = WHITE, anchor = "middle", stagger = 0.07) {
+  const ws = s.split(" "), sp = tw(" ", size, 600);
+  let x = 0; const P = ws.map((w) => { const ww = tw(w, size, 600, -0.02 * size); const r = x; x += ww + sp; return [w, r, ww]; });
+  const left = anchor === "middle" ? cx - (x - sp) / 2 : cx;
+  P.forEach(([w, r, ww], i) => riseG(t, t0 + i * stagger, t1 ? t1 + i * 0.03 : 0, left + r - 12, y - size * 1.0, ww + 30, size * 1.3, () => T(left + r, y, w, size, i === acc ? ACC : fill, 600, `letter-spacing="${-0.02 * size}"`)));
+}
+
+/* ---------- one crew member: a head and shoulders, drawn once per frame into defs ---------- */
+const PERSON = `<g id="pp"><circle cx="0" cy="-0.66" r="0.3"/><path d="M-0.56 0.46V0.18A0.56 0.5 0 0 1 0.56 0.18V0.46Z"/></g>`;
+const person = (x, y, s, fill, op = 1, extra = "") => { if (s > 0.2) out.push(`<use href="#pp" transform="translate(${f1(x)} ${f1(y)}) scale(${f1(s)})" fill="${css(fill)}" ${op < 1 ? `opacity="${op.toFixed(3)}"` : ""} ${extra}/>`); };
+const CREW = mixc(PITCH, SILVER, 0.5), CREWD = mixc(PITCH, SILVER, 0.22);
+
+/* ---------- photos: MSG's own, from the site ---------- */
+const P_BRIEF = "/media/photos/manpower.webp";
+const TASKS = [
+  ["/media/photos/sorting.webp", "Sorting", "Every parcel to the right lane.", [1.14, 1.04, -30, 10]],
+  ["/media/photos/warehousing.webp", "Picking", "Orders picked from the racks, line by line.", [1.04, 1.14, 40, -10]],
+  ["/media/msg/hub-team-scan.webp", "Packing", "Scanned, packed and labelled.", [1.16, 1.06, 30, 30]],
+  ["img/dispatch.webp", "Loading", "Loaded onto the vans, ready to roll.", [1.05, 1.15, -40, 20]],
+];
+const TS = [15, 19.5, 24, 28.5, 33], WHIP = 0.5;
+
+/* ======================= 0-3.5 s: the hook ======================= */
+function hook(t) {
+  if (t > 3.9) return;
+  words(t, 0.15, 3.15, 960, 520, "Hundreds of hands.", 150, 2);
+  riseT(t, 1.25, 3.25, 960, 640, "Ready to work.", 54, SILVER, 500, "", "middle");
+}
+
+/* ======================= 3.5-9.6 s: the crowd ======================= */
+const COLS = 27, ROWS = 14, SPC = 74, ACCI = [13, 10];
+const cellXY = (c, r) => [960 + (c - (COLS - 1) / 2) * SPC, 540 + (r - (ROWS - 1) / 2) * SPC];
+const AP = cellXY(ACCI[0], ACCI[1]);
+const crowdCam = (t) => {
+  const u = expoInOut(seg(t, 3.5, 6.0));
+  const z = Math.exp(lerp(Math.log(6), 0, u)) * (1 + 0.035 * Math.max(0, t - 6));
+  return { x: lerp(AP[0], 960, u), y: lerp(AP[1] - 10, 540, u), z };
+};
+function crowd(t) {
+  if (t < 3.3 || t > 9.75) return;
+  const c = crowdCam(t), maxD = Math.hypot(COLS / 2, ROWS / 2);
+  const dim = expoInOut(seg(t, 5.9, 6.5)) * (1 - 0.0);
+  out.push(`<g transform="translate(960 540) scale(${c.z.toFixed(5)}) translate(${f1(-c.x)} ${f1(-c.y)})">`);
+  for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
+    const [x, y] = cellXY(q, r), isA = q === ACCI[0] && r === ACCI[1];
+    const d = Math.hypot(q - ACCI[0], (r - ACCI[1]) * 1.2) / maxD;
+    const t0 = isA ? 3.3 : 3.75 + d * 1.9 + hash(q * 31 + r) * 0.18;
+    const s = 30 * springO(t, t0, 20);
+    if (s <= 0.2) continue;
+    // the roll call: a wave of light crosses the floor, left to right
+    const wave = Math.max(bump(t, 6.6 + (q / COLS) * 1.6, 0.6), 0);
+    const yb = y - 6 * wave;
+    // the middle of the floor dims under the line
+    const mid = Math.exp(-Math.pow((x - 960) / 760, 2) - Math.pow((y - 560) / 190, 2));
+    const col = isA ? ACC : mixc(CREW, WHITE, wave * 0.55 * (1 - mid * dim * 0.6));
+    person(x, yb, s, col, isA ? 1 : 1 - mid * dim * 0.9);
+  }
+  out.push("</g>");
+  // the line
+  words(t, 6.05, 8.75, 960, 520, "Hundreds of trained hands.", 104, 3);
+  riseT(t, 6.6, 8.8, 960, 615, "Ready to deploy.", 50, SILVER, 500, "", "middle");
+  // the blue crew member opens the next scene: a circle grows out of them
+  const ap = [960 + (AP[0] - c.x) * c.z, 540 + (AP[1] - 0.66 * 30 - c.y) * c.z];
+  const ru = expoIn(seg(t, 8.95, 9.5));
+  if (ru > 0) CI(ap[0], ap[1], 8 + 1400 * ru, ACC);
+}
+function crowdWipe(t) {
+  // the briefing photo, inside a second circle that follows the blue one
+  if (t < 9.1 || t > 9.75) return null;
+  const c = crowdCam(t), ap = [960 + (AP[0] - c.x) * c.z, 540 + (AP[1] - 0.66 * 30 - c.y) * c.z];
+  return clipCircle(ap[0], ap[1], 1400 * expoIn(seg(t, 9.1, 9.62)));
+}
+
+/* ======================= 9.5-15 s: trained, well mannered, ready ======================= */
+function brief(t, dx = 0) {
+  out.push(`<g transform="translate(${f1(dx)} 0)">`);
+  const k = 1.14 - 0.08 * expoOut(seg(t, 9.2, 11)) + 0.01 * (t - 9.2);
+  out.push(G(k, 1000, 520));
+  img(P_BRIEF, 0, 0, W, H);
+  out.push("</g>");
+  out.push(`<rect x="0" y="0" width="1920" height="1080" fill="url(#shadeL)"/>`);
+  riseT(t, 10.0, 14.35, 150, 330, "SOURCED · SCREENED · TRAINED", 22, SILVER, 600, 'letter-spacing="4"');
+  [["Trained.", WHITE, 10.3], ["Well mannered.", WHITE, 10.85], ["Ready.", ACC, 11.4]].forEach(([s, col, t0], i) =>
+    riseT(t, t0, 14.4 + i * 0.05, 146, 470 + i * 128, s, 118, col, 600, 'letter-spacing="-3"'));
+  riseT(t, 12.0, 14.55, 150, 880, "Crews for warehouses, fulfilment and peaks.", 30, SILVER, 500);
+  out.push("</g>");
+}
+
+/* ======================= 15-33 s: the daily operations ======================= */
+function task(k, t, dx = 0) {
+  const [src, name, line, [z0, z1, px, py]] = TASKS[k], a = TS[k] - 0.25, b = TS[k + 1] + 0.25;
+  const u = seg(t, a, b), e = lerp(0, 1, u);
+  out.push(`<g transform="translate(${f1(dx)} 0)">`);
+  out.push(`<g transform="translate(${f1(960 + px * e)} ${f1(540 + py * e)}) scale(${lerp(z0, z1, e).toFixed(5)}) translate(-960 -540)">`);
+  img(src, 0, 0, W, H);
+  out.push("</g>");
+  out.push(`<rect x="0" y="0" width="1920" height="1080" fill="url(#shadeB)"/>`);
+  const t1 = k < 3 ? TS[k + 1] - 0.55 : 32.45;
+  riseT(t, TS[k] + 0.3, t1, 124, 790, `${String(k + 1).padStart(2, "0")} / 04`, 24, SILVER, 600, 'letter-spacing="3"');
+  riseT(t, TS[k] + 0.4, t1 + 0.04, 116, 920, name, 136, WHITE, 600, 'letter-spacing="-3.5"');
+  riseT(t, TS[k] + 0.55, t1 + 0.08, 124, 982, line, 34, SILVER, 500);
+  out.push("</g>");
+}
+/** the frame that stays put while the photos whip past: the section name and the four steps */
+function opsChrome(t) {
+  if (t < 15.1 || t > 33.2) return;
+  riseT(t, 15.2, 32.7, 124, 112, "DAILY OPERATIONS", 22, WHITE, 600, 'letter-spacing="4"');
+  const a = expoOut(seg(t, 15.3, 15.9)) * (1 - expoIn(seg(t, 32.6, 33.0)));
+  for (let i = 0; i < 4; i++) {
+    const x = 1796 - (3 - i) * 92 - 72, y = 100, w = 72;
+    RR(x, y, w * a, 4, 2, "rgba(255,255,255,0.28)");
+    const f = clamp(seg(t, TS[i], TS[i + 1])) * a;
+    if (f > 0) RR(x, y, w * f, 4, 2, i === Math.min(3, Math.floor(seg(t, 15, 33) * 4)) ? ACC : WHITE);
+  }
+}
+
+/* ======================= 33-39 s: deployed where you need them ======================= */
+const SITES = [["building", "Warehouse floors", 410], ["box", "Pick & pack lines", 960], ["truck", "Loading bays", 1510]];
+const CW = 500, CH = 400, CY = 470;
+const SLOT = (s, j) => [SITES[s][2] - 168 + (j % 5) * 84, CY + 222 + Math.floor(j / 5) * 92];
+function deploy(t, dx = 0) {
+  if (t < 32.6) return;
+  out.push(`<g transform="translate(${f1(dx)} 0)">`);
+  RR(0, 0, W, H, 0, PITCH);
+  const cu = expoInOut(seg(t, 38.45, 39.05)); // everyone converges on the mark
+  words(t, 33.3, 38.25, 960, 220, "Deployed where you need them.", 88, -1);
+  riseT(t, 33.75, 38.3, 960, 300, "For daily operations and peak season.", 38, SILVER, 500, "", "middle");
+  SITES.forEach(([ic, label, x], s) => {
+    const p = springO(t, 33.9 + s * 0.14, 18), q = 1 - expoIn(seg(t, 38.2 + s * 0.05, 38.55 + s * 0.05));
+    if (p <= 0.01 || q <= 0.01) return;
+    const y = CY + (1 - p) * 160 + (1 - q) * 120;
+    out.push(`<g opacity="${(Math.min(1, p * 1.5) * q).toFixed(3)}">`);
+    RR(x - CW / 2, y, CW, CH, 26, NAVY, "rgba(255,255,255,0.12)", 1.5);
+    RR(x - CW / 2 + 36, y + 36, 76, 76, 20, "rgba(0,157,248,0.16)");
+    IC(ic, x - CW / 2 + 55, y + 55, 38, ACC, 2);
+    T(x - CW / 2 + 136, y + 87, label, 36, WHITE, 600);
+    LN(x - CW / 2 + 36, y + 146, x + CW / 2 - 36, y + 146, "rgba(255,255,255,0.12)", 1.5);
+    out.push("</g>");
+  });
+  // the crews arrive: from below the frame into each site, a beat apart
+  const target = [960, 470];
+  for (let s = 0; s < 3; s++) for (let j = 0; j < 10; j++) {
+    const i = s * 10 + j, t0 = 34.35 + s * 0.22 + j * 0.06 + hash(i) * 0.05, u = expoInOut(seg(t, t0, t0 + 0.8));
+    if (u <= 0) continue;
+    const st = [200 + hash(i * 7) * 1520, 1180], en = SLOT(s, j);
+    const ctl = [lerp(st[0], en[0], 0.4), en[1] - 260 - hash(i * 3) * 120];
+    let x = (1 - u) * (1 - u) * st[0] + 2 * u * (1 - u) * ctl[0] + u * u * en[0], y = (1 - u) * (1 - u) * st[1] + 2 * u * (1 - u) * ctl[1] + u * u * en[1];
+    y -= 4 * bump(t, t0 + 0.8, 0.3);
+    const cv = expoInOut(seg(t, 38.45 + hash(i * 5) * 0.12, 39.0 + hash(i * 5) * 0.08));
+    x = lerp(x, target[0], cv); y = lerp(y, target[1], cv);
+    const lead = j === 2 && s === 1;
+    person(x, y, 34 * (1 - cv * 0.85), lead ? ACC : mixc(CREW, WHITE, 0.25), 1 - cv * 0.6);
+  }
+  if (cu > 0) CI(target[0], target[1], 22 * bump(t, 38.75, 0.6), ACC);
+  out.push("</g>");
+}
+
+/* ======================= 39-45 s: the mark ======================= */
+const LSC = 3.0, LO = [960 - (268.406 * LSC) / 2, 330];
+function endCard(t) {
+  if (t < 38.9) return;
+  out.push(G(1 + 0.035 * seg(t, 39, 45), 960, 540));
+  const ru = expoInOut(seg(t, 39.05, 39.6)), half = (268.406 * LSC) / 2 + 8;
+  if (ru > 0) {
+    const c = clipRect(960 - half * ru, LO[1] - 10, 2 * half * ru, 52 * LSC + 20);
+    out.push(`<g ${c}><g transform="translate(${f1(LO[0])} ${f1(LO[1])}) scale(${LSC}) translate(-109 -146.438)">`);
+    window.LOCKUP.forEach((d, i) => out.push(`<path d="${d}" fill="${i === 1 || i === 2 ? ACC : WHITE}"/>`));
+    out.push("</g></g>");
+  }
+  words(t, 39.6, 0, 960, 640, "Manpower & Peak Support", 70, 0);
+  riseT(t, 40.0, 0, 960, 700, "Hundreds of trained hands, ready to deploy.", 30, SILVER, 500, "", "middle");
+  const lab = "Discuss peak & manpower needs", pwf = tw(lab, 23, 600) + 72, pu = spring(t, 40.45, 16), pw = pwf * pu;
+  if (pu > 0.01) { RR(960 - pw / 2, 760, pw, 64, 32, WHITE); const c = clipRect(960 - pw / 2, 760, pw, 64); out.push(`<g ${c}>`); T(960, 800, lab, 23, NAVY, 600, 'text-anchor="middle"'); out.push("</g>"); }
+  riseT(t, 40.7, 0, 960, 880, "www.msg-horizons.com", 21, SILVER, 500, 'letter-spacing="1.2"', "middle");
+  out.push("</g>");
+}
+
+/* ======================= the whips between photos ======================= */
+const layerAt = (i) => (i === 0 ? (t, dx) => brief(t, dx) : i <= 4 ? (t, dx) => task(i - 1, t, dx) : (t, dx) => deploy(t, dx));
+function whipOrHold(t) {
+  // boundary b (15, 19.5, 24, 28.5, 33) hands layer b over to layer b + 1; directions alternate
+  for (let b = 0; b < 5; b++) {
+    const B = TS[b], u = expoInOut(seg(t, B - WHIP / 2, B + WHIP / 2));
+    if (u > 0 && u < 1) {
+      const dir = b % 2 ? -1 : 1, v = (expoInOut(seg(t, B - WHIP / 2, B + WHIP / 2)) - expoInOut(seg(t - DT, B - WHIP / 2, B + WHIP / 2))) * W;
+      const bl = camBlur(Math.min(16, Math.abs(v) * 0.6), 0);
+      out.push(`<g ${bl}>`);
+      layerAt(b)(t, -dir * u * W);
+      layerAt(b + 1)(t, dir * (1 - u) * W);
+      out.push("</g>");
+      return;
+    }
+  }
+  const i = t < 15 ? 0 : t < 33 ? 1 + Math.min(3, Math.floor((t - 15) / 4.5)) : 5;
+  layerAt(i)(t, 0);
+}
+
+function seek(t) {
+  t = clamp(t, 0, 45);
+  out = []; defs = [PERSON,
+    `<linearGradient id="shadeL" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${PITCH}" stop-opacity="0.92"/><stop offset="0.45" stop-color="${PITCH}" stop-opacity="0.55"/><stop offset="0.8" stop-color="${PITCH}" stop-opacity="0"/></linearGradient>`,
+    `<linearGradient id="shadeB" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${PITCH}" stop-opacity="0.55"/><stop offset="0.22" stop-color="${PITCH}" stop-opacity="0"/><stop offset="0.55" stop-color="${PITCH}" stop-opacity="0"/><stop offset="1" stop-color="${PITCH}" stop-opacity="0.9"/></linearGradient>`];
+  FIL = new Map(); clipN = 0;
+  RR(0, 0, W, H, 0, PITCH);
+  hook(t);
+  crowd(t);
+  const wc = crowdWipe(t);
+  if (wc) { out.push(`<g ${wc}>`); brief(t); out.push("</g>"); }
+  else if (t >= 9.6 && t < 39.1) whipOrHold(t);
+  endCard(t);
+  opsChrome(t);
+  svg.innerHTML = `<defs>${[...FIL.values()].join("")}${defs.join("")}</defs>${out.join("")}`;
+}
+
+window.seek = seek;
+window.LEN = 45;
+window.seekDecoded = async (t) => {
+  seek(t);
+  const ims = [...svg.querySelectorAll("image")];
+  await Promise.all(ims.map((i) => (i.decode ? i.decode().catch(() => {}) : null)));
+};
+const IMGS = [];
+window.ready = (async () => {
+  for (const w of [500, 600, 700, 800]) await document.fonts.load(`${w} 100px "Funnel"`);
+  await document.fonts.ready;
+  MC = document.createElement("canvas").getContext("2d");
+  const urls = [P_BRIEF, ...TASKS.map((k) => k[0])];
+  await Promise.all(urls.map((u) => { const im = new Image(); im.src = u; IMGS.push(im); return im.decode().catch(() => console.error("image failed: " + u)); }));
+  seek(0);
+})();
+})();
+</script>
+</body>
+</html>
