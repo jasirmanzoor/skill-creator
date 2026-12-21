@@ -628,7 +628,9 @@ export default function NetworkConsole({ locale, cfg, compact = false }: { local
   const beat = plan.beats[Math.min(active, plan.beats.length - 1)];
   const vehicles = [...new Set(plan.beats.map((b) => b.vehicle).filter((v): v is "courier" | "van" | "truck" => v === "courier" || v === "van" || v === "truck"))];
   const legs = plan.beats.filter((b) => b.from !== b.to).length;
-  const viewLabel = plan.view === "city" ? `${c.view.city} · ${c.cities[plan.places[0]?.city ?? "riyadh"]}` : c.view.kingdom;
+  // the real map stays over the origin city, so it always reads as that city; the drawn fallback can show the Kingdom
+  const cityLabel = `${c.view.city} · ${c.cities[plan.places[0]?.city ?? "riyadh"]}`;
+  const viewLabel = plan.view === "city" || mode === "real" ? cityLabel : c.view.kingdom;
   const fromLabel = model === "dropoff" || model === "e2e" ? c.fromFor[model] : c.from;
   const toLabel = model === "b2b" ? c.toB2b : c.to;
   const running = playing && !reduce;

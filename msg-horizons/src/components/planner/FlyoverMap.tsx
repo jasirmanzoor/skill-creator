@@ -69,6 +69,9 @@ type Leg = {
 };
 
 const empty: FeatureCollection = { type: "FeatureCollection", features: [] };
+/** how far from the origin the camera may follow a vehicle, and the zoom that holds the origin city in view */
+const ORIGIN_RADIUS_M = 30000;
+const CITY_ZOOM = 11.8;
 const widthExpr = (m: number) => ["interpolate", ["exponential", 1.6], ["zoom"], 5, 2.2 * m, 10, 3.2 * m, 14, 6 * m, 17, 11 * m, 19, 18 * m] as never;
 
 /** resolve every beat to geometry; null when a road route is unavailable */
@@ -310,6 +313,20 @@ export default function FlyoverMap(p: Props) {
         centre = leg.at;
         heading = (M.dwellBase + M.orbit) % 360;
       }
+      // the camera never leaves the order's origin city: whatever happens farther away (line-haul, another city's
+      // door) is watched from over the origin, with the city in view, slowly turning
+      let wantZoom = leg.zoom;
+      let wantPitch = leg.pitch;
+      if (M.plan) {
+        const home = placeLL(M.plan.places[0]);
+        if (haversine(home, centre) > ORIGIN_RADIUS_M) {
+          if (P.playing) M.orbit += dt * 4;
+          centre = home;
+          heading = (M.dwellBase + M.orbit) % 360;
+          wantZoom = CITY_ZOOM;
+          wantPitch = 50;
+        }
+      }
       const kC = 1 - Math.exp(-dt / 0.35);
       const kZ = 1 - Math.exp(-dt / 0.8);
       const kB = 1 - Math.exp(-dt / 0.7);
@@ -318,8 +335,8 @@ export default function FlyoverMap(p: Props) {
       const pull = Math.min(4, Math.log2(1 + dist / (metresPerPixel(cam.lat, cam.zoom) * 260)));
       cam.lng += (centre[0] - cam.lng) * kC;
       cam.lat += (centre[1] - cam.lat) * kC;
-      cam.zoom += (leg.zoom - pull - cam.zoom) * kZ;
-      cam.pitch += (leg.pitch - cam.pitch) * kP;
+      cam.zoom += (wantZoom - pull - cam.zoom) * kZ;
+      cam.pitch += (wantPitch - cam.pitch) * kP;
       cam.bearing = (cam.bearing + angleDiff(cam.bearing, heading) * kB + 360) % 360;
       map.jumpTo({ center: [cam.lng, cam.lat], zoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing });
 
@@ -374,7 +391,7 @@ export default function FlyoverMap(p: Props) {
           M.total = acc;
           M.plan = plan;
           const [oLng, oLat] = placeLL(plan.places[0]);
-          Object.assign(cam, { lng: oLng, lat: oLat, zoom: legs[0]?.far ? 11.5 : legs[0]?.zoom ?? 15.6, pitch: 45 });
+          Object.assign(cam, { lng: oLng, lat: oLat, zoom: legs[0]?.far ? CITY_ZOOM : legs[0]?.zoom ?? 15.6, pitch: 45 });
           map.jumpTo({ center: [cam.lng, cam.lat], zoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing });
           props.current.clock.current = props.current.reduce ? acc - 0.001 : 0;
           props.current.onTimeline({ plan, starts, durs, total: acc });
