@@ -1,7 +1,7 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Map as MapLibre, Marker, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
+import { Map as MapLibre, Marker, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from "maplibre-gl";
 import type { Feature, FeatureCollection, LineString } from "geojson";
 import { useEffect, useRef, type MutableRefObject } from "react";
 import type { Locale } from "@/content/i18n";
@@ -29,7 +29,9 @@ type Props = {
   plan: RoutePlan;
   c: Copy;
   locale: Locale;
-  styleUrl: string;
+  /** a style URL or an inline style; `night` paints the street style dark (never the satellite view) */
+  style: string | StyleSpecification;
+  night: boolean;
   playing: boolean;
   reduce: boolean;
   clock: MutableRefObject<number>;
@@ -187,7 +189,7 @@ export default function FlyoverMap(p: Props) {
     const host = box.current!;
     const map = new MapLibre({
       container: host,
-      style: p.styleUrl,
+      style: p.style,
       center: placeLL(p.plan.places[0]),
       zoom: 11.5,
       pitch: 40,
@@ -371,6 +373,9 @@ export default function FlyoverMap(p: Props) {
           M.starts = starts;
           M.total = acc;
           M.plan = plan;
+          const [oLng, oLat] = placeLL(plan.places[0]);
+          Object.assign(cam, { lng: oLng, lat: oLat, zoom: legs[0]?.far ? 11.5 : legs[0]?.zoom ?? 15.6, pitch: 45 });
+          map.jumpTo({ center: [cam.lng, cam.lat], zoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing });
           props.current.clock.current = props.current.reduce ? acc - 0.001 : 0;
           props.current.onTimeline({ plan, starts, durs, total: acc });
           apply();
@@ -383,7 +388,7 @@ export default function FlyoverMap(p: Props) {
       if (disposed) return;
       loaded = true;
       window.clearTimeout(loadTimer);
-      if (!props.current.styleUrl.includes("maptiler.com")) applyNightSkin(map);
+      if (props.current.night) applyNightSkin(map);
       addLayers();
       api.current?.setModel(props.current.plan);
     });
@@ -409,7 +414,7 @@ export default function FlyoverMap(p: Props) {
     };
     // the map is created once per style; everything else flows through `props`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p.styleUrl]);
+  }, [p.style]);
 
   // a new plan: resolve its geometry and restart the tour
   useEffect(() => { api.current?.setModel(p.plan); }, [p.plan]);

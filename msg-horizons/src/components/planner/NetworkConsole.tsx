@@ -1,5 +1,6 @@
 "use client";
 
+import { SATELLITE_STYLE } from "@/lib/mapSatellite";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Locale } from "@/content/i18n";
@@ -15,8 +16,6 @@ import type { Timeline } from "./FlyoverMap";
 const FlyoverMap = dynamic(() => import("./FlyoverMap"), { ssr: false });
 const REAL_MAP = process.env.NEXT_PUBLIC_REAL_MAP !== "0";
 const STYLE_STREET = process.env.NEXT_PUBLIC_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/liberty";
-const MAPTILER_KEY = process.env.NEXT_PUBLIC_MAPTILER_KEY || "";
-const STYLE_SAT = MAPTILER_KEY ? `https://api.maptiler.com/maps/hybrid/style.json?key=${MAPTILER_KEY}` : "";
 /** read once per page: can this browser run the real map? ("pending" while rendering on the server) */
 let capability: "real" | "canvas" | null = null;
 const readCapability = (): "real" | "canvas" => {
@@ -64,7 +63,8 @@ export default function NetworkConsole({ locale, cfg, compact = false }: { local
   const mode: "pending" | "real" | "canvas" = mapFailed ? "canvas" : capable;
   const [near, setNear] = useState(false);
   const [mapReady, setMapReady] = useState(false);
-  const [sat, setSat] = useState(false);
+  // the route is shown over real satellite imagery by default; the dark street map is one tap away
+  const [sat, setSat] = useState(true);
   const [rt, setRt] = useState<Timeline | null>(null);
 
   const plan = useMemo(() => {
@@ -702,11 +702,12 @@ export default function NetworkConsole({ locale, cfg, compact = false }: { local
           {mode === "canvas" ? <canvas ref={canvas} className="absolute inset-0 size-full" role="img" aria-label={c.canvasLabel} /> : null}
           {mode === "real" && near ? (
             <FlyoverMap
-              key={sat && STYLE_SAT ? STYLE_SAT : STYLE_STREET}
+              key={sat ? "satellite" : "street"}
               plan={plan}
               c={c}
               locale={locale}
-              styleUrl={sat && STYLE_SAT ? STYLE_SAT : STYLE_STREET}
+              style={sat ? SATELLITE_STYLE : STYLE_STREET}
+              night={!sat}
               playing={playing}
               reduce={reduce}
               clock={clock}
@@ -739,7 +740,7 @@ export default function NetworkConsole({ locale, cfg, compact = false }: { local
               {running ? c.pause : c.play}
             </button>
             <span className="rounded-full bg-[#0b1220]/80 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#bcd7ff] ring-1 ring-white/10 backdrop-blur rtl:tracking-normal">{viewLabel}</span>
-            {mode === "real" && STYLE_SAT ? (
+            {mode === "real" ? (
               <button
                 type="button"
                 aria-pressed={sat}

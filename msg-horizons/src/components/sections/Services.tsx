@@ -6,17 +6,17 @@ import { serviceHud } from "@/content/serviceHud";
 import type { Dictionary, Locale } from "@/content/i18n";
 import { ServiceIcon } from "../ui/icons";
 import { PHOTO } from "../services/ServiceView";
-import ExpandList, { type ExpandItem } from "../ui/ExpandList";
+import VisualTabs, { type VisualTab } from "../ui/VisualTabs";
 
 /**
- * The seven services as one numbered list that opens a row at a time (Framer's "Expand OnHover List"): with a mouse
- * the row under the pointer opens, its text and key figure fold out and a photo of the service swings in; on a phone
- * the row in the middle of the screen opens as the page scrolls. Each row's arrow goes to that service's own page.
+ * The seven services as photo compartments (ui/VisualTabs, after Framer's "Visual Tabs"): seven slices of MSG's
+ * photographs side by side, each with its name; choosing one opens it across the section with its story, key figure
+ * and a link to the service's own page. The first is open to begin with.
  */
 export default function Services({ t, lang }: { t: Dictionary; lang: Locale }) {
   const s = t.services;
   const h = serviceHud[lang];
-  const items: ExpandItem[] = facts.services.map((id) => {
+  const items: VisualTab[] = facts.services.map((id) => {
     const svc = t.planner.services[id];
     const fact = s.facts[id];
     const slug = SLUG_FOR[id];
@@ -46,7 +46,7 @@ export default function Services({ t, lang }: { t: Dictionary; lang: Locale }) {
           <p className="max-w-md text-lg text-white/75 text-pretty lg:justify-self-end">{s.lead}</p>
         </div>
         <div className="mt-12 lg:mt-16">
-          <ExpandList items={items} label={s.title} rtl={lang === "ar"} />
+          <VisualTabs items={items} label={s.title} closeLabel={lang === "ar" ? "عرض كل الخدمات" : "See all services"} />
         </div>
       </div>
     </section>
