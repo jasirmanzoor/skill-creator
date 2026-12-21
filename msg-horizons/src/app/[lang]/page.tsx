@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getDictionary, isLocale } from "@/content/i18n";
+import { facts } from "@/content/facts";
 import { PlanProvider } from "@/components/PlanContext";
 import SiteHeader from "@/components/SiteHeader";
 import Hero from "@/components/hero/Hero";
@@ -65,7 +66,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         {c(8, <Depth><Enterprise t={t} lang={lang} /></Depth>)}
         {c(9, <>
           <Depth><Contact t={t} lang={lang} /></Depth>
-          <DirectorOutro lang={lang} />
+          <DirectorOutro lang={lang} services={facts.services.map((id) => t.planner.services[id].name)} />
         </>)}
       </main>
       <div className="book-footer">

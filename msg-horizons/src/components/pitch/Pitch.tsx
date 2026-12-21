@@ -21,7 +21,7 @@ const check = (
 
 /** one MSG photograph for each hard part, in the order of the rows */
 const PHOTOS = [
-  { src: "/media/photos/plan-room.webp", pos: "40% 50%" },
+  { src: "/media/msg/hub-team-scan.webp", pos: "50% 40%" },
   { src: "/media/msg/hub-racks.webp", pos: "50% 60%" },
   { src: "/media/photos/van-desert.webp", pos: "60% 55%" },
   { src: "/media/photos/courier-route.webp", pos: "40% 40%" },

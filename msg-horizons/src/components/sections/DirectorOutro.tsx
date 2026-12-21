@@ -1,32 +1,65 @@
 "use client";
 
 import Image from "next/image";
+import { motion } from "motion/react";
 import type { Locale } from "@/content/i18n";
+import { CITIES, CITY_SLUGS } from "@/content/cityPages";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import Logo from "../ui/Logo";
 import LanyardPass from "../ui/LanyardPass";
 
 const NAME = "Jasir Manzoor";
 const EMAIL = "abdullah@msg-horizons.com";
-const copy: Record<Locale, { eyebrow: string; role: string; roleShort: string; quote: [string, string]; label: string; flip: string; tier: string }> = {
+const copy: Record<Locale, { eyebrow: string; role: string; roleShort: string; quote: [string, string]; label: string; cities: string; services: string; flip: string; tier: string }> = {
   en: {
     eyebrow: "Leadership", role: "Operations Director, MSG Horizons", roleShort: "Operations Director",
     quote: ["Turning strategy into action.", "Delivering excellence every day."],
-    label: "Jasir Manzoor's MSG Horizons pass", flip: "Turn the pass over", tier: "Executive",
+    label: "Jasir Manzoor's MSG Horizons pass", cities: "Delivering to", services: "Services", flip: "Turn the pass over", tier: "Executive",
   },
   ar: {
     eyebrow: "القيادة", role: "مدير العمليات، ام اس جي هورايزونز", roleShort: "مدير العمليات",
     quote: ["نحوّل الاستراتيجية إلى عمل.", "ونقدّم التميّز كل يوم."],
-    label: "بطاقة Jasir Manzoor في ام اس جي هورايزونز", flip: "اقلب البطاقة", tier: "تنفيذي",
+    label: "بطاقة Jasir Manzoor في ام اس جي هورايزونز", cities: "نوصل إلى", services: "الخدمات", flip: "اقلب البطاقة", tier: "تنفيذي",
   },
 };
+
+/**
+ * A strip of end credits that rolls slowly upward, like a film's: set on its side so it fits the narrow margin beside
+ * the pass. Its run is doubled so the roll never ends; under reduced motion it stands still.
+ */
+function Credits({ title, items, side }: { title: string; items: string[]; side: "start" | "end" }) {
+  const run = (
+    <span className="flex flex-col items-center gap-7 pb-7">
+      <span className="font-semibold text-brand-mint/80">{title}</span>
+      {items.map((x) => <span key={x}>{x}</span>)}
+      <span aria-hidden="true" className="h-px w-3 bg-white/30" />
+    </span>
+  );
+  return (
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-y-6 ${side === "start" ? "start-0" : "end-0"} w-7 overflow-hidden [mask-image:linear-gradient(180deg,transparent,#000_18%,#000_82%,transparent)] sm:w-9 lg:w-10`}>
+      <div className="flex flex-col items-center whitespace-nowrap font-display text-[12px] uppercase tracking-[0.28em] text-white/45 [&>span>span]:[writing-mode:vertical-rl] motion-safe:animate-[credits-roll_70s_linear_infinite] sm:text-[13px] lg:text-sm rtl:tracking-normal">
+        {run}{run}
+      </div>
+    </div>
+  );
+}
 
 /**
  * The outro before the footer: MSG's Operations Director on an MSG staff pass hanging from a branded lanyard
  * (ui/LanyardPass, after Kern's Lanyard Pass). The strap carries MSG and his name and title; the pass shows his
  * portrait, name and position, and turns over to his line.
  */
-export default function DirectorOutro({ lang }: { lang: Locale }) {
+export default function DirectorOutro({ lang, services }: { lang: Locale; services: string[] }) {
   const c = copy[lang];
+  const reduce = useReducedMotion();
+  // the closing lines glide up into place one after another, slowly, like a film's last titles
+  const title = (d: number) => (reduce ? {} : {
+    initial: { opacity: 0, y: 90 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.3 },
+    transition: { duration: 2.4, delay: d, ease: [0.16, 1, 0.3, 1] as const },
+  });
+  const cities = CITY_SLUGS.map((s) => CITIES[s][lang]);
   const front = (
     <span className="flex size-full flex-col bg-[#0b1730] text-white">
       <span className="flex items-center justify-between px-5 pb-3 pt-6">
@@ -67,18 +100,21 @@ export default function DirectorOutro({ lang }: { lang: Locale }) {
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(45%_60%_at_70%_30%,rgba(0,157,248,0.16),transparent_70%)]" />
       <div className="relative mx-auto grid max-w-6xl items-center gap-6 lg:grid-cols-[1fr_1fr]">
         <div className="order-2 lg:order-1">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-bright rtl:tracking-normal">{c.eyebrow}</p>
-          <p className="mt-4 font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-balance rtl:tracking-normal">
-            {c.quote[0]} <span className="text-brand-mint">{c.quote[1]}</span>
-          </p>
-          <h2 id="director-title" data-mask-skip className="mt-6 font-display text-xl font-semibold" dir="ltr">{NAME}</h2>
-          <p className="mt-1 text-sm text-white/65">{c.role}</p>
+          <motion.p {...title(0)} className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-bright rtl:tracking-normal">{c.eyebrow}</motion.p>
+          <motion.p {...title(0.25)} className="mt-4 font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-balance rtl:tracking-normal">
+            {c.quote[0]}{" "}
+            <motion.span {...title(0.9)} className="inline-block text-brand-mint">{c.quote[1]}</motion.span>
+          </motion.p>
+          <motion.h2 {...title(1.4)} id="director-title" data-mask-skip className="mt-6 font-display text-xl font-semibold" dir="ltr">{NAME}</motion.h2>
+          <motion.p {...title(1.6)} className="mt-1 text-sm text-white/65">{c.role}</motion.p>
           <a href={`mailto:${EMAIL}`} dir="ltr" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/20">
             <svg viewBox="0 0 24 24" className="size-4 text-brand-mint" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
             {EMAIL}
           </a>
         </div>
-        <div className="order-1 h-[42rem] sm:h-[44rem] lg:order-2">
+        <div className="relative order-1 h-[42rem] sm:h-[44rem] lg:order-2">
+          <Credits title={c.cities} items={cities} side="start" />
+          <Credits title={c.services} items={services} side="end" />
           <LanyardPass front={front} back={back} strapText={`MSG HORIZONS · ${NAME.toUpperCase()}`} label={c.label} flipLabel={c.flip} />
         </div>
       </div>
