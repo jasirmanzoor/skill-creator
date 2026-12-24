@@ -1,15 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useTransform } from "motion/react";
 import { fmt, type Locale } from "@/content/i18n";
 import { bookCopy, CHAPTERS } from "@/content/chapters";
 import { bookState, chapterProgress, onBookState } from "@/lib/book";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import Glass, { useGlass } from "../fx/Glass";
-import { MOBILE_BAR_ATTR, MOBILE_BAR_EVENT } from "../MobileBar";
 
-const onBar = (cb: () => void) => { window.addEventListener(MOBILE_BAR_EVENT, cb); return () => window.removeEventListener(MOBILE_BAR_EVENT, cb); };
 const SPRING = { type: "spring", stiffness: 260, damping: 30, mass: 0.9 } as const;
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
@@ -17,7 +14,8 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
  * The route rail: the book's chapters as milestones on one line, after the Timeline Slider component for Framer
  * (Matthias Ölschlegel). A light rests on the open chapter, and that milestone unfolds out of its dot into a card
  * (first a slim bud, then its full size, then its words) while the others wait folded on either side. The strip
- * swipes and scrolls on its own, so it needs no page space; tapping a milestone turns the book to it.
+ * swipes and scrolls on its own, so it needs no page space; tapping a milestone goes to it. Wide screens only: on
+ * phones the bottom bar (MobileBar) shows the chapter and opens the site map.
  */
 export default function RouteRail({ lang }: { lang: Locale }) {
   const c = bookCopy[lang];
@@ -25,7 +23,6 @@ export default function RouteRail({ lang }: { lang: Locale }) {
   const [active, setActive] = useState(0);
   const track = useRef<HTMLOListElement>(null);
   const items = useRef<(HTMLLIElement | null)[]>([]);
-  const docked = useSyncExternalStore(onBar, () => document.documentElement.hasAttribute(MOBILE_BAR_ATTR), () => false);
   const fill = useTransform(chapterProgress, (v) => `scaleX(${Math.max(0.02, v)})`);
   const total = CHAPTERS.length;
 
@@ -52,55 +49,30 @@ export default function RouteRail({ lang }: { lang: Locale }) {
 
   const prev = CHAPTERS[active - 1];
   const next = CHAPTERS[active + 1];
-  const glass = useGlass();
 
-  // the first visit: a short guide above the rail says how the page works, until the visitor scrolls or taps
-  const [guide, setGuide] = useState(false);
+  // reading down the page tucks the rail away; it returns when the visitor scrolls back up, reaches a new chapter, or
+  // tabs into it
+  const [tucked, setTucked] = useState(false);
   useEffect(() => {
-    let seen = false;
-    try { seen = localStorage.getItem("msg-guide") === "1"; } catch {}
-    if (seen) return;
-    let shown = false;
-    const close = () => {
-      setGuide(false);
-      try { localStorage.setItem("msg-guide", "1"); } catch {}
-      off();
+    let last = window.scrollY, travelled = 0, holdUntil = 0;
+    const onScroll = () => {
+      const y = window.scrollY, d = y - last;
+      last = y;
+      if (Math.sign(d) !== Math.sign(travelled)) travelled = 0;
+      travelled += d;
+      if (y < window.innerHeight * 0.5 || travelled < -30) setTucked(false);
+      else if (travelled > 90 && performance.now() > holdUntil) setTucked(true);
     };
-    const onScroll = () => { if (shown && window.scrollY > window.innerHeight * 1.2) close(); };
-    // a visitor who is already scrolling through the page has found how it works: no guide for them
-    const show = window.setTimeout(() => { if (window.scrollY > window.innerHeight * 1.2) return close(); shown = true; setGuide(true); }, 1600);
-    const hide = window.setTimeout(close, 14000);
-    const off = () => { window.clearTimeout(show); window.clearTimeout(hide); window.removeEventListener("scroll", onScroll); window.removeEventListener("pointerdown", onTap); };
-    const onTap = (e: PointerEvent) => { if ((e.target as HTMLElement | null)?.closest?.(".route-rail")) close(); };
+    const off = onBookState(() => { holdUntil = performance.now() + 1600; setTucked(false); });
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("pointerdown", onTap);
-    return off;
+    return () => { off(); window.removeEventListener("scroll", onScroll); };
   }, []);
 
   return (
     <nav
       aria-label={c.rail}
-      className={`route-rail fixed inset-x-3 z-40 mx-auto flex max-w-[60rem] items-center gap-1 rounded-full border border-line p-1.5 shadow-[var(--shadow-float)] transition-[bottom] ${glass ? "bg-surface/70" : "bg-surface/85 backdrop-blur-xl"} duration-300 lg:inset-x-6 lg:bottom-5 ${
-        docked ? "bottom-[5.4rem]" : "bottom-3"
-      }`}
+      className={`route-rail fixed inset-x-6 bottom-5 z-40 mx-auto hidden max-w-[60rem] items-center gap-1 rounded-full border border-line p-1.5 shadow-[var(--shadow-float)] transition-[translate,opacity] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] focus-within:translate-y-0 focus-within:opacity-100 lg:flex bg-surface/95 backdrop-blur-xl ${tucked ? "translate-y-[calc(100%+1.5rem)] opacity-0" : ""}`}
     >
-      <Glass radius={28} />
-      {guide ? (
-        <motion.div
-          role="status"
-          initial={reduce ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
-          className="pointer-events-none absolute bottom-[calc(100%+0.75rem)] start-1/2 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full bg-ink px-4 py-2.5 text-paper shadow-[var(--shadow-float)] rtl:translate-x-1/2"
-        >
-          <span aria-hidden="true" className="relative grid h-7 w-[18px] place-items-start justify-center rounded-full border-2 border-paper/70 pt-1">
-            <span className="block h-1.5 w-1 rounded-full bg-brand-bright motion-safe:animate-[guide-wheel_1.4s_ease-in-out_infinite]" />
-          </span>
-          <span className="text-sm font-semibold">{c.guide}</span>
-          <span className="hidden text-sm text-paper/65 sm:inline">{c.guideTap}</span>
-          <span aria-hidden="true" className="absolute -bottom-1.5 start-1/2 size-3 -translate-x-1/2 rotate-45 bg-ink rtl:translate-x-1/2" />
-        </motion.div>
-      ) : null}
       <EndButton href={prev ? `#${prev.id}` : undefined} label={c.previous} dir="prev" />
       <ol ref={track} className="rail-track relative flex min-w-0 flex-1 items-center overflow-x-auto overscroll-x-contain px-6">
         {CHAPTERS.map((ch, i) => {

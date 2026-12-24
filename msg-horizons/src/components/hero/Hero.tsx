@@ -170,7 +170,7 @@ export default function Hero({ t, lang }: { t: Dictionary; lang?: Locale }) {
   const facade = <Reel zoom={staged ? zoom : undefined} fx={staged ? facadeFx : undefined} idle={staged && beat !== 1} lang={L} />;
 
   const promise = (
-    <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-10 text-white sm:px-5 lg:px-8 lg:pb-14">
+    <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-10 text-white sm:px-5 lg:px-8 lg:pb-24">
       <div>
         <p className="hi hi-fade inline-flex items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 backdrop-blur" style={{ ["--hi" as string]: "1.0s" }}>
           <span className="relative flex size-2"><span className="absolute inset-0 animate-ping rounded-full bg-brand-bright/70 motion-reduce:hidden" /><span className="relative size-2 rounded-full bg-brand-bright" /></span>
@@ -359,11 +359,11 @@ export default function Hero({ t, lang }: { t: Dictionary; lang?: Locale }) {
 
   return (
     <>
-    <section id="hero" ref={section} suppressHydrationWarning aria-labelledby="hero-title" className="relative h-[393svh] bg-deep lg:h-[523svh]">
+    <section id="hero" ref={section} suppressHydrationWarning aria-labelledby="hero-title" className="relative h-[330svh] bg-deep lg:h-[430svh]">
       {/* runs before first paint: a returning visitor, or a page restored part-way down, skips the opening */}
       <script dangerouslySetInnerHTML={{ __html: INTRO_GATE }} />
       {/* where "one order through MSG" begins: the first of the four stages, to the end of the hero */}
-      <div id="sellers" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 top-[109svh] lg:top-[158svh]" />
+      <div id="sellers" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 top-[88svh] lg:top-[124svh]" />
       <div
         ref={frame}
         data-theme="dark"

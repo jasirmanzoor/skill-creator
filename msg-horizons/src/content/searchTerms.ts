@@ -37,12 +37,14 @@ export const ALIASES: Record<Locale, Record<string, string[]>> = {
     "service-tracking": ["tracking", "track my order", "track parcel", "track shipment", "live tracking", "proof of delivery", "pod", "delivery status", "visibility", "real-time", "real time"],
     "service-account": ["account manager", "account management", "dedicated manager", "support", "customer support", "reporting", "reports", "kpi", "service level", "contract"],
     planner: ["quote", "price", "pricing", "cost", "rates", "rate", "how much", "estimate", "calculator", "plan", "proposal", "get started", "start", "onboard", "cheap", "cheapest", "affordable"],
+    drivers: ["job", "jobs", "career", "careers", "vacancy", "vacancies", "driver job", "driver jobs", "work with us", "join us", "apply"],
     contact: ["contact", "call", "phone", "whatsapp", "email", "address", "location", "office", "talk to", "speak", "sales", "enquiry", "inquiry", "demo", "meeting"],
     proof: ["about", "about us", "company", "who are you", "partners", "clients", "customers", "vision 2030", "imile", "profile", "trusted", "reviews", "licence", "license"],
     fleet: ["operations", "24/7", "round the clock", "always on"],
     enterprise: ["enterprise", "corporate", "large business", "b2b", "workforce supply", "pipeline", "deployment"],
   },
   ar: {
+    drivers: ["وظيفة", "وظائف", "وظائف سائقين", "توظيف", "انضم", "عمل"],
     "page-last-mile-delivery-saudi-arabia": [
       "توصيل", "التوصيل", "شركة توصيل", "شركات توصيل", "توصيل طرود", "توصيل الطرود", "توصيل الميل الأخير", "ميل اخير", "مندوب", "مندوب توصيل", "ساعي", "توصيل للمنازل", "توصيل لباب البيت",
       "شحنات", "شحنة", "شركة شحن", "شركات شحن", "كوريير", "كورير", "توصيل داخل المدينة", "توصيل سريع",

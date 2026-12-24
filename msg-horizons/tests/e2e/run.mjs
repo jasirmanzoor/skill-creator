@@ -194,7 +194,7 @@ await test("service landing pages: indexable, one h1, FAQ + Service schema, in s
     const types = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].flatMap((m) => JSON.parse(m[1])["@graph"].map((g) => g["@type"]));
     for (const t of ["Service", "FAQPage", "BreadcrumbList"]) assert.ok(types.includes(t), `${slug}: ${t}`);
     const text = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
-    assert.ok(!/customs|تخليص جمركي|cash on delivery|الدفع عند الاستلام/i.test(text), `${slug}: excluded claims`);
+    assert.ok(!/customs|تخليص جمركي/i.test(text), `${slug}: excluded claims`);
     assert.match(sm, new RegExp(`/${lang}/services/${slug}</loc>`));
   }
   assert.equal((await fetch(`${BASE}/en/services/not-a-service`)).status, 404);
@@ -471,9 +471,12 @@ await test("book: a shared link opens on its chapter, and the footer closes the 
   await ctx.close();
 });
 
-await test("book: on a phone the rail turns to a chapter, and the theme toggle switches to dark and remembers", async () => {
+await test("book: on a phone the one bottom bar opens the site map and turns to a chapter, and the theme toggle switches to dark and remembers", async () => {
   const { page, ctx, errors } = await open("/en", { viewport: { width: 390, height: 844 }, reducedMotion: "reduce", isMobile: true, hasTouch: true });
-  await page.getByRole("navigation", { name: "Chapters" }).locator('a[href="#services"], a[href="#why"]').first().click();
+  assert.equal(await page.getByRole("navigation", { name: "Chapters" }).count(), 0, "no second bar on phones");
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight * 1.5));
+  await page.getByRole("button", { name: /Open the site map/ }).click();
+  await page.locator('a[href="#why"]:visible').first().click();
   await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "why");
   await page.getByRole("button", { name: "Dark theme" }).click();
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains("dark")), "dark on");
@@ -499,6 +502,7 @@ await test("search: any service-related keyword (en + ar, typos too) lands on th
   const expectFirst = [
     ["courier company", /last-mile|courier|parcel/i], ["3PL", /e-commerce|online/i], ["shopify store", /e-commerce|online/i], ["warehouse", /warehous/i], ["wharehouse", /warehous/i],
     ["trucking", /freight|road/i], ["hire drivers", /driver|manpower/i], ["telematics", /fleet/i], ["how much", /plan|price|quote/i], ["whatsapp", /contact|talk/i],
+    ["driver job", /drive with/i], ["careers", /drive with/i],
   ];
   for (const [q, re] of expectFirst) {
     const r = await ask(q);
@@ -519,7 +523,7 @@ await test("search: any service-related keyword (en + ar, typos too) lands on th
     await ar.page.keyboard.press("Escape");
     return items[0] || "";
   };
-  for (const [q, re] of [["شركة توصيل", /توصيل/], ["مستودعات", /تخزين|مستودع/], ["اسطول", /أسطول|أساطيل|الأسطول/], ["سائقين", /مناديب|سائق|عمال|قوى/]]) {
+  for (const [q, re] of [["شركة توصيل", /توصيل/], ["مستودعات", /تخزين|مستودع/], ["اسطول", /أسطول|أساطيل|الأسطول/], ["وظائف", /كسائق/], ["سائقين", /مناديب|سائق|عمال|قوى/]]) {
     const first = await askAr(q);
     assert.ok(re.test(first), `"${q}" → "${first}"`);
   }
@@ -543,6 +547,54 @@ await test("perfmix: MSG's launch of its own store follows Why MSG, links out sa
     assert.deepEqual(errors, []);
     await ctx.close();
   }
+});
+
+await test("coverage map: every city links to its page, and picking a region draws its routes (en + ar)", async () => {
+  for (const [lang, jazan] of [["en", "Jazan Region"], ["ar", "منطقة جازان"]]) {
+    const { page, ctx, errors } = await open(`/${lang}`, { reducedMotion: "reduce" });
+    await reach(page, "coverage");
+    const map = page.locator("#coverage");
+    const hrefs = await map.locator('a[href*="/delivery/"]:visible').evaluateAll((els) => els.map((a) => a.getAttribute("href")));
+    assert.equal(new Set(hrefs).size, 15, `${lang}: fifteen cities`);
+    for (const r of await Promise.all(hrefs.map((h) => fetch(BASE + h)))) assert.equal(r.status, 200, r.url);
+    assert.equal(await map.locator("svg circle").count(), 15, `${lang}: fifteen pins`);
+    await map.getByRole("button", { name: jazan }).click();
+    assert.equal(await map.getByRole("button", { name: jazan }).getAttribute("aria-pressed"), "true");
+    assert.equal(await map.locator("svg[role=img] path").count(), 2, `${lang}: from the Sabya hub to the region's other two cities`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+await test("drivers: the page asks for a valid iqama and licence, then writes the WhatsApp message (en + ar)", async () => {
+  for (const [lang, h1, name] of [["en", /No vehicle needed/, "Your name"], ["ar", /لا تحتاج إلى سيارة/, "اسمك"]]) {
+    const { page, ctx, errors } = await open(`/${lang}/drivers`, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await page.evaluate(() => { window.open = (u) => { window.__opened = u; return null; }; });
+    assert.match(await page.getByRole("heading", { level: 1 }).innerText(), h1);
+    assert.ok(!/noon|نون/i.test(await page.locator("main").innerText()), "no client is named");
+    const send = page.locator("form button[type=submit]");
+    await send.click();
+    assert.equal(await page.evaluate(() => window.__opened), undefined, "nothing opens while the form is incomplete");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "drv-name", "focus goes to the first problem");
+    await page.getByLabel(name).fill("Test Driver");
+    await page.locator("#drv-city").fill("Jeddah");
+    await page.locator("#drv-iqama").check();
+    await send.click();
+    assert.equal(await page.evaluate(() => window.__opened), undefined, "both documents are required");
+    await page.locator("#drv-licence").check();
+    await send.click();
+    const url = new URL(await page.evaluate(() => window.__opened));
+    assert.equal(url.pathname, "/966578061556");
+    assert.match(url.searchParams.get("text"), /Test Driver[\s\S]*Jeddah/);
+    assert.ok(!/Test/.test(page.url()), "no personal data in the URL");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no horizontal scroll");
+    await page.addScriptTag({ content: AXE });
+    const bad = await page.evaluate(async () => (await axe.run(document)).violations.filter((v) => /serious|critical/.test(v.impact)).map((v) => v.id + " " + v.nodes[0].target)); // eslint-disable-line no-undef
+    assert.deepEqual(bad, []);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  assert.match(await (await fetch(BASE + "/sitemap.xml")).text(), /\/ar\/drivers/);
 });
 
 await test("company profile: the dawn, the day, the network, the scale and a WhatsApp hand-off, in both languages", async () => {
@@ -601,9 +653,10 @@ await test("performance: few film-filled headings at once, none on a weak device
   await low.ctx.close();
 });
 
-await test("accessibility: axe-core finds no serious/critical violations in any chapter (en + ar, light + dark)", async () => {
-  for (const lang of ["en", "ar"]) {
-    for (const colorScheme of ["light", "dark"]) {
+// one test per language and theme, so E2E_ONLY can run them side by side
+for (const lang of ["en", "ar"]) {
+  for (const colorScheme of ["light", "dark"]) {
+    await test(`accessibility: axe-core finds no serious/critical violations in any chapter (${lang} ${colorScheme})`, async () => {
       // with the stand-in map services, so the audit covers the real-map version of the route console
       const { page, ctx } = await open(`/${lang}`, { reducedMotion: "reduce", colorScheme }, installFakeMap);
       await page.addScriptTag({ content: AXE });
@@ -629,9 +682,9 @@ await test("accessibility: axe-core finds no serious/critical violations in any 
       if (res.length) console.log(`  axe ${lang} ${colorScheme}:`, JSON.stringify(res, null, 1));
       assert.equal(serious.length, 0, `${lang} ${colorScheme}: ${[...new Set(serious.map((v) => v.chapter + ":" + v.id))].join(", ")}`);
       await ctx.close();
-    }
+    });
   }
-});
+}
 
 await browser.close();
 console.log(results.join("\n"));

@@ -17,15 +17,17 @@ import { CHAPTERS } from "@/content/chapters";
 import { PLATE as OPENER_PLATE } from "./book/Opener";
 
 /** the site map's card: each chapter's opening photo, plus the two chapters that open without one */
-export const PLATE: Record<string, { src: string; pos: string; srcAr?: string }> = {
+export const PLATE: Record<string, { src: string; pos: string }> = {
   ...OPENER_PLATE,
   hero: { src: "/media/msg/hub-open.webp", pos: "50% 55%" },
   profile: { src: "/media/msg/facade-sky.jpg", pos: "50% 50%" },
 };
 import Image from "next/image";
+import { ArrowIcon } from "./ui/icons";
 import { AnimatePresence, motion } from "motion/react";
 import { facts, whatsappLink } from "@/content/facts";
 import type { Dictionary, Locale } from "@/content/i18n";
+import { driversCopy } from "@/content/drivers";
 import { goTo } from "@/lib/book";
 import { openPlanner } from "@/lib/deck";
 import { lockScroll } from "@/lib/scroller";
@@ -223,6 +225,10 @@ export default function PushMenu({ t, lang, open, onClose }: { t: Dictionary; la
               {t.nav.whatsapp}
             </a>
           </div>
+          <a href={`/${lang}/drivers`} className="inline-flex min-h-11 items-center justify-between border-y border-white/10 py-2 font-semibold text-white/90 hover:text-white">
+            {driversCopy[lang].link}
+            <ArrowIcon className="size-4 rtl:rotate-180" />
+          </a>
           <div className="flex flex-wrap items-end justify-between gap-4 text-sm">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45 rtl:tracking-normal">{t.nav.reach}</p>

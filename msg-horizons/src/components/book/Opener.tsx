@@ -1,13 +1,13 @@
 import { fmt, type Locale } from "@/content/i18n";
 import { bookCopy, CHAPTERS } from "@/content/chapters";
-import ScrollExpand from "../fx/ScrollExpand";
-import MaskWord from "../fx/MaskWord";
-import ReelBackdrop from "../fx/ReelBackdrop";
+import { heroCopy } from "@/content/hero";
+import { rateFor } from "@/content/redsea";
+import HexReveal from "../fx/HexReveal";
 
-/** each chapter's opening plate: one of MSG's own photographs (public/media/msg) */
-export const PLATE: Record<string, { src: string; pos: string; srcAr?: string }> = {
+/** each chapter's opening plate: one of MSG's own photographs (public/media) */
+export const PLATE: Record<string, { src: string; pos: string }> = {
   why: { src: "/media/msg/hub-open.webp", pos: "50% 55%" },
-  estimate: { src: "/media/photos/price-en.webp", srcAr: "/media/photos/price-ar.webp", pos: "50% 50%" }, // MSG's rate set against SMSA, Aramex and iMile (names only)
+  estimate: { src: "/media/photos/van-road.webp", pos: "50% 62%" },
   planner: { src: "/media/photos/plan-fleet.webp", pos: "85% 30%" }, // MSG vans on a Riyadh highway, plan → dispatch → track → deliver (supplied by MSG)
   "live-tracking": { src: "/media/photos/van-desert.webp", pos: "74% 62%" }, // the van in the new livery, on the road out of town
   fleet: { src: "/media/msg/hub-aerial.webp", pos: "50% 50%" },
@@ -17,43 +17,47 @@ export const PLATE: Record<string, { src: string; pos: string; srcAr?: string }>
 };
 
 /**
- * A chapter opens on a plate (React Bits' ScrollExpand): the chapter's name, cut out of the brand film, over a framed
- * photograph. Scrolling in, the frame opens to the whole screen and the name gives way to the chapter's promise;
- * then the chapter itself begins. The cover chapter has its own hero and no plate.
+ * A chapter opens on a plate: one of MSG's photographs opening out of the mark's hexagon (fx/HexReveal), with the
+ * chapter's number, name and promise. It scrolls with the page rather than holding it. The cover chapter has its own
+ * hero, and the profile its own book, so neither has a plate.
  */
 export default function Opener({ n, lang }: { n: number; lang: Locale }) {
   const ch = CHAPTERS[n];
   const plate = PLATE[ch.id];
   if (!plate) return null;
-  const c = bookCopy[lang];
-  const label = fmt(c.chapter, { n: n + 1, total: CHAPTERS.length });
+  const label = fmt(bookCopy[lang].chapter, { n: n + 1, total: CHAPTERS.length });
   return (
-    <ScrollExpand
-      src={lang === "ar" && plate.srcAr ? plate.srcAr : plate.src}
-      mediaPosition={plate.pos}
-      startWidth={50}
-      startHeight={58}
-      mobileStart={[86, 50]}
-      startRadius={28}
-      shape="hex"
-      mediaZoom={1.25}
-      scrollDistance={0.45}
-      holdDistance={0.08}
-      overlayScrim={0.5}
-      className="chapter-plate"
-      backdrop={<ReelBackdrop />}
-      title={
-        <div className="w-[min(86vw,44rem)] text-center text-white">
-          <p className="num mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-mint rtl:tracking-normal">{label}</p>
-          <MaskWord text={ch.title[lang]} lang={lang} scale={0.12} className="w-full font-display" fallbackClassName="block font-display text-[clamp(2.4rem,7vw,5rem)] font-semibold leading-[1.2]" />
+    <div data-theme="dark" className="bg-pitch text-white">
+      <HexReveal src={plate.src} pos={plate.pos} className="h-[56svh] min-h-[22rem] lg:h-[68svh]">
+        <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end gap-6 px-5 pb-10 lg:flex-row lg:items-end lg:justify-between lg:px-8 lg:pb-14">
+          <div>
+            <p className="num text-xs font-semibold text-brand-mint">{label}</p>
+            <p className="mt-2 max-w-3xl font-display text-[clamp(2.4rem,6vw,5rem)] font-semibold leading-[1] tracking-[-0.035em] text-balance rtl:leading-[1.25] rtl:tracking-normal">{ch.title[lang]}</p>
+            <p className="mt-3 max-w-xl text-lg text-white/85">{ch.hint[lang]}</p>
+          </div>
+          {ch.id === "estimate" ? <PricePlate lang={lang} /> : null}
         </div>
-      }
-    >
-      <div className="mx-auto grid h-full max-w-7xl content-end px-5 pb-44 text-white lg:px-8 lg:pb-32">
-        <p className="num text-xs font-semibold uppercase tracking-[0.2em] text-brand-mint rtl:tracking-normal">{label}</p>
-        <p className="mt-3 max-w-3xl font-display text-[clamp(2.2rem,5.5vw,4.6rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-balance rtl:leading-[1.3] rtl:tracking-normal">{ch.title[lang]}</p>
-        <p className="mt-4 max-w-xl text-lg text-white/85">{ch.hint[lang]}</p>
-      </div>
-    </ScrollExpand>
+      </HexReveal>
+    </div>
+  );
+}
+
+const compare: Record<Locale, { t: string; basis: string; against: string; names: string[] }> = {
+  en: { t: "Compare the price", basis: "Same city, 300 a month, from MSG's own rate card", against: "Set it against", names: ["SMSA", "Aramex", "iMile"] },
+  ar: { t: "قارن السعر", basis: "داخل المدينة، 300 طلب شهرياً، من قائمة أسعار ام اس جي", against: "قارنه مع", names: ["سمسا", "أرامكس", "آي مايل"] },
+};
+
+/** MSG's rate, set against the names a seller compares it with (names only: no claim is made about their prices) */
+function PricePlate({ lang }: { lang: Locale }) {
+  const c = compare[lang];
+  const q = heroCopy[lang].quote;
+  const price = <span className="num font-display text-5xl font-semibold tracking-[-0.03em]" dir="ltr">{rateFor("intra", 300)}</span>;
+  return (
+    <aside data-rate-card aria-label={c.t} className="w-full max-w-sm rounded-2xl bg-[#fff] p-5 text-[#1c2c51] max-lg:order-first max-lg:max-w-[19rem] max-lg:p-4">
+      <p className="text-sm font-semibold text-[#006bb6]">{c.t}</p>
+      <p className="mt-1 flex items-baseline gap-2"><span className="text-lg font-semibold">≈ {lang === "ar" ? null : q.cur}</span>{price}{lang === "ar" ? <span className="text-lg font-semibold">{q.cur}</span> : null}<span className="text-sm text-[#1c2c51]/75">{q.perOrder}</span></p>
+      <p className="mt-1 text-sm text-[#1c2c51]/75">{c.basis}</p>
+      <p className="mt-3 border-t border-[#1c2c51]/15 pt-3 text-sm text-[#1c2c51]/75 max-lg:hidden">{c.against} <span className="font-semibold text-[#1c2c51]">{c.names.join(lang === "ar" ? "، " : ", ")}</span></p>
+    </aside>
   );
 }

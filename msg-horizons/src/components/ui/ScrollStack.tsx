@@ -42,7 +42,7 @@ function Card({ it, i, n, p, reduce, lang }: { it: StackItem; i: number; n: numb
   const last = i === n - 1;
   return (
     <div
-      className={`sticky ${last ? "" : "mb-[38svh] lg:mb-[46svh]"}`}
+      className={`sticky ${last ? "" : "mb-[8svh] lg:mb-[10svh]"}`}
       style={{ top: `calc(5.5rem + ${Math.min(i, 4) * 14}px)`, zIndex: i + 1 }}
     >
       <motion.figure

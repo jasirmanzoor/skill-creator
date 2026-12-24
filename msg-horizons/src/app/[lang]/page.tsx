@@ -12,6 +12,8 @@ import EstimatorSection from "@/components/estimator/EstimatorSection";
 import Services from "@/components/sections/Services";
 import Fleet from "@/components/sections/Fleet";
 import Enterprise from "@/components/sections/Enterprise";
+import Coverage from "@/components/sections/Coverage";
+import DriverBand from "@/components/drivers/DriverBand";
 import Proof from "@/components/sections/Proof";
 import Gallery from "@/components/sections/Gallery";
 import ProfileBook from "@/components/sections/ProfileBook";
@@ -61,18 +63,20 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <Depth><Gallery t={t} lang={lang} /></Depth>
         </>)}
         {c(7, <>
+          <Coverage lang={lang} />
           <Depth><Proof t={t} /></Depth>
         </>)}
         {c(8, <Depth><Enterprise t={t} lang={lang} /></Depth>)}
         {c(9, <>
           <Depth><Contact t={t} lang={lang} /></Depth>
+          <DriverBand lang={lang} />
           <DirectorOutro lang={lang} services={facts.services.map((id) => t.planner.services[id].name)} />
         </>)}
       </main>
       <div className="book-footer">
         <Footer t={t} lang={lang} />
       </div>
-      <MobileBar t={t} />
+      <MobileBar t={t} lang={lang} />
       <RouteRail lang={lang} />
       <SideMap lang={lang} />
       <RouteBook lang={lang} />

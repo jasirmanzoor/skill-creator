@@ -51,9 +51,13 @@ export function fakeRoute(a, b) {
   return { code: "Ok", routes: [{ geometry: { type: "LineString", coordinates: pts } }] };
 }
 
+const TILE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPoqk0AAAL8AWhSPZv/AAAAAElFTkSuQmCC", "base64");
+
 /** wire both fakes into a Playwright browser context */
 export async function installFakeMap(ctx, { routing = true } = {}) {
   await ctx.route("https://tiles.openfreemap.org/**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(fakeStyle()) }));
+  // the satellite view's imagery and labels
+  await ctx.route("https://server.arcgisonline.com/**", (r) => r.fulfill({ status: 200, contentType: "image/png", headers: { "access-control-allow-origin": "*" }, body: TILE }));
   if (routing) {
     await ctx.route("https://router.project-osrm.org/**", (r) => {
       const m = r.request().url().match(/driving\/([-\d.]+),([-\d.]+);([-\d.]+),([-\d.]+)/);

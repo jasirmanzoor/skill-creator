@@ -22,7 +22,7 @@ export default function Fleet({ t, lang }: { t: Dictionary; lang: Locale }) {
         </div>
 
         {/* MSG's own fleet and sites as a scroll stack (ui/ScrollStack): each photo pins, the next slides over it */}
-        <div className="mt-16 lg:mt-20">
+        <div className="mt-12 lg:mt-14">
           <ScrollStack
             lang={lang}
             label={msgFleet.title[lang]}

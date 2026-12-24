@@ -1,6 +1,7 @@
 import type { Dictionary, Locale } from "@/content/i18n";
 import { SERVICE_SLUGS, servicePages } from "@/content/servicePages";
 import type { NavId } from "@/content/nav";
+import { driversCopy } from "@/content/drivers";
 import { facts } from "@/content/facts";
 import { ALIASES, STOP } from "@/content/searchTerms";
 
@@ -76,6 +77,11 @@ export function buildSearchIndex(t: Dictionary, lang?: Locale): SearchHit[] {
       const pg = servicePages[lang][slug];
       hits.push({ id: `page-${slug}`, href: `/${lang}/services/${slug}`, title: pg.h1, description: `${pg.metaDescription} ${pg.keywords.join(" ")}`, group: t.search.groups.services });
     }
+  }
+
+  if (lang) {
+    const d = driversCopy[lang];
+    hits.push({ id: "drivers", href: `/${lang}/drivers`, title: d.link, description: d.band.d, group: t.search.groups.company });
   }
 
   hits.push({

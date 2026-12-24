@@ -32,7 +32,7 @@
   --color-sand-500: #4db8fa;
   --color-sand-700: #0a5a99;
   --color-sand-900: #142240;
-  --color-whatsapp: #128c4a;
+  --color-whatsapp: #0f8044;
   /* Red Sea glass: daylight Jeddah water */
   --color-sea-50: #f1f7fd;
   --color-sea-100: #e1effb;
@@ -142,10 +142,10 @@ a { text-underline-offset: 0.2em; }
   :lang(ar) .h-scene { line-height: 1.3; letter-spacing: 0; word-spacing: normal; }
 
   /* Vertical rhythm: every band uses one of two paddings. */
-  .sec { padding-block: 6rem; }
+  .sec { padding-block: 4.5rem; }
   .sec-finale { padding-block: 7rem; }
   @media (min-width: 64rem) {
-    .sec { padding-block: 8rem; }
+    .sec { padding-block: 6.5rem; }
     .sec-finale { padding-block: 10rem; }
   }
 
@@ -559,7 +559,6 @@ html[dir="rtl"].push-open .push-shift { translate: var(--push-w) 0; }
 /* Without JavaScript there is no .book class and every chapter stacks into one long page. */
 html.book [data-chapter]:not([data-current]) { display: none; }
 /* the first-visit guide above the rail: a mouse's wheel rolling down */
-@keyframes guide-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(9px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
 [data-chapter]:focus { outline: none; }
 html.book:not([data-open-chapter="contact"]) .book-footer { display: none; }
 
@@ -717,7 +716,7 @@ html.dark {
 html.dark .bg-white { background-color: var(--color-surface); }
 html.dark .bg-ink { color: var(--color-paper); }
 html.dark .bg-teal-deep { background-color: #1c2c51; }
-html.dark .btn-primary:not(.on-dark) { background-color: #0f5a61; color: #fff; }
+html.dark .btn-primary:not(.on-dark) { background-color: #006bb6; color: #fff; }
 /* filled brand and teal controls keep their daylight depth, so white type on them stays legible */
 html.dark .bg-brand { background-color: #006bb6; }
 html.dark .bg-teal { background-color: #0a5a99; }
@@ -763,23 +762,6 @@ html.dark aside.text-sand-900 .bg-white { background-color: #fff; }
 /* the pitch's own clock: how long until the scene turns over by itself (components/pitch) */
 .pitch-timer { animation: pitch-timer linear both; }
 @keyframes pitch-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-/* ---------- React Bits: ScrollExpand (components/fx) ---------- */
-.scroll-expand { position: relative; width: 100%; }
-.scroll-expand__track { position: relative; }
-.scroll-expand__stage { position: sticky; top: 0; display: grid; place-items: center; overflow: hidden; }
-.scroll-expand__frame { position: absolute; inset: 0; overflow: hidden; will-change: clip-path; }
-.scroll-expand__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
-.scroll-expand__shade { position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 50%, rgb(8 11 16 / 0.5), rgb(8 11 16 / 0.15)); pointer-events: none; }
-.scroll-expand__scrim { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: linear-gradient(180deg, rgb(8 11 16 / 0.55), rgb(8 11 16 / 0.92)); }
-.scroll-expand__overlay { position: absolute; inset: 0; opacity: 0; }
-.scroll-expand__title { position: relative; z-index: 2; display: grid; place-items: center; }
-.scroll-expand__hint {
-  position: absolute; bottom: 11.5rem; inset-inline: 0; z-index: 2; text-align: center; pointer-events: none;
-  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: rgb(255 255 255 / 0.7);
-}
-:lang(ar) .scroll-expand__hint { letter-spacing: 0; }
-@media (min-width: 64rem) { .scroll-expand__hint { bottom: 7.5rem; } }
 
 /* MaskedHeading on the headings (components/fx/MaskedHeadings): the real text stays in place, see-through, under its mask */
 [data-masked] { -webkit-text-fill-color: transparent; }

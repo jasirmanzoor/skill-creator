@@ -36,9 +36,6 @@ type UI = {
   opened: string; // {n} {total} {title}
   keys: string;
   backToStart: string;
-  /** the first-visit guide above the rail */
-  guide: string;
-  guideTap: string;
 };
 
 export const bookCopy: Record<Locale, UI> = {
@@ -51,8 +48,6 @@ export const bookCopy: Record<Locale, UI> = {
     opened: "Chapter {n} of {total}: {title}",
     keys: "Tip: press ] and [ to jump between chapters.",
     backToStart: "Back to the start",
-    guide: "Scroll down to explore",
-    guideTap: "or tap a chapter to jump to it",
   },
   ar: {
     chapter: "الفصل {n} من {total}",
@@ -63,7 +58,5 @@ export const bookCopy: Record<Locale, UI> = {
     opened: "الفصل {n} من {total}: {title}",
     keys: "تلميح: اضغط ] و [ للتنقل بين الفصول.",
     backToStart: "العودة إلى البداية",
-    guide: "مرّر للأسفل للاستكشاف",
-    guideTap: "أو اضغط على فصل للانتقال إليه",
   },
 };

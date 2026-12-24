@@ -4,6 +4,7 @@ import { FOOTER_NAV } from "@/content/nav";
 import type { Dictionary, Locale } from "@/content/i18n";
 import { SERVICE_SLUGS, servicePages } from "@/content/servicePages";
 import { cityChrome } from "@/content/cityPages";
+import { driversCopy } from "@/content/drivers";
 
 const LABEL: Record<string, keyof Dictionary["nav"]> = {
   services: "services",
@@ -55,6 +56,9 @@ export default function Footer({ t, lang }: { t: Dictionary; lang: Locale }) {
                 </a>
               </li>
             ))}
+            <li>
+              <a className="inline-flex min-h-11 items-center hover:text-white" href={`/${lang}/drivers`}>{driversCopy[lang].link}</a>
+            </li>
             <li>
               <a className="inline-flex min-h-11 items-center hover:text-white" href={facts.ownStore.url} target="_blank" rel="noopener">
                 {lang === "ar" ? facts.ownStore.nameAr : facts.ownStore.name}
