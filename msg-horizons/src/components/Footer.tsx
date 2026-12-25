@@ -21,8 +21,8 @@ export default function Footer({ t, lang }: { t: Dictionary; lang: Locale }) {
   const year = new Date().getFullYear();
   return (
     <footer data-theme="dark" className="push-shift border-t border-white/10 bg-night pb-28 pt-16 text-white lg:pb-12">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
-        <div>
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-5 lg:grid-cols-4 lg:gap-12 lg:px-8">
+        <div className="max-lg:col-span-2">
           <Logo inverted />
           <p className="mt-4 max-w-sm text-white/65">{f.tagline}</p>
           <p className="mt-2 text-sm text-white/60">{facts.nameAr}</p>
@@ -73,7 +73,7 @@ export default function Footer({ t, lang }: { t: Dictionary; lang: Locale }) {
           </ul>
         </nav>
 
-        <div>
+        <div className="max-lg:col-span-2">
           <p className="text-sm font-semibold">{f.talk}</p>
           <ul className="mt-3 grid gap-0.5 text-sm text-white/65">
             <li>

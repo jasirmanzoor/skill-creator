@@ -21,7 +21,6 @@ export const ar: Dictionary = {
     home: "الرئيسية",
     youAreHere: "أنت هنا",
     cta: "ابنِ خطتك اللوجستية",
-    ctaShort: "ابنِ خطتك",
     talk: "تحدث مع ام اس جي",
     whatsapp: "واتساب",
     langSwitch: "English",
@@ -387,7 +386,7 @@ export const ar: Dictionary = {
     hq: "المقر الرئيسي",
     rights: "جميع الحقوق محفوظة.",
   },
-  mobileBar: { plan: "ابنِ خطتك", whatsapp: "واتساب" },
+  mobileBar: { whatsapp: "واتساب" },
   wa: {
     general: "مرحبًا ام اس جي هورايزونز، أود التحدث عن خدمات التوصيل والخدمات اللوجستية لنشاطي.",
     planIntro: "مرحبًا ام اس جي هورايزونز، هذه خطتي اللوجستية:",

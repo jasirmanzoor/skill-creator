@@ -32,20 +32,20 @@ export default function Services({ t, lang }: { t: Dictionary; lang: Locale }) {
         </p>
       ),
       image: { src: PHOTO[id].src, pos: PHOTO[id].pos, alt: svc.name },
-      href: slug ? `/${lang}/services/${slug}` : "#planner",
+      href: slug ? `/${lang}/services/${slug}` : "#contact",
       cta: slug ? h.details : s.explore,
     };
   });
 
   return (
-    <section id="services" aria-labelledby="services-title" data-theme="dark" className="relative scroll-mt-16 bg-deep pb-24 pt-24 text-white lg:pb-32 lg:pt-28">
+    <section id="services" aria-labelledby="services-title" data-theme="dark" className="relative scroll-mt-16 bg-deep pb-16 pt-16 text-white lg:pb-28 lg:pt-24">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-bright rtl:tracking-normal">{s.eyebrow}</p>
         <div className="mt-3 grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <h2 id="services-title" className="h-section text-balance">{s.title}</h2>
           <p className="max-w-md text-lg text-white/75 text-pretty lg:justify-self-end">{s.lead}</p>
         </div>
-        <div className="mt-12 lg:mt-16">
+        <div className="mt-8 lg:mt-14">
           <VisualTabs items={items} label={s.title} closeLabel={lang === "ar" ? "عرض كل الخدمات" : "See all services"} />
         </div>
       </div>

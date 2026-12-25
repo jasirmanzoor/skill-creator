@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { accessCopy } from "@/content/access";
 import { whatsappLink } from "@/content/facts";
-import { fmt, type Dictionary, type Locale } from "@/content/i18n";
+import { fmt, type Locale } from "@/content/i18n";
 import { SEGMENT_ORDERS, SEGMENT_PERSONA, type Segment } from "@/content/roadmap";
 import { normalizePhone } from "@/lib/lead";
 import { EASE_OUT } from "@/lib/motion";
@@ -13,6 +13,9 @@ import { DEFAULT_SIZER, type SizerInput } from "@/lib/sizer";
 import { track } from "@/lib/analytics";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { WhatsAppIcon } from "../ui/icons";
+import type { HeroLane } from "@/content/hero";
+import QuoteCard from "./QuoteCard";
+import { usePlan } from "../PlanContext";
 import Estimator from "./Estimator";
 
 type Visitor = { name: string; phone: string; company?: string };
@@ -37,14 +40,15 @@ async function notify(body: Record<string, unknown>) {
 }
 
 /**
- * The live estimator, opened by signing in. The estimator is drawn behind the sign-in, blurred and out of
- * reach, so the visitor sees what they are about to open. Signing in tells MSG who is pricing a delivery;
- * then the visitor is welcomed and asked whether they would like help, and that answer reaches MSG too.
- * A returning visitor on the same device goes straight in.
+ * The site's one price tool. The ten-second price (QuoteCard) is there for everyone. The full estimate opens by signing
+ * in, which tells MSG who is pricing a delivery; the visitor is then welcomed and asked whether they would like help,
+ * and that answer reaches MSG too. A returning visitor on the same device goes straight in.
  */
-export default function EstimatorSection({ t, lang }: { t: Dictionary; lang: Locale }) {
+export default function EstimatorSection({ lang }: { lang: Locale }) {
   const c = accessCopy[lang];
   const reduce = useReducedMotion();
+  const { quote, setQuote } = usePlan();
+  const lane: HeroLane = quote.lane === "intra" || quote.lane === "inter" ? quote.lane : "sabya";
   const [segment, setSegment] = useState<Segment>("social");
   const [net, setNet] = useState<SizerInput>({ ...DEFAULT_SIZER, orders: SEGMENT_ORDERS.social });
   // a visitor who already signed in on this device is let straight in
@@ -126,28 +130,10 @@ export default function EstimatorSection({ t, lang }: { t: Dictionary; lang: Loc
           ) : null}
         </AnimatePresence>
 
-        <div className="relative mt-8">
-          <div
-            inert={!who}
-            aria-hidden={who ? undefined : true}
-            className={`transition-opacity duration-700 ${who ? "" : "pointer-events-none select-none opacity-60"}`}
-          >
-            <Estimator t={t} lang={lang} segment={segment} onSegment={chooseSegment} net={net} onNet={setNet} />
-          </div>
-          {/* a frosted veil, not a live blur filter: a blur this large repaints on every scroll frame */}
-          <div aria-hidden="true" className={`pointer-events-none absolute inset-0 rounded-3xl bg-[linear-gradient(180deg,rgba(243,251,251,0.55),rgba(243,251,251,0.85))] transition-opacity duration-700 ${who ? "opacity-0" : "opacity-100"}`} />
-          <AnimatePresence>
-            {!who ? (
-              <motion.div
-                key="gate"
-                exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, filter: "blur(6px)" }}
-                transition={{ duration: 0.4, ease: EASE_OUT }}
-                className="absolute inset-0 z-10 grid place-items-center p-3 sm:p-6"
-              >
-                <Gate lang={lang} onIn={(v) => { save(KEY, v); setWho(v); }} />
-              </motion.div>
-            ) : null}
-          </AnimatePresence>
+        {/* the ten-second price is open to everyone; the full estimate, with cash, area and storage, asks for a name and a mobile */}
+        <div className={`mt-8 grid gap-4 lg:gap-6 ${who ? "" : "lg:grid-cols-2 lg:items-start"}`}>
+          <QuoteCard lang={lang} reduce={reduce} lane={lane} onLane={(l) => setQuote({ lane: l === "sabya" ? "sabyaMajor" : l })} orders={quote.orders} onOrders={(n) => setQuote({ orders: n })} />
+          {who ? <Estimator lang={lang} segment={segment} onSegment={chooseSegment} net={net} onNet={setNet} /> : <Gate lang={lang} onIn={(v) => { save(KEY, v); setWho(v); }} />}
         </div>
       </div>
     </section>
@@ -163,6 +149,7 @@ function Gate({ lang, onIn }: { lang: Locale; onIn: (v: Visitor) => void }) {
   const [trap, setTrap] = useState(""); // honeypot: people never see it
   const [errors, setErrors] = useState<Partial<Record<"name" | "phone" | "consent" | "form", string>>>({});
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false); // on a phone the form waits behind its button
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -197,12 +184,20 @@ function Gate({ lang, onIn }: { lang: Locale; onIn: (v: Visitor) => void }) {
       onSubmit={submit}
       noValidate
       aria-labelledby="est-gate-title"
-      className="w-full max-w-md rounded-3xl bg-white p-6 shadow-[0_50px_100px_-40px_rgba(28,44,81,0.75)] ring-1 ring-teal/10 sm:p-8"
+      className="relative rounded-3xl bg-white p-6 ring-1 ring-teal/15 sm:p-8"
     >
       <h3 id="est-gate-title" className="font-display text-2xl font-semibold text-teal-deep">{c.title}</h3>
       <p className="mt-2 text-teal-deep/75 text-pretty">{c.body}</p>
+      {open ? null : (
+        <button type="button" aria-expanded={false} aria-controls="est-gate-form" onClick={() => setOpen(true)} className="mt-5 flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-start font-semibold text-teal-deep ring-1 ring-teal/25 lg:hidden">
+          {c.open}
+          <svg viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+      )}
 
+      <div id="est-gate-form" className={open ? "" : "max-lg:hidden"}>
       <div className="mt-5 space-y-4">
+        <div className="grid gap-4 xl:grid-cols-2">
         <div>
           <label htmlFor="est-name" className="text-sm font-medium text-teal-deep">{c.name}</label>
           <input id="est-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!errors.name} aria-describedby={errors.name ? "est-name-err" : undefined} className={field} />
@@ -212,6 +207,7 @@ function Gate({ lang, onIn }: { lang: Locale; onIn: (v: Visitor) => void }) {
           <label htmlFor="est-phone" className="text-sm font-medium text-teal-deep">{c.phone}</label>
           <input id="est-phone" type="tel" inputMode="tel" autoComplete="tel" dir="ltr" placeholder={c.phoneHint} value={phone} onChange={(e) => setPhone(e.target.value)} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "est-phone-err" : undefined} className={`${field} text-start rtl:text-right`} />
           {err("phone")}
+        </div>
         </div>
         <div>
           <label htmlFor="est-company" className="text-sm font-medium text-teal-deep">{c.company} <span className="font-normal text-teal-deep/70">({c.optional})</span></label>
@@ -232,6 +228,7 @@ function Gate({ lang, onIn }: { lang: Locale; onIn: (v: Visitor) => void }) {
         {busy ? c.sending : c.submit}
       </button>
       <p className="mt-3 text-center text-xs text-teal-deep/70">{c.privacy}</p>
+      </div>
     </form>
   );
 }

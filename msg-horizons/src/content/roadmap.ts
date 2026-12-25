@@ -68,7 +68,6 @@ type Copy = {
     stock: string;
     yes: string;
     no: string;
-    build: string;
   };
   plan: {
     eyebrow: string;
@@ -121,7 +120,7 @@ export const roadmapCopy: Record<Locale, Copy> = {
     toEstimator: "Map my delivery plan",
     est: {
       eyebrow: "Live estimator",
-      title: "Your numbers in. Your plan out.",
+      title: "Your numbers in. Your price out.",
       profile: "Your profile",
       orders: "Orders on a normal day",
       ordersUnit: "a day",
@@ -131,7 +130,6 @@ export const roadmapCopy: Record<Locale, Copy> = {
       stock: "Should MSG store your stock?",
       yes: "Yes",
       no: "No",
-      build: "Generate my plan",
     },
     plan: {
       eyebrow: "Curated recommendation plan",
@@ -182,7 +180,7 @@ export const roadmapCopy: Record<Locale, Copy> = {
     toEstimator: "ارسم خطة التوصيل",
     est: {
       eyebrow: "مقدّر مباشر",
-      title: "أدخل أرقامك، واحصل على خطتك.",
+      title: "أدخل أرقامك، واحصل على سعرك.",
       profile: "ملفك",
       orders: "الطلبات في يوم عادي",
       ordersUnit: "يومياً",
@@ -192,7 +190,6 @@ export const roadmapCopy: Record<Locale, Copy> = {
       stock: "هل تخزّن ام اس جي مخزونك؟",
       yes: "نعم",
       no: "لا",
-      build: "أنشئ خطتي",
     },
     plan: {
       eyebrow: "خطة التوصية المخصصة",

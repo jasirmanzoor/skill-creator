@@ -35,7 +35,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const t = getDictionary(lang);
 
   // The page is a run of chapters (content/chapters.ts), one after another down a single page, steered from the route
-  // rail. The order follows the visitor's decision: a price and whether MSG covers their city, who MSG is, live tracking (MSG's difference), why MSG, the price,
+  // rail. Each function lives in one chapter only: the city check here, the price in "estimate", the plan builder in "planner".
+  // The order follows the visitor's decision: whether MSG covers their city, who MSG is, live tracking (MSG's difference), why MSG, the price,
   // the plan, the fleet and hubs, the proof, then MSG.
   const c = (n: number, children: React.ReactNode) => <Chapter n={n} lang={lang}>{children}</Chapter>;
   return (
@@ -55,10 +56,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <Depth><Services t={t} lang={lang} /></Depth>
           <Perfmix lang={lang} />
         </>)}
-        {c(4, <Depth><EstimatorSection t={t} lang={lang} /></Depth>)}
+        {c(4, <Depth><EstimatorSection lang={lang} /></Depth>)}
         {c(5, <Stage><Planner t={t} lang={lang} /></Stage>)}
         {c(6, <Depth><Fleet t={t} lang={lang} /></Depth>)}
-        {c(7, <Depth><Proof t={t} /></Depth>)}
+        {c(7, <Depth><Proof t={t} rtl={lang === "ar"} /></Depth>)}
         {c(8, <Depth><Enterprise t={t} lang={lang} /></Depth>)}
         {c(9, <>
           <Depth><Contact t={t} lang={lang} /></Depth>

@@ -22,7 +22,6 @@ export const en = {
     home: "Home",
     youAreHere: "You are here",
     cta: "Build my logistics plan",
-    ctaShort: "Build my plan",
     talk: "Talk to MSG",
     whatsapp: "WhatsApp",
     langSwitch: "العربية",
@@ -390,7 +389,7 @@ export const en = {
     hq: "Headquarters",
     rights: "All rights reserved.",
   },
-  mobileBar: { plan: "Build my plan", whatsapp: "WhatsApp" },
+  mobileBar: { whatsapp: "WhatsApp" },
   wa: {
     general: "Hello MSG Horizons, I'd like to talk about delivery and logistics for my business.",
     planIntro: "Hello MSG Horizons, here is my logistics plan:",

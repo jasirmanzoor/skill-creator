@@ -70,7 +70,7 @@ export default function Pitch({ t, lang }: { t: Dictionary; lang: Locale }) {
   };
 
   return (
-    <section id="why" data-theme="dark" aria-labelledby="why-title" className="on-dark relative isolate scroll-mt-16 bg-pitch pb-16 pt-24 text-white lg:pb-24 lg:pt-28">
+    <section id="why" data-theme="dark" aria-labelledby="why-title" className="on-dark relative isolate scroll-mt-16 bg-pitch pb-14 pt-16 text-white lg:pb-24 lg:pt-24">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(60%_40%_at_80%_0%,rgba(0,157,248,0.16),transparent_70%)]" />
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-bright rtl:tracking-normal">{c.eyebrow}</p>
@@ -80,7 +80,7 @@ export default function Pitch({ t, lang }: { t: Dictionary; lang: Locale }) {
         </div>
       </div>
 
-      <div className="mx-auto mt-10 max-w-[96rem] px-0 lg:mt-14 lg:px-6">
+      <div className="mx-auto mt-8 max-w-[96rem] px-0 lg:mt-14 lg:px-6">
         <div className="lg:px-2">
           <MotionGallery
             count={c.rows.length}
@@ -92,7 +92,7 @@ export default function Pitch({ t, lang }: { t: Dictionary; lang: Locale }) {
         </div>
       </div>
 
-      <div className="mx-auto mt-10 max-w-7xl px-5 lg:px-8">
+      <div className="mx-auto mt-10 max-w-7xl px-5 max-lg:hidden lg:px-8">
         <div className="flex flex-col gap-6 rounded-3xl bg-white p-6 text-teal-deep ring-1 ring-white sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="font-display text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl rtl:tracking-normal">{c.close}</p>

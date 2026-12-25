@@ -5,12 +5,11 @@ import { EASE_OUT } from "@/lib/motion";
 import NumberFlow from "@number-flow/react";
 import { motion } from "motion/react";
 import { approxCost } from "@/lib/estimate";
-import { RiyadhClock } from "../hero/Command";
+import { RiyadhClock } from "../ui/RiyadhClock";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { lockScroll } from "@/lib/scroller";
-import { PLAN_OPEN } from "@/lib/deck";
 import {
   CARGO, PERSONAS, PRIORITIES, buildPlan, decodePlan, encodePlan,
   type Cargo, type Persona, type PlanInput, type Priority,
@@ -95,21 +94,6 @@ export default function Planner({ t, lang }: { t: Dictionary; lang: Locale }) {
     setOpen(true);
     track("planner_step", { step: 1, value: seed.persona });
   }
-
-  // "Build my plan" anywhere on the page opens the window (buttons marked data-plan-open, or the PLAN_OPEN signal)
-  useEffect(() => {
-    const onSignal = () => show();
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement | null)?.closest?.("[data-plan-open]");
-      if (!a) return;
-      e.preventDefault();
-      e.stopPropagation();
-      show();
-    };
-    window.addEventListener(PLAN_OPEN, onSignal);
-    document.addEventListener("click", onClick, true);
-    return () => { window.removeEventListener(PLAN_OPEN, onSignal); document.removeEventListener("click", onClick, true); };
-  }, []);
 
   // while the window is open the page behind it stays still; Escape closes it and focus goes back where it was
   useEffect(() => {

@@ -8,7 +8,7 @@ import ArcCarousel, { type ArcCard } from "../ui/ArcCarousel";
 type Copy = {
   eyebrow: string; title: string; titleAccent: string; lead: string; visit: string; newTab: string;
   steps: { t: string; d: string }[];
-  next: string; nextCta: string; separate: string; hint: string;
+  separate: string; hint: string;
   labels: { prev: string; next: string; flip: string; back: string };
   cards: { tag: string; title: string; back: string; cta?: string }[];
 };
@@ -27,8 +27,6 @@ const copy: Record<Locale, Copy> = {
       { t: "Delivered", d: "MSG's own vans and drivers" },
       { t: "Tracked & paid", d: "Live tracking, cash collected" },
     ],
-    next: "Your brand could be next.",
-    nextCta: "Build my plan",
     separate: "Perfmix is a separate store at perfmix.com; its product pictures are its own.",
     hint: "Drag the arc, or click a card to turn it over.",
     labels: { prev: "Previous card", next: "Next card", flip: "turn it over", back: "turn it back" },
@@ -55,8 +53,6 @@ const copy: Record<Locale, Copy> = {
       { t: "توصيل", d: "مركبات ام اس جي ومناديبها" },
       { t: "تتبّع وتحصيل", d: "تتبّع مباشر وتحصيل النقد" },
     ],
-    next: "علامتك قد تكون التالية.",
-    nextCta: "ابنِ خطتي",
     separate: "بيرفمكس متجر مستقل على perfmix.com، وصور منتجاته من المتجر نفسه.",
     hint: "اسحب القوس، أو اضغط على بطاقة لقلبها.",
     labels: { prev: "البطاقة السابقة", next: "البطاقة التالية", flip: "اقلبها", back: "أعدها" },
@@ -88,7 +84,7 @@ const FRONT = [
  * Perfmix, MSG's own store, as MSG's launch story: what MSG put under it (stored, packed, delivered, tracked and
  * paid), then a fanned arc (ui/ArcCarousel, after Framer's "Flip Arc Carousel") mixing the store's collections with
  * MSG's hub, crews, fleet and outlet; each card turns over to say what MSG does there, and the store's cards link out
- * to that collection. It ends on the plan builder. No price, promotion or shipping claim of the store is repeated.
+ * to that collection. No price, promotion or shipping claim of the store is repeated.
  */
 export default function Perfmix({ lang }: { lang: Locale }) {
   const c = copy[lang];
@@ -101,20 +97,20 @@ export default function Perfmix({ lang }: { lang: Locale }) {
     cta: x.cta ? `${x.cta}` : undefined,
   }));
   return (
-    <section id="perfmix" aria-labelledby="perfmix-title" data-theme="dark" className="relative isolate overflow-hidden bg-[#0b1730] py-24 text-white lg:py-32">
+    <section id="perfmix" aria-labelledby="perfmix-title" data-theme="dark" className="relative isolate overflow-hidden bg-[#0b1730] py-16 text-white lg:py-28">
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(55%_50%_at_80%_10%,rgba(0,157,248,0.20),transparent_70%),radial-gradient(45%_45%_at_10%_90%,rgba(196,30,58,0.14),transparent_70%)]" />
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-bright rtl:tracking-normal">{c.eyebrow}</p>
-            <div className="mt-5 inline-flex items-center gap-3 rounded-2xl bg-white px-4 py-3">
+            <div className="mt-5 inline-flex items-center gap-3 rounded-2xl bg-[#fff] px-4 py-3">
               <Image src="/media/perfmix/wordmark.png" alt={S.name} width={500} height={78} priority className="h-6 w-auto" />
             </div>
             <h2 id="perfmix-title" data-mask-skip className="h-section mt-6 text-balance">
               {c.title} <span className="text-brand-mint">{c.titleAccent}</span>
             </h2>
             <p className="mt-5 max-w-xl text-lg text-white/75 text-pretty">{c.lead}</p>
-            <a href={S.url} target="_blank" rel="noopener" className="group mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-white px-6 py-3 font-semibold text-[#0b1730] transition-transform hover:-translate-y-0.5">
+            <a href={S.url} target="_blank" rel="noopener" className="group mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#fff] px-6 py-3 font-semibold text-[#0b1730] transition-transform hover:-translate-y-0.5">
               {c.visit}
               <span className="sr-only"> ({c.newTab})</span>
               <svg viewBox="0 0 24 24" className="size-5 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
@@ -133,15 +129,11 @@ export default function Perfmix({ lang }: { lang: Locale }) {
         </div>
       </div>
 
-      <div className="mt-14">
+      <div className="mt-10 lg:mt-14">
         <ArcCarousel cards={cards} label={`${S.name} · ${c.eyebrow}`} labels={c.labels} rtl={lang === "ar"} />
         <p className="mt-3 text-center text-xs text-white/55">{c.hint}</p>
       </div>
 
-      <div className="mx-auto mt-14 flex max-w-7xl flex-col items-start justify-between gap-5 px-5 sm:flex-row sm:items-center lg:px-8">
-        <p className="font-display text-2xl font-semibold sm:text-3xl">{c.next}</p>
-        <button type="button" data-plan-open className="btn-primary on-dark px-6 py-3.5">{c.nextCta}</button>
-      </div>
       <p className="mx-auto mt-8 max-w-7xl px-5 text-xs text-white/50 lg:px-8">{c.separate}</p>
     </section>
   );

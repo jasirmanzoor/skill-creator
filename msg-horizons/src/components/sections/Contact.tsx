@@ -10,18 +10,18 @@ import type { Dictionary, Locale } from "@/content/i18n";
 export default function Contact({ t, lang }: { t: Dictionary; lang: Locale }) {
   const c = t.contact;
   const ch = c.channels;
-  const row = "flex items-center gap-4 border-b border-white/15 py-4 transition-colors";
+  const row = "flex items-center gap-4 border-b border-white/15 py-2.5 lg:py-4 transition-colors";
   return (
-    <section id="contact" data-theme="dark" aria-labelledby="contact-title" className="on-dark relative isolate scroll-mt-16 overflow-hidden bg-night sec-finale text-white">
+    <section id="contact" data-theme="dark" aria-labelledby="contact-title" className="on-dark relative isolate scroll-mt-16 overflow-hidden bg-night py-16 text-white lg:py-28">
       <RaysLayer className="-z-10" />
-      <div className="mx-auto grid max-w-7xl gap-14 px-5 lg:grid-cols-[1fr_1.15fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 lg:grid-cols-[1fr_1.15fr] lg:px-8">
         <Reveal>
           <h2 id="contact-title" className="h-display">
             {c.title}
           </h2>
           <p className="mt-6 max-w-md text-lg text-white/75">{c.lead}</p>
 
-          <ul className="mt-10 border-t border-white/15">
+          <ul className="mt-7 border-t lg:mt-10 border-white/15">
             <li>
               <TrackedLink href={whatsappLink(t.wa.general)} target="_blank" rel="noopener noreferrer" event="whatsapp_click" props={{ location: "contact" }} className={`${row} hover:text-white`}>
                 <span className="inline-flex size-10 items-center justify-center rounded-md bg-whatsapp-bright text-white"><WhatsAppIcon /></span>

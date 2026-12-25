@@ -11,6 +11,7 @@ type Copy = {
   title: string;
   lead: string;
   gate: {
+    open: string;
     title: string;
     body: string;
     name: string;
@@ -38,9 +39,10 @@ type Copy = {
 export const accessCopy: Record<Locale, Copy> = {
   en: {
     eyebrow: "Live estimator",
-    title: "See your price, then your plan.",
-    lead: "Pick your profile, set your daily orders, cash share and area. MSG's rate card answers as you move, and one tap turns it into a plan.",
+    title: "See your price in ten seconds.",
+    lead: "Choose where your orders go and how many you send. MSG's rate card answers as you move.",
     gate: {
+      open: "Work in cash, area and storage",
       title: "Get your full estimate",
       body: "See your price with cash on delivery, area and storage worked in, for your own order numbers. Leave your name and mobile so MSG can follow up.",
       name: "Your name",
@@ -71,9 +73,10 @@ export const accessCopy: Record<Locale, Copy> = {
   },
   ar: {
     eyebrow: "المقدّر المباشر",
-    title: "شاهد سعرك، ثم خطتك.",
-    lead: "اختر ملفك، وحدد طلباتك اليومية ونسبة الدفع النقدي والمنطقة. جدول أسعار ام اس جي يجيبك مباشرة، وبنقرة واحدة يتحول إلى خطة.",
+    title: "شاهد سعرك في عشر ثوانٍ.",
+    lead: "اختر وجهة طلباتك وعددها، ويجيبك جدول أسعار ام اس جي مباشرة.",
     gate: {
+      open: "احتساب النقد والمنطقة والتخزين",
       title: "احصل على تقديرك الكامل",
       body: "شاهد سعرك مع احتساب الدفع عند الاستلام والمنطقة والتخزين، حسب عدد طلباتك. اترك اسمك وجوالك لتتابع معك ام اس جي.",
       name: "اسمك",

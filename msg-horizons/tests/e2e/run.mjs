@@ -236,7 +236,7 @@ await test("estimator: locked until sign-in, then welcomes and asks to help (ans
   page.on("request", (r) => { if (r.url().endsWith("/api/lead") && r.method() === "POST") posts.push(JSON.parse(r.postData() || "{}")); });
   const sec = page.locator("#estimate");
   await reach(page, "estimate");
-  assert.ok(await sec.locator("#estimator").evaluate((el) => !!el.closest("[inert]")), "estimator is out of reach before sign-in");
+  assert.equal(await sec.locator("#estimator").count(), 0, "the full estimator is not there before sign-in");
   await sec.getByRole("button", { name: "Show my estimate" }).click();
   assert.ok(await sec.getByText("This field is required").first().isVisible(), "validation");
   await page.fill("#est-name", "Test Seller");
@@ -244,7 +244,7 @@ await test("estimator: locked until sign-in, then welcomes and asks to help (ans
   await page.check("#est-consent");
   await sec.getByRole("button", { name: "Show my estimate" }).click();
   await sec.getByText("Welcome, Test. We're happy to see you here.").waitFor();
-  assert.equal(await sec.locator("#estimator").evaluate((el) => !!el.closest("[inert]")), false, "estimator opens");
+  assert.equal(await sec.locator("#estimator").count(), 1, "estimator opens");
   assert.equal(posts[0]?.interest, "estimator_signin");
   assert.equal(posts[0]?.phone, "+966551234567");
   await sec.getByRole("button", { name: "No thanks, I'll browse" }).click();
@@ -263,6 +263,7 @@ await test("peak control: the season ends on the record (outro), and hands back"
   const { page, ctx, errors } = await open("/en");
   const sec = page.locator("#enterprise");
   await reach(page, "enterprise");
+  await sec.getByRole("tab", { name: "Peaks" }).click();
   await sec.getByRole("button", { name: "Behind every peak" }).click();
   await sec.getByText(/^The record(?: behind every peak|, and the people who keep it)\./).waitFor();
   assert.ok(await sec.getByText("couriers on the network").isVisible());
@@ -337,7 +338,11 @@ await test("mobile: no horizontal overflow, CTA bar appears after the hero", asy
     // smooth scrolling eases toward the target: wait until the page is past the hero rather than a fixed time
     await page.waitForFunction(() => window.scrollY > window.innerHeight * 0.8, null, { timeout: 5000 });
     await page.waitForTimeout(400);
-    assert.ok(await page.getByRole("link", { name: lang === "en" ? "Build my plan" : "ابنِ خطتك" }).last().isVisible());
+    // the bar names the next chapter and takes the visitor there
+    const next = page.getByRole("link", { name: lang === "en" ? /^Next/ : /^التالي/ }).last();
+    assert.ok(await next.isVisible(), `${lang}: next chapter button`);
+    await next.click();
+    await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "profile", null, { timeout: 6000 });
     await ctx.close();
   }
 });
@@ -346,7 +351,7 @@ await test("reduced motion: hero renders final state immediately", async () => {
   const { page, ctx, errors } = await open("/en", { reducedMotion: "reduce" });
   await page.waitForTimeout(300);
   const txt = await page.locator("section[aria-labelledby=hero-title]").innerText();
-  assert.match(txt, /1,000\+/);
+  for (const s of ["Set up", "Store", "Deliver", "Settle"]) assert.ok(txt.includes(s), `${s} is there without scrolling effects`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -595,7 +600,8 @@ await test("price: a small shop sees its own rate beside the volume rate, by key
 
 await test("city check: a covered city opens its page, any other gets a straight no and a WhatsApp message (en + ar)", async () => {
   for (const [lang, yes, no] of [["en", "alkhobar", "Jeddah"], ["ar", "الخبر", "جدة"]]) {
-    for (const path of ["", "/delivery"]) {
+    {
+      const path = "";
       const { page, ctx, errors } = await open(`/${lang}${path}`, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
       const box = page.getByLabel(lang === "en" ? "Is my city covered?" : "هل تغطون مدينتي؟");
       const answer = box.locator("xpath=following-sibling::*[@role='status']");
@@ -610,6 +616,45 @@ await test("city check: a covered city opens its page, any other gets a straight
   }
 });
 
+await test("one place each: the plan builder, price, full estimate and city check each live in a single section (en + ar)", async () => {
+  for (const lang of ["en", "ar"]) {
+    const { page, ctx, errors } = await open(`/${lang}`, { reducedMotion: "reduce" });
+    const city = lang === "en" ? "Is my city covered?" : "هل تغطون مدينتي؟";
+    // where each tool is, by chapter
+    const homes = await page.evaluate(() => {
+      const at = (sel) => [...document.querySelectorAll(sel)].map((e) => e.closest("[data-chapter]")?.dataset.chapter);
+      return { price: at("[data-hero-rate]"), gate: at("#est-gate-form"), planner: at("#planner") };
+    });
+    assert.deepEqual(homes, { price: ["estimate"], gate: ["estimate"], planner: ["planner"] }, lang);
+    assert.equal(await page.getByLabel(city).count(), 1, `${lang}: one city check`);
+    // no other section sends people into the plan builder
+    const doors = await page.evaluate(() => [...document.querySelectorAll('[data-chapter] a[href$="#planner"]')].map((a) => a.closest("[data-chapter]").dataset.chapter));
+    assert.deepEqual(doors, [], `${lang}: links to the plan builder inside chapters`);
+    await page.goto(`${BASE}/${lang}/delivery`);
+    assert.equal(await page.getByLabel(city).count(), 0, `${lang}: the city check stays on the home page`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+await test("sideways: scrolling down drives the order and the fleet across the page, and never sideways off it (en + ar)", async () => {
+  for (const lang of ["en", "ar"]) for (const width of [390, 1440]) {
+    const { page, ctx, errors } = await open(`/${lang}`, { viewport: { width, height: 844 } });
+    for (const id of ["hero", "fleet"]) {
+      const x = () => page.locator(`#${id} [data-track]`).first().evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).e);
+      const to = (f) => page.evaluate(([i, k]) => { const s = document.querySelector(`#${i} [data-track]`).closest("[data-track-room]"); const r = s.getBoundingClientRect(); window.scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * k, behavior: "instant" }); }, [id, f]);
+      await to(0.02); await page.waitForTimeout(700);
+      const a = await x();
+      await to(0.98); await page.waitForTimeout(1200);
+      const b = await x();
+      assert.ok(Math.abs(b - a) > width * 0.8, `${lang} ${width} ${id}: moved ${Math.round(b - a)}px`);
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "page does not scroll sideways");
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
 await test("text: nothing is cut off at the edge on small phones, and no delivery time is promised (en + ar)", async () => {
   for (const [lang, width] of [["en", 360], ["ar", 360], ["ar", 390]]) {
     const { page, ctx } = await open(`/${lang}`, { viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
@@ -621,7 +666,7 @@ await test("text: nothing is cut off at the edge on small phones, and no deliver
       for (const c of await page.evaluate(() => {
         const out = [];
         for (const el of document.querySelectorAll("main h1, main h2, main h3, main p, main li, main dt, main dd, main a, main button, main label")) {
-          if (el.closest("[inert],[aria-hidden=true],.sr-only,.maplibregl-map,[data-edge-ok]") || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          if (el.closest("[inert],[aria-hidden=true],.sr-only,.maplibregl-map,[data-edge-ok],[data-track]") || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
           const box = el.getBoundingClientRect();
           if (!box.width || box.bottom < 0 || box.top > innerHeight) continue;
           // a row that is meant to be swept sideways is allowed past the edge

@@ -7,11 +7,14 @@ import { ArrowIcon } from "../ui/icons";
 import { facts } from "@/content/facts";
 import type { Dictionary, Locale } from "@/content/i18n";
 import { LEADERS } from "@/content/leadership";
-import PhoneMore from "../ui/PhoneMore";
+import DeckTabs from "../ui/DeckTabs";
 import OrbitShowcase from "../ui/OrbitShowcase";
 import { provenCopy } from "@/content/proven";
 
-const more: Record<Locale, string> = { en: "How MSG runs peaks and governance", ar: "كيف تدير ام اس جي الذروات والحوكمة" };
+const tabs: Record<Locale, Record<"today" | "people" | "peaks" | "governance", string>> = {
+  en: { today: "Running today", people: "Manpower", peaks: "Peaks", governance: "Governance" },
+  ar: { today: "ما يعمل اليوم", people: "القوى العاملة", peaks: "الذروات", governance: "الحوكمة" },
+};
 
 /** Enterprise evaluators, in Red Sea daylight glass. */
 export default function Enterprise({ t, lang }: { t: Dictionary; lang: Locale }) {
@@ -21,6 +24,7 @@ export default function Enterprise({ t, lang }: { t: Dictionary; lang: Locale })
   const e = t.enterprise;
   const wf = e.workforce;
   const pv = provenCopy[lang];
+  const tab = tabs[lang];
   return (
     <section id="enterprise" aria-labelledby="enterprise-title" className="sea-band sec scroll-mt-16">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
@@ -33,8 +37,14 @@ export default function Enterprise({ t, lang }: { t: Dictionary; lang: Locale })
           <p className="max-w-xl text-lg text-teal-deep/75 text-pretty lg:justify-self-end">{e.lead}</p>
         </Reveal>
 
-        {/* for businesses already running: what MSG has in place today, on an orbit */}
-        <div data-theme="dark" className="mt-16 overflow-hidden rounded-[2.5rem] bg-[radial-gradient(80%_70%_at_50%_30%,#0f2d55_0%,#06142a_60%,#040c1a_100%)] px-4 py-12 text-white ring-1 ring-white/10 sm:px-10 sm:py-16">
+        {/* four stories in the room of one: what runs today, the people, the peaks, the governance */}
+        <div className="mt-8 lg:mt-12">
+          <DeckTabs
+            rtl={lang === "ar"}
+            label={e.title}
+            tabs={[
+              { id: "today", t: tab.today, body: (
+        <div data-theme="dark" className="overflow-hidden rounded-[2.5rem] bg-[radial-gradient(80%_70%_at_50%_30%,#0f2d55_0%,#06142a_60%,#040c1a_100%)] px-4 py-9 text-white ring-1 ring-white/10 sm:px-10 sm:py-14">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-bright rtl:tracking-normal">{pv.eyebrow}</p>
             <h3 className="mt-3 font-display text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl rtl:tracking-normal">{pv.title}</h3>
@@ -44,9 +54,9 @@ export default function Enterprise({ t, lang }: { t: Dictionary; lang: Locale })
             <OrbitShowcase items={pv.items} label={pv.label} labels={{ prev: pv.prev, next: pv.next }} rtl={lang === "ar"} />
           </div>
         </div>
-
-        {/* Workforce: source → site */}
-        <div className="mt-14 lg:mt-24">
+              ) },
+              { id: "people", t: tab.people, body: (
+        <div>
           <Reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h3 className="font-display text-3xl font-semibold tracking-[-0.02em] rtl:tracking-normal">{wf.title}</h3>
@@ -68,10 +78,9 @@ export default function Enterprise({ t, lang }: { t: Dictionary; lang: Locale })
             </div>
           </div>
         </div>
-
-        <PhoneMore label={more[lang]}>
-        {/* Peak demand: forecast → demobilise (scroll-driven) */}
-        <div className="mt-16 lg:mt-32">
+              ) },
+              { id: "peaks", t: tab.peaks, body: (
+        <div>
           <Reveal className="max-w-2xl">
             <h3 className="font-display text-3xl font-semibold tracking-[-0.02em] sm:text-4xl rtl:tracking-normal">{e.peak.title}</h3>
             <p className="mt-3 text-lg text-teal-deep/75">{e.peak.lead}</p>
@@ -85,9 +94,9 @@ export default function Enterprise({ t, lang }: { t: Dictionary; lang: Locale })
             />
           </div>
         </div>
-
-        {/* Governance */}
-        <div className="mt-24">
+              ) },
+              { id: "governance", t: tab.governance, body: (
+        <div>
           <Reveal className="max-w-2xl">
             <h3 className="font-display text-3xl font-semibold tracking-[-0.02em] sm:text-4xl rtl:tracking-normal">{e.governance.title}</h3>
             <p className="mt-3 text-lg text-teal-deep/75">{e.governance.lead}</p>
@@ -108,10 +117,12 @@ export default function Enterprise({ t, lang }: { t: Dictionary; lang: Locale })
             </ul>
           </div>
         </div>
+              ) },
+            ]}
+          />
+        </div>
 
-        </PhoneMore>
-
-        <div className="mt-16 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:mt-12">
           <TrackedLink href="#contact" event="cta_click" props={{ cta: "enterprise", location: "enterprise" }} data-interest="enterprise"
             className="inline-flex items-center justify-center gap-2 rounded-md bg-teal px-5 py-3 font-medium text-white transition-colors hover:bg-teal-deep">
             {e.cta} <ArrowIcon className="size-4 rtl:rotate-180" />

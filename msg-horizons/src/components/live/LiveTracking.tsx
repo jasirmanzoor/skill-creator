@@ -43,6 +43,17 @@ export default function LiveTracking({ lang }: { lang: Locale }) {
     return () => { window.clearTimeout(timer); io.disconnect(); };
   }, [reduce]);
 
+  // below xl the driver's phone and the customer's page sit side by side: once the driver says yes, the view moves across
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || el.scrollWidth <= el.clientWidth + 4) return;
+    const id = window.setTimeout(() => {
+      const end = el.scrollWidth - el.clientWidth;
+      el.scrollTo({ left: live ? (lang === "ar" ? -end : end) : 0, behavior: reduce ? "auto" : "smooth" });
+    }, live && !reduce ? 1100 : 0);
+    return () => window.clearTimeout(id);
+  }, [live, reduce, lang]);
+
   const approve = () => { touched.current = true; setLive(true); track("cta_click", { cta: "live_tracking_approve", location: "live_tracking" }); };
   const replay = () => { touched.current = true; setLive(false); };
 
@@ -56,7 +67,7 @@ export default function LiveTracking({ lang }: { lang: Locale }) {
     >
 
       <div className="relative mx-auto max-w-[88rem] px-5 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12">
           <div>
             <h2 id="live-title" className="h-section">
               {c.title}
@@ -91,9 +102,9 @@ export default function LiveTracking({ lang }: { lang: Locale }) {
 
           </div>
 
-          <div className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm sm:p-8">
-            <div ref={stage} className="flex flex-col items-center xl:flex-row xl:justify-center">
-              <div className="relative pb-10">
+          <div className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm sm:p-8">
+            <div ref={stage} tabIndex={0} role="group" aria-label={c.eyebrow} className="flex items-center overflow-x-auto [scrollbar-width:none] max-xl:snap-x max-xl:snap-mandatory xl:justify-center xl:overflow-visible [&::-webkit-scrollbar]:hidden">
+              <div className="relative pb-10 max-xl:flex max-xl:w-full max-xl:shrink-0 max-xl:snap-center max-xl:justify-center">
                 <DriverPhone c={c} live={live} reduce={reduce} onApprove={approve} onReplay={replay} />
                 <p
                   aria-hidden={live}
@@ -108,12 +119,7 @@ export default function LiveTracking({ lang }: { lang: Locale }) {
                 <span className={`absolute inset-0 border-t-2 border-dashed transition-colors duration-200 ${live ? "border-brand-bright" : "border-white/25"}`} />
                 {live ? [0, 1, 2].map((i) => <span key={i} className="sig-x absolute -top-[3px] start-0 size-2 rounded-full bg-brand-bright motion-reduce:hidden" style={{ animationDelay: `${i * 0.5}s` }} />) : null}
               </div>
-              <div aria-hidden="true" className="relative h-14 w-px shrink-0 xl:hidden">
-                <span className={`absolute inset-0 border-s-2 border-dashed transition-colors duration-200 ${live ? "border-brand-bright" : "border-white/25"}`} />
-                {live ? [0, 1, 2].map((i) => <span key={i} className="sig-y absolute -start-[3px] top-0 size-2 rounded-full bg-brand-bright motion-reduce:hidden" style={{ animationDelay: `${i * 0.45}s` }} />) : null}
-              </div>
-
-              <div className="w-full max-w-[34rem] xl:max-w-none xl:flex-1">
+              <div className="w-full shrink-0 max-xl:snap-center max-xl:px-0.5 xl:shrink xl:flex-1">
                 <TrackerCard c={c} live={live} reduce={reduce} />
               </div>
             </div>

@@ -61,7 +61,27 @@ export default function Coverage({ lang }: { lang: Locale }) {
     return () => { io.disconnect(); window.clearInterval(timer); };
   }, [reduce, touched]);
 
+  const deck = useRef<HTMLUListElement>(null);
   const pick = (r: Region) => { setTouched(true); setRegion(r); };
+  // the swiped-to card is the region on the map
+  const onSwipe = () => {
+    const el = deck.current;
+    if (!el || !touched) return;
+    const mid = el.getBoundingClientRect().left + el.clientWidth / 2;
+    let best: Region = region, d = Infinity;
+    for (const li of el.querySelectorAll<HTMLElement>("[data-region]")) {
+      const b = li.getBoundingClientRect(), gap = Math.abs(b.left + b.width / 2 - mid);
+      if (gap < d) { d = gap; best = li.dataset.region as Region; }
+    }
+    setRegion(best);
+  };
+  // while the regions take turns by themselves, their cards follow (inside the row: the page itself never moves)
+  useEffect(() => {
+    const el = deck.current, li = el?.querySelector<HTMLElement>(`[data-region="${region}"]`);
+    if (!el || !li || touched || !el.clientWidth) return;
+    const b = li.getBoundingClientRect(), e = el.getBoundingClientRect();
+    el.scrollBy({ left: b.left + b.width / 2 - e.left - el.clientWidth / 2, behavior: "smooth" });
+  }, [region, touched]);
   const base = baseOf(region);
   const on = citiesInRegion(region);
   const [lx, ly] = on.reduce(([x, y], s) => [x + CITY_XY[s][0] / on.length, Math.min(y, CITY_XY[s][1])], [0, MAP_H]);
@@ -69,11 +89,11 @@ export default function Coverage({ lang }: { lang: Locale }) {
   return (
     <section ref={box} id="coverage" data-theme="dark" aria-labelledby="coverage-title" className="on-dark scroll-mt-16 bg-pitch sec text-white">
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
+        <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
           <div className="lg:order-2">
             <h2 id="coverage-title" className="h-section">{c.title}</h2>
             <CityCheck lang={lang} className="mt-6" />
-            <p className="mt-8 text-lg text-white/75">{c.lead}</p>
+            <p className="mt-8 text-lg text-white/75 max-lg:hidden">{c.lead}</p>
             <ul className="mt-4 border-t border-white/15 max-lg:hidden">{REGION_ORDER.map((r) => <Row key={r} r={r} lang={lang} lit={r === region} pick={pick} />)}</ul>
           </div>
 
@@ -99,9 +119,20 @@ export default function Coverage({ lang }: { lang: Locale }) {
             <figcaption className="mt-4 text-sm text-white/75">{c.from[base]}</figcaption>
           </figure>
 
-          <ul className="border-t border-white/15 lg:hidden">{REGION_ORDER.map((r) => <Row key={r} r={r} lang={lang} lit={r === region} pick={pick} />)}</ul>
+          <ul ref={deck} onScroll={onSwipe} onPointerDown={() => setTouched(true)} className="-mx-5 -mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden">
+            {REGION_ORDER.map((r) => (
+              <li key={r} data-region={r} className={`w-[72vw] max-w-xs shrink-0 snap-center rounded-2xl p-4 ring-1 transition-colors duration-300 ${r === region ? "bg-white/12 ring-brand-bright" : "bg-white/[0.04] ring-white/15"}`}>
+                <button type="button" aria-pressed={r === region} onClick={() => pick(r)} className={`tap block w-full text-start font-semibold ${r === region ? "text-brand-mint" : "text-white/85"}`}>{REGIONS[r][lang]}</button>
+                <span className="mt-1 flex flex-wrap gap-x-4">
+                  {citiesInRegion(r).map((s) => (
+                    <a key={s} href={`/${lang}/delivery/${s}`} onFocus={() => pick(r)} className="inline-flex min-h-11 items-center underline decoration-white/40 underline-offset-4">{CITIES[s][lang]}</a>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <a href={`/${lang}/delivery`} className="btn-primary on-dark mt-10 inline-flex items-center gap-2 px-6 py-3.5">{c.all} <ArrowIcon className="size-4 rtl:rotate-180" /></a>
+        <a href={`/${lang}/delivery`} className="btn-primary on-dark mt-8 inline-flex items-center gap-2 px-6 py-3.5">{c.all} <ArrowIcon className="size-4 rtl:rotate-180" /></a>
       </div>
     </section>
   );

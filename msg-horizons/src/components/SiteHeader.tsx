@@ -123,12 +123,11 @@ export default function SiteHeader({ t, lang }: { t: Dictionary; lang: Locale })
             {t.nav.langSwitch}
           </a>
           <a
-            href="#planner"
-            data-plan-open
-            onClick={() => track("cta_click", { cta: "plan", location: "header" })}
+            href="#contact"
+            onClick={() => track("cta_click", { cta: "contact", location: "header" })}
             className={`btn-primary hidden px-4 py-2 text-sm md:inline-flex ${ink ? "" : "on-dark"}`}
           >
-            {t.nav.ctaShort}
+            {t.nav.talk}
           </a>
           <MenuButton open={open} onClick={() => setOpen((o) => !o)} label={t.nav.menu} ink={ink} />
         </div>

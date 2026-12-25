@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Logo from "@/components/ui/Logo";
-import CityCheck from "@/components/CityCheck";
 import Footer from "@/components/Footer";
 import { ArrowIcon } from "@/components/ui/icons";
 import { getDictionary, isLocale } from "@/content/i18n";
@@ -35,7 +34,7 @@ export default async function DeliveryCities({ params }: Props) {
           <a href={`/${lang}`} className="rounded" aria-label="MSG Horizons"><Logo /></a>
           <nav className="flex items-center gap-2 sm:gap-4">
             <a href={`/${other}/delivery`} hrefLang={other} className="rounded px-2 py-1 text-sm text-muted hover:text-ink">{c.langSwitch}</a>
-            <a href={`/${lang}?build=1#planner`} className="whitespace-nowrap rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-3">{t.mobileBar.plan}</a>
+            <a href={`/${lang}#contact`} className="whitespace-nowrap rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-3">{t.nav.talk}</a>
           </nav>
         </div>
       </header>
@@ -43,7 +42,6 @@ export default async function DeliveryCities({ params }: Props) {
         <section className="mx-auto max-w-7xl px-5 pb-10 pt-16 lg:px-8">
           <h1 className="font-display text-4xl font-semibold tracking-[-0.03em] text-ink sm:text-6xl rtl:tracking-normal">{k.hubH1}</h1>
           <p className="mt-5 max-w-2xl text-lg text-muted">{k.hubLead}</p>
-          <CityCheck lang={lang} className="mt-8 max-w-xl" />
         </section>
         <div className="mx-auto grid max-w-7xl gap-x-8 gap-y-12 px-5 pb-24 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
           {REGION_ORDER.map((r) => (

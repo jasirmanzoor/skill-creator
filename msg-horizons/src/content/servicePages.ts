@@ -38,7 +38,7 @@ export type ServicePage = {
 type Chrome = {
   home: string;
   services: string;
-  plan: string;
+  contact: string;
   whatsapp: string;
   includedTitle: string;
   forTitle: string;
@@ -58,13 +58,13 @@ export const pageChrome: Record<Locale, Chrome> = {
   en: {
     home: "Home",
     services: "Services",
-    plan: "Build my logistics plan",
+    contact: "Send us your requirements",
     whatsapp: "Talk to MSG on WhatsApp",
     includedTitle: "What's included",
     forTitle: "Built for",
     howTitle: "How it works",
     how: [
-      { t: "Tell us what you move", d: "Build your plan on the website in under a minute, or message MSG on WhatsApp." },
+      { t: "Tell us what you move", d: "Message MSG on WhatsApp, or send your requirements from the website." },
       { t: "We size the operation", d: "MSG's team reviews your volumes, areas and peaks with you." },
       { t: "Tailored proposal", d: "Scope, pricing and onboarding shaped around your operation." },
       { t: "Go live, tracked 24/7", d: "Shipments run with real-time tracking and responsive support." },
@@ -78,20 +78,20 @@ export const pageChrome: Record<Locale, Chrome> = {
     faqTitle: "Questions buyers ask",
     relatedTitle: "Related services",
     ctaTitle: "Get a delivery setup sized to your numbers.",
-    ctaBody: "Enter your daily orders and the planner gives you a price quote and a plan that shows everything covered — then send it to MSG in one tap.",
+    ctaBody: "Send your daily orders and where they go. MSG's team comes back with a setup and a price for your volume.",
     langSwitch: "العربية",
     waIntro: (h1) => `Hello MSG Horizons, I'm interested in: ${h1}`,
   },
   ar: {
     home: "الرئيسية",
     services: "الخدمات",
-    plan: "ابنِ خطتك اللوجستية",
+    contact: "أرسل لنا متطلباتك",
     whatsapp: "تحدث مع ام اس جي عبر واتساب",
     includedTitle: "ما الذي تشمله الخدمة",
     forTitle: "مصممة لـ",
     howTitle: "كيف تعمل",
     how: [
-      { t: "أخبرنا بما تنقله", d: "ابنِ خطتك على الموقع في أقل من دقيقة، أو راسل ام اس جي عبر واتساب." },
+      { t: "أخبرنا بما تنقله", d: "راسل ام اس جي عبر واتساب، أو أرسل متطلباتك من الموقع." },
       { t: "نحدد حجم التشغيل", d: "يراجع فريق ام اس جي معك حجم طلباتك ومناطقك وذرواتك." },
       { t: "عرض مخصص", d: "النطاق والتسعير والتشغيل مصممة حول عمليتك." },
       { t: "انطلق بتتبع ٢٤/٧", d: "شحناتك تعمل بتتبع لحظي ودعم سريع الاستجابة." },
@@ -105,7 +105,7 @@ export const pageChrome: Record<Locale, Chrome> = {
     faqTitle: "أسئلة يطرحها العملاء",
     relatedTitle: "خدمات ذات صلة",
     ctaTitle: "احصل على إعداد توصيل بحجم أرقامك.",
-    ctaBody: "أدخل طلباتك اليومية ليعطيك المخطط عرض سعر وخطة توضح كل ما هو مشمول، ثم أرسلها إلى ام اس جي بلمسة واحدة.",
+    ctaBody: "أرسل عدد طلباتك اليومية ووجهاتها، ويعود إليك فريق ام اس جي بالإعداد والسعر المناسبين لحجمك.",
     langSwitch: "English",
     waIntro: (h1) => `مرحباً ام اس جي هورايزونز، أنا مهتم بـ: ${h1}`,
   },
@@ -116,9 +116,9 @@ const riyadhKingdomEn =
 const riyadhKingdomAr =
   "يقع مقر ام اس جي هورايزونز في حي الملز بالرياض، وتوصل في 15 مدينة مع الدفع عند الاستلام: الرياض، الخرج، رماح، الدمام، الخبر، الهفوف، جازان، صبيا، العيدابي، أبها، خميس مشيط، المدينة المنورة، طبرجل، نجران وتبوك.";
 export const pricingEn =
-  "Every MSG setup is tailored, so pricing is confirmed after MSG's team reviews your volumes and requirements. The website planner gives you a sized structure in under a minute, with no sign-up.";
+  "Every MSG setup is tailored, so pricing is confirmed after MSG's team reviews your volumes and requirements.";
 export const pricingAr =
-  "كل إعداد لدى ام اس جي مخصص، لذا يُؤكد السعر بعد أن يراجع فريق ام اس جي حجم طلباتك ومتطلباتك. يمنحك المخطط على الموقع هيكلاً محسوباً في أقل من دقيقة ودون تسجيل.";
+  "كل إعداد لدى ام اس جي مخصص، لذا يُؤكد السعر بعد أن يراجع فريق ام اس جي حجم طلباتك ومتطلباتك.";
 
 export const servicePages: Record<Locale, Record<ServiceSlug, ServicePage>> = {
   en: {
@@ -164,7 +164,7 @@ export const servicePages: Record<Locale, Record<ServiceSlug, ServicePage>> = {
         { t: "Order delivery to your customers", d: "Your orders delivered to the doorstep with real-time tracking behind every shipment." },
         { t: "Storage that grows with you", d: "Secure warehousing and smart inventory control when your stock needs a home." },
         { t: "Ready for campaigns", d: "Peak capacity planned ahead, so launch day doesn't become delivery chaos." },
-        { t: "A plan in under a minute", d: "The website planner turns your own numbers into a price quote and a plan." },
+        { t: "One team to talk to", d: "Tell MSG your numbers and one account team sizes the setup with you." },
       ],
       forWho: ["Home-based and social-media sellers", "New startups launching online", "E-commerce brands with daily orders", "Marketplace sellers"],
       faqs: [
@@ -346,7 +346,7 @@ export const servicePages: Record<Locale, Record<ServiceSlug, ServicePage>> = {
         { t: "توصيل الطلبات لعملائك", d: "طلباتك تصل إلى الباب مع تتبع لحظي لكل شحنة." },
         { t: "تخزين ينمو معك", d: "مستودعات آمنة وإدارة مخزون ذكية عندما يحتاج مخزونك إلى مكان." },
         { t: "جاهزية للحملات", d: "طاقة الذروة مخطط لها مسبقاً، حتى لا يتحول يوم الإطلاق إلى فوضى توصيل." },
-        { t: "خطة في أقل من دقيقة", d: "مخطط الموقع يحوّل أرقامك إلى عرض سعر وخطة." },
+        { t: "فريق واحد تتحدث معه", d: "أخبر ام اس جي بأرقامك ويحدد فريق حساب واحد الإعداد معك." },
       ],
       forWho: ["البائعون من المنزل وعبر التواصل الاجتماعي", "الشركات الناشئة التي تطلق متجرها", "العلامات التجارية ذات الطلبات اليومية", "البائعون في المنصات الإلكترونية"],
       faqs: [

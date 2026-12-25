@@ -7,7 +7,11 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* each word carries its own trailing space, which (unlike plain text) takes room at the end of a line: the room is given
+   back, so the words break exactly where the real heading breaks and never need a line more */
 .masked-heading__measure {
+  display: block;
+  margin-inline: 0 -0.29em;
   color: transparent;
 }
 
