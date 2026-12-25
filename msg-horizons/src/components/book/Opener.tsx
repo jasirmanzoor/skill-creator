@@ -1,7 +1,7 @@
 import { fmt, type Locale } from "@/content/i18n";
 import { bookCopy, CHAPTERS } from "@/content/chapters";
 import { heroCopy } from "@/content/hero";
-import { rateFor } from "@/content/redsea";
+import { RATE_CARD } from "@/content/redsea";
 import HexReveal from "../fx/HexReveal";
 
 /** each chapter's opening plate: one of MSG's own photographs (public/media) */
@@ -28,7 +28,7 @@ export default function Opener({ n, lang }: { n: number; lang: Locale }) {
   const label = fmt(bookCopy[lang].chapter, { n: n + 1, total: CHAPTERS.length });
   return (
     <div data-theme="dark" className="bg-pitch text-white">
-      <HexReveal src={plate.src} pos={plate.pos} className="h-[56svh] min-h-[22rem] lg:h-[68svh]">
+      <HexReveal src={plate.src} pos={plate.pos} className="h-[42svh] min-h-[19rem] lg:h-[60svh]">
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end gap-6 px-5 pb-10 lg:flex-row lg:items-end lg:justify-between lg:px-8 lg:pb-14">
           <div>
             <p className="num text-xs font-semibold text-brand-mint">{label}</p>
@@ -42,22 +42,28 @@ export default function Opener({ n, lang }: { n: number; lang: Locale }) {
   );
 }
 
-const compare: Record<Locale, { t: string; basis: string; against: string; names: string[] }> = {
-  en: { t: "Compare the price", basis: "Same city, 300 a month, from MSG's own rate card", against: "Set it against", names: ["SMSA", "Aramex", "iMile"] },
-  ar: { t: "قارن السعر", basis: "داخل المدينة، 300 طلب شهرياً، من قائمة أسعار ام اس جي", against: "قارنه مع", names: ["سمسا", "أرامكس", "آي مايل"] },
+const card: Record<Locale, { t: string; basis: string }> = {
+  en: { t: "From MSG's rate card", basis: "Approx. per 1 kg order, same city" },
+  ar: { t: "من جدول أسعار ام اس جي", basis: "تقريباً لطلب وزنه 1 كجم داخل المدينة" },
 };
 
-/** MSG's rate, set against the names a seller compares it with (names only: no claim is made about their prices) */
+/** MSG's same-city rate at both volumes, so neither is mistaken for the other */
 function PricePlate({ lang }: { lang: Locale }) {
-  const c = compare[lang];
+  const c = card[lang];
   const q = heroCopy[lang].quote;
-  const price = <span className="num font-display text-5xl font-semibold tracking-[-0.03em]" dir="ltr">{rateFor("intra", 300)}</span>;
+  const rows = [{ t: q.under, v: RATE_CARD.intra.walkin }, { t: q.from, v: RATE_CARD.intra.t299 }];
   return (
-    <aside data-rate-card aria-label={c.t} className="w-full max-w-sm rounded-2xl bg-[#fff] p-5 text-[#1c2c51] max-lg:order-first max-lg:max-w-[19rem] max-lg:p-4">
+    <aside data-rate-card aria-label={c.t} className="w-full max-w-sm rounded-2xl bg-[#fff] p-5 text-[#1c2c51] max-lg:max-w-[19rem] max-lg:p-4">
       <p className="text-sm font-semibold text-[#006bb6]">{c.t}</p>
-      <p className="mt-1 flex items-baseline gap-2"><span className="text-lg font-semibold">≈ {lang === "ar" ? null : q.cur}</span>{price}{lang === "ar" ? <span className="text-lg font-semibold">{q.cur}</span> : null}<span className="text-sm text-[#1c2c51]/75">{q.perOrder}</span></p>
-      <p className="mt-1 text-sm text-[#1c2c51]/75">{c.basis}</p>
-      <p className="mt-3 border-t border-[#1c2c51]/15 pt-3 text-sm text-[#1c2c51]/75 max-lg:hidden">{c.against} <span className="font-semibold text-[#1c2c51]">{c.names.join(lang === "ar" ? "، " : ", ")}</span></p>
+      <dl className="mt-1 divide-y divide-[#1c2c51]/15">
+        {rows.map((r) => (
+          <div key={r.t} className="flex items-baseline justify-between gap-4 py-1.5">
+            <dt className="text-sm">{r.t}</dt>
+            <dd className="font-semibold">≈ {lang === "ar" ? null : `${q.cur} `}<span className="num font-display text-2xl tracking-[-0.03em] lg:text-3xl" dir="ltr">{r.v}</span>{lang === "ar" ? ` ${q.cur}` : null}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-sm text-[#1c2c51]/75">{c.basis}</p>
     </aside>
   );
 }

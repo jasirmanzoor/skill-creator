@@ -15,7 +15,6 @@ import Enterprise from "@/components/sections/Enterprise";
 import Coverage from "@/components/sections/Coverage";
 import DriverBand from "@/components/drivers/DriverBand";
 import Proof from "@/components/sections/Proof";
-import Gallery from "@/components/sections/Gallery";
 import ProfileBook from "@/components/sections/ProfileBook";
 import Contact from "@/components/sections/Contact";
 import Footer from "@/components/Footer";
@@ -27,7 +26,6 @@ import Chapter from "@/components/book/Chapter";
 import RouteBook from "@/components/book/RouteBook";
 import DirectorOutro from "@/components/sections/DirectorOutro";
 import SideMap from "@/components/SideMap";
-import RouteRail from "@/components/book/RouteRail";
 import Stage from "@/components/book/Stage";
 import MaskedHeadings from "@/components/fx/MaskedHeadings";
 
@@ -37,7 +35,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const t = getDictionary(lang);
 
   // The page is a run of chapters (content/chapters.ts), one after another down a single page, steered from the route
-  // rail. The order follows the visitor's decision: who MSG is, live tracking (MSG's difference), why MSG, the price,
+  // rail. The order follows the visitor's decision: a price and whether MSG covers their city, who MSG is, live tracking (MSG's difference), why MSG, the price,
   // the plan, the fleet and hubs, the proof, then MSG.
   const c = (n: number, children: React.ReactNode) => <Chapter n={n} lang={lang}>{children}</Chapter>;
   return (
@@ -48,6 +46,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         {c(0, <>
           <Hero t={t} lang={lang} />
           <TrustBar t={t} lang={lang} />
+          <Coverage lang={lang} />
         </>)}
         {c(1, <ProfileBook t={t} lang={lang} />)}
         {c(2, <Stage><LiveTracking lang={lang} /></Stage>)}
@@ -58,14 +57,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </>)}
         {c(4, <Depth><EstimatorSection t={t} lang={lang} /></Depth>)}
         {c(5, <Stage><Planner t={t} lang={lang} /></Stage>)}
-        {c(6, <>
-          <Depth><Fleet t={t} lang={lang} /></Depth>
-          <Depth><Gallery t={t} lang={lang} /></Depth>
-        </>)}
-        {c(7, <>
-          <Coverage lang={lang} />
-          <Depth><Proof t={t} /></Depth>
-        </>)}
+        {c(6, <Depth><Fleet t={t} lang={lang} /></Depth>)}
+        {c(7, <Depth><Proof t={t} /></Depth>)}
         {c(8, <Depth><Enterprise t={t} lang={lang} /></Depth>)}
         {c(9, <>
           <Depth><Contact t={t} lang={lang} /></Depth>
@@ -77,7 +70,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <Footer t={t} lang={lang} />
       </div>
       <MobileBar t={t} lang={lang} />
-      <RouteRail lang={lang} />
       <SideMap lang={lang} />
       <RouteBook lang={lang} />
       <MaskedHeadings lang={lang} />

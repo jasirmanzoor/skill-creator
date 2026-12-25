@@ -32,7 +32,6 @@ type UI = {
   next: string;
   previous: string;
   turn: string; // {title}
-  rail: string;
   opened: string; // {n} {total} {title}
   keys: string;
   backToStart: string;
@@ -44,7 +43,6 @@ export const bookCopy: Record<Locale, UI> = {
     next: "Next chapter",
     previous: "Previous chapter",
     turn: "Turn to {title}",
-    rail: "Chapters",
     opened: "Chapter {n} of {total}: {title}",
     keys: "Tip: press ] and [ to jump between chapters.",
     backToStart: "Back to the start",
@@ -54,7 +52,6 @@ export const bookCopy: Record<Locale, UI> = {
     next: "الفصل التالي",
     previous: "الفصل السابق",
     turn: "انتقل إلى {title}",
-    rail: "الفصول",
     opened: "الفصل {n} من {total}: {title}",
     keys: "تلميح: اضغط ] و [ للتنقل بين الفصول.",
     backToStart: "العودة إلى البداية",

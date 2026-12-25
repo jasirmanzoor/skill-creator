@@ -12,7 +12,7 @@ import { CheckIcon } from "../ui/icons";
 const kit: Record<Locale, { title: string; items: string[] }[]> = {
   en: [
     { title: "Your plan, with one MSG team", items: ["Who you are", "What you move", "Your numbers", "What matters"] },
-    { title: "Warehousing & Inventory", items: ["Stored on our racks", "Picked and packed", "Dispatched the same day"] },
+    { title: "Warehousing & Inventory", items: ["Stored on our racks", "Picked and packed", "Handed to our own drivers"] },
     { title: "Shipping & Last-Mile Delivery", items: ["Our own vans and drivers", "City streets to remote villages", "Tracked live to the door"] },
     { title: "Cash on delivery, on time", items: ["Collected at the door", "Reconciled and paid to you", "Returns handled and tracked"] },
     { title: "", items: [] }, // the licences
@@ -20,7 +20,7 @@ const kit: Record<Locale, { title: string; items: string[] }[]> = {
   ],
   ar: [
     { title: "خطتك مع فريق واحد من ام اس جي", items: ["من أنت", "ماذا تنقل", "أرقامك", "ما يهمك"] },
-    { title: "التخزين وإدارة المخزون", items: ["مخزّن على رفوفنا", "يُجهَّز ويُغلَّف", "يُشحن في اليوم نفسه"] },
+    { title: "التخزين وإدارة المخزون", items: ["مخزّن على رفوفنا", "يُجهَّز ويُغلَّف", "يُسلَّم إلى مناديبنا"] },
     { title: "الشحن وتوصيل الميل الأخير", items: ["مركباتنا ومناديبنا", "من شوارع المدن إلى القرى النائية", "تتبّع مباشر حتى الباب"] },
     { title: "الدفع عند الاستلام في موعده", items: ["يُحصَّل عند الباب", "يُطابق ويُحوَّل إليك", "المرتجعات مُدارة ومتتبَّعة"] },
     { title: "", items: [] },

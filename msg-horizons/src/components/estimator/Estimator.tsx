@@ -5,6 +5,7 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { useState } from "react";
 import { roadmapCopy, SEGMENTS, SEGMENT_PERSONA, type Segment } from "@/content/roadmap";
 import type { Dictionary, Locale } from "@/content/i18n";
+import { orderKeys } from "@/lib/order-keys";
 import { ordersFromSlider, sliderFromOrders, volumeBand, AREAS, type SizerInput } from "@/lib/sizer";
 import { operatingModel } from "@/lib/planner";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -62,7 +63,8 @@ export default function Estimator({
                 </div>
 
                 <Range label={e.orders} value={`${net.orders.toLocaleString("en-US")} ${e.ordersUnit}`} min={0} max={1000} step={1}
-                  current={Math.round(sliderFromOrders(net.orders) * 1000)} onChange={(v) => set("orders", ordersFromSlider(v / 1000))} />
+                  current={Math.round(sliderFromOrders(net.orders) * 1000)} onChange={(v) => set("orders", ordersFromSlider(v / 1000))}
+                  onKeyDown={(ev) => orderKeys(ev, net.orders, ordersFromSlider, sliderFromOrders, (n) => set("orders", n))} />
                 <Range label={e.cod} value={`${net.cod}%`} min={0} max={100} step={5} current={net.cod} onChange={(v) => set("cod", v)} />
 
                 <p className="mt-6 text-sm font-medium text-teal-deep/85">{e.area}</p>
@@ -111,7 +113,7 @@ export default function Estimator({
   );
 }
 
-function Range({ label, value, min, max, step, current, onChange }: { label: string; value: string; min: number; max: number; step: number; current: number; onChange: (v: number) => void }) {
+function Range({ label, value, min, max, step, current, onChange, onKeyDown }: { label: string; value: string; min: number; max: number; step: number; current: number; onChange: (v: number) => void; onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void }) {
   return (
     <div className="mt-6">
       <div className="flex items-end justify-between gap-4">
@@ -119,7 +121,7 @@ function Range({ label, value, min, max, step, current, onChange }: { label: str
         <output className="num font-display text-2xl font-semibold text-teal-deep">{value}</output>
       </div>
       <input type="range" aria-label={label} aria-valuetext={value} min={min} max={max} step={step} value={current}
-        onChange={(ev) => onChange(+ev.target.value)} className="est-range mt-2 w-full" />
+        onKeyDown={onKeyDown} onChange={(ev) => onChange(+ev.target.value)} className="est-range mt-2 w-full" />
     </div>
   );
 }

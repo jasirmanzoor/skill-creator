@@ -17,7 +17,7 @@ type Copy = {
   stepsTitle: string;
   steps: { t: string; d: string }[];
   form: {
-    title: string; lead: string; name: string; city: string; cityHint: string; iqama: string; licence: string; start: string;
+    title: string; lead: string; name: string; city: string; cityHint: string; cityOther: string; sentTitle: string; sent: string; again: string; iqama: string; licence: string; start: string;
     startOptions: string[]; submit: string; privacy: string; required: string; both: string; or: string; call: string;
     /** the WhatsApp message */
     message: (v: { name: string; city: string; start: string }) => string;
@@ -55,12 +55,16 @@ export const driversCopy: Record<Locale, Copy> = {
       lead: "It takes under a minute.",
       name: "Your name",
       city: "Your city",
-      cityHint: "e.g. Riyadh",
+      cityHint: "Choose your city",
+      cityOther: "Another city",
       iqama: "My iqama is valid",
       licence: "My Saudi driving licence is valid",
       start: "When can you start?",
       startOptions: ["Immediately", "Within two weeks", "Within a month"],
       submit: "Continue on WhatsApp",
+      sentTitle: "One step left: press send in WhatsApp",
+      sent: "Your message is ready there. MSG receives your details only when you send it.",
+      again: "WhatsApp did not open? Open it here",
       privacy: "Nothing is stored on this website. Your details go to MSG only when you send the WhatsApp message.",
       required: "Please fill this in.",
       both: "You need both a valid iqama and a valid licence to apply.",
@@ -99,12 +103,16 @@ export const driversCopy: Record<Locale, Copy> = {
       lead: "أقل من دقيقة.",
       name: "اسمك",
       city: "مدينتك",
-      cityHint: "مثال: الرياض",
+      cityHint: "اختر مدينتك",
+      cityOther: "مدينة أخرى",
       iqama: "إقامتي سارية",
       licence: "رخصة قيادتي السعودية سارية",
       start: "متى يمكنك البدء؟",
       startOptions: ["فوراً", "خلال أسبوعين", "خلال شهر"],
       submit: "المتابعة عبر واتساب",
+      sentTitle: "بقيت خطوة واحدة: اضغط إرسال في واتساب",
+      sent: "رسالتك جاهزة هناك، ولا تصل بياناتك إلى ام اس جي إلا بعد إرسالها.",
+      again: "لم يفتح واتساب؟ افتحه من هنا",
       privacy: "لا يُحفظ شيء في هذا الموقع. تصل بياناتك إلى ام اس جي فقط عندما ترسل رسالة واتساب.",
       required: "يرجى تعبئة هذا الحقل.",
       both: "يلزم أن تكون الإقامة ورخصة القيادة ساريتين للتقديم.",

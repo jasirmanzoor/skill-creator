@@ -115,8 +115,7 @@ export default function Footer({ t, lang }: { t: Dictionary; lang: Locale }) {
         © <span className="num">{year}</span> {facts.legalName}. {f.rights}
         <span className="mt-2 block">
           {lang === "ar" ? "مكونات الواجهة مستوحاة من " : "Interface components after "}
-          <a href="https://skiper-ui.com" target="_blank" rel="noopener noreferrer" className="underline decoration-white/25 hover:text-white">Skiper UI</a>
-          {lang === "ar" ? "، وشريط الفصول من مكوّن Timeline Slider لـ Matthias Ölschlegel." : ", and the chapter rail after the Timeline Slider by Matthias Ölschlegel."}
+          <a href="https://skiper-ui.com" target="_blank" rel="noopener noreferrer" className="underline decoration-white/25 hover:text-white">Skiper UI</a>.
         </span>
       </div>
     </footer>

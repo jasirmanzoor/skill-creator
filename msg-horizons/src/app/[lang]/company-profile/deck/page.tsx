@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${c.meta.title} · ${lang === "ar" ? "الكتيّب" : "Deck"}`,
     description: c.meta.description,
     alternates: { canonical: path, languages: { en: "/en/company-profile/deck", ar: "/ar/company-profile/deck" } },
-    openGraph: { type: "website", siteName: facts.name, url: path, title: `${c.meta.title} | ${facts.name}`, description: c.meta.description },
+    openGraph: { images: [`/${lang}/opengraph-image`], type: "website", siteName: facts.name, url: path, title: `${c.meta.title} | ${facts.name}`, description: c.meta.description },
   };
 }
 

@@ -55,14 +55,14 @@ export default function MobileBar({ t, lang }: { t: Dictionary; lang: Locale }) 
         <span aria-hidden="true" className="num text-sm font-semibold" dir="ltr">{n + 1}<span className="text-muted">/{CHAPTERS.length}</span></span>
       </button>
       <a href="#planner" data-plan-open tabIndex={tab} onClick={() => track("cta_click", { cta: "plan", location: "mobile_bar" })}
-        className="btn-primary min-h-12 flex-1 px-5 py-3">
+        className="btn-primary min-h-12 px-4 py-3 max-[374px]:hidden">
         {t.mobileBar.plan}
       </a>
       <a href={whatsappLink(t.wa.general)} target="_blank" rel="noopener noreferrer" tabIndex={tab}
         onClick={() => track("whatsapp_click", { location: "mobile_bar" })}
-        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-whatsapp px-4 py-3 font-medium text-white" aria-label={t.mobileBar.whatsapp}>
+        className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-whatsapp px-4 py-3 font-semibold text-white">
         <WhatsAppIcon className="size-5" />
-        <span className="sr-only sm:not-sr-only">{t.mobileBar.whatsapp}</span>
+        {t.mobileBar.whatsapp}
       </a>
     </div>
   );

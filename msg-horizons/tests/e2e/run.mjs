@@ -169,7 +169,7 @@ await test("volume step: the quote follows the numbers, and no operating matrix 
   const quote = page.locator("#plan-window aside[data-rate-card]:visible");
   await quote.waitFor();
   const before = await quote.innerText();
-  await page.locator("#plan-window").getByRole("radio", { name: "Across the Kingdom" }).click();
+  await page.locator("#plan-window").getByRole("radio", { name: "All MSG cities" }).click();
   assert.notEqual(await quote.innerText(), before, "the quote changes with where the orders go");
   const text = await page.locator("#plan-window").innerText();
   const hit = text.match(/Daily routes|Couriers on|Peak-only|Calculated live/i);
@@ -237,12 +237,12 @@ await test("estimator: locked until sign-in, then welcomes and asks to help (ans
   const sec = page.locator("#estimate");
   await reach(page, "estimate");
   assert.ok(await sec.locator("#estimator").evaluate((el) => !!el.closest("[inert]")), "estimator is out of reach before sign-in");
-  await sec.getByRole("button", { name: "Open the estimator" }).click();
+  await sec.getByRole("button", { name: "Show my estimate" }).click();
   assert.ok(await sec.getByText("This field is required").first().isVisible(), "validation");
   await page.fill("#est-name", "Test Seller");
   await page.fill("#est-phone", "0551234567");
   await page.check("#est-consent");
-  await sec.getByRole("button", { name: "Open the estimator" }).click();
+  await sec.getByRole("button", { name: "Show my estimate" }).click();
   await sec.getByText("Welcome, Test. We're happy to see you here.").waitFor();
   assert.equal(await sec.locator("#estimator").evaluate((el) => !!el.closest("[inert]")), false, "estimator opens");
   assert.equal(posts[0]?.interest, "estimator_signin");
@@ -425,7 +425,7 @@ await test("live tracking: nothing is live until the driver approves, then the t
 });
 
 await test("book: one continuous page; the rail, #links, ] and [ and the back button move between chapters (en + ar)", async () => {
-  for (const [lang, rail] of [["en", "Chapters"], ["ar", "الفصول"]]) {
+  for (const [lang, rail, price] of [["en", "Site map", "Your price"], ["ar", "خريطة الموقع", "سعرك"]]) {
     const { page, ctx, errors } = await open(`/${lang}`, { reducedMotion: "reduce" });
     const opened = () => page.evaluate(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter);
     const topOf = (sel) => page.locator(sel).evaluate((el) => el.getBoundingClientRect().top);
@@ -435,9 +435,10 @@ await test("book: one continuous page; the rail, #links, ] and [ and the back bu
     const tops = await page.$$eval("[data-chapter]", (els) => els.map((e) => e.getBoundingClientRect().top + scrollY));
     assert.ok(tops.every((t, i) => i === 0 || t > tops[i - 1]), `${lang}: chapters follow one another down the page`);
     const nav = page.getByRole("navigation", { name: rail });
-    await nav.locator('a[href="#estimate"]').click();
+    const tick = nav.getByRole("button", { name: `05 ${price}` });
+    await tick.click();
     await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "estimate");
-    assert.equal(await nav.locator('[aria-current="step"]').getAttribute("href"), "#estimate", `${lang}: the rail lights the current chapter`);
+    assert.equal(await tick.getAttribute("aria-current"), "location", `${lang}: the rail lights the current chapter`);
     assert.ok(Math.abs((await topOf("#estimate")) - 64) < 90, `${lang}: lands at the chapter's top`);
     await page.keyboard.press("]");
     await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "planner");
@@ -502,6 +503,7 @@ await test("search: any service-related keyword (en + ar, typos too) lands on th
   const expectFirst = [
     ["courier company", /last-mile|courier|parcel/i], ["3PL", /e-commerce|online/i], ["shopify store", /e-commerce|online/i], ["warehouse", /warehous/i], ["wharehouse", /warehous/i],
     ["trucking", /freight|road/i], ["hire drivers", /driver|manpower/i], ["telematics", /fleet/i], ["how much", /plan|price|quote/i], ["whatsapp", /contact|talk/i],
+    ["abha", /abha/i], ["delivery in Tabuk", /tabuk/i], ["jizan", /jazan/i], ["jeddah", /my city covered/i], ["warehouse riyadh", /warehous/i],
     ["driver job", /drive with/i], ["careers", /drive with/i],
   ];
   for (const [q, re] of expectFirst) {
@@ -523,7 +525,7 @@ await test("search: any service-related keyword (en + ar, typos too) lands on th
     await ar.page.keyboard.press("Escape");
     return items[0] || "";
   };
-  for (const [q, re] of [["شركة توصيل", /توصيل/], ["مستودعات", /تخزين|مستودع/], ["اسطول", /أسطول|أساطيل|الأسطول/], ["وظائف", /كسائق/], ["سائقين", /مناديب|سائق|عمال|قوى/]]) {
+  for (const [q, re] of [["شركة توصيل", /توصيل/], ["مستودعات", /تخزين|مستودع/], ["اسطول", /أسطول|أساطيل|الأسطول/], ["ابها", /أبها/], ["توصيل بالدمام", /الدمام/], ["جدة", /تغطون/], ["وظائف", /كسائق/], ["سائقين", /مناديب|سائق|عمال|قوى/]]) {
     const first = await askAr(q);
     assert.ok(re.test(first), `"${q}" → "${first}"`);
   }
@@ -534,7 +536,7 @@ await test("search: any service-related keyword (en + ar, typos too) lands on th
 await test("perfmix: MSG's launch of its own store follows Why MSG, links out safely, and its pictures load (en + ar)", async () => {
   for (const lang of ["en", "ar"]) {
     const { page, ctx, errors } = await open(`/${lang}#perfmix`, { reducedMotion: "reduce" });
-    assert.equal(await page.evaluate(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter), "why", "#perfmix sits in the Why MSG chapter");
+    await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "why"); // #perfmix sits in the Why MSG chapter
     const links = await page.locator("#perfmix a").evaluateAll((as) => as.map((a) => ({ href: a.href, rel: a.rel, target: a.target })));
     assert.equal(new Set(links.map((l) => l.href.replace(/\/$/, ""))).size, 4, "the store link and three collections");
     for (const l of links) {
@@ -566,6 +568,85 @@ await test("coverage map: every city links to its page, and picking a region dra
   }
 });
 
+await test("price: a small shop sees its own rate beside the volume rate, by keyboard too, and WhatsApp carries the price (en + ar)", async () => {
+  for (const lang of ["en", "ar"]) {
+    const { page, ctx, errors } = await open(`/${lang}`, { reducedMotion: "reduce" });
+    const card = page.locator("aside[data-rate-card]", { has: page.locator('input[type="range"]') }).first();
+    const rate = async () => Number(await card.locator("[data-hero-rate]").getAttribute("data-hero-rate"));
+    assert.equal(await rate(), 33, "opens on the rate a new seller pays");
+    assert.match(await card.locator("dl").innerText(), /33[\s\S]*21/, "both rates are on show");
+    const slider = card.locator('input[type="range"]');
+    await slider.focus();
+    let last = await slider.getAttribute("aria-valuetext");
+    for (let i = 0; i < 30 && (await rate()) === 33; i++) {
+      await page.keyboard.press("ArrowRight");
+      const now = await slider.getAttribute("aria-valuetext");
+      assert.notEqual(now, last, "every key press moves the figure");
+      last = now;
+    }
+    assert.equal(await rate(), 21, "the volume rate from 299 a month");
+    const text = new URL(await card.locator('a[href*="wa.me"]').getAttribute("href")).searchParams.get("text");
+    assert.match(text, /21/);
+    assert.match(text, /300/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+await test("city check: a covered city opens its page, any other gets a straight no and a WhatsApp message (en + ar)", async () => {
+  for (const [lang, yes, no] of [["en", "alkhobar", "Jeddah"], ["ar", "الخبر", "جدة"]]) {
+    for (const path of ["", "/delivery"]) {
+      const { page, ctx, errors } = await open(`/${lang}${path}`, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+      const box = page.getByLabel(lang === "en" ? "Is my city covered?" : "هل تغطون مدينتي؟");
+      const answer = box.locator("xpath=following-sibling::*[@role='status']");
+      await box.fill(yes);
+      assert.equal(await answer.locator("a").first().getAttribute("href"), `/${lang}/delivery/khobar`);
+      await box.fill(no);
+      assert.ok((await answer.innerText()).includes(no));
+      assert.ok(new URL(await answer.locator("a").getAttribute("href")).searchParams.get("text").includes(no));
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    }
+  }
+});
+
+await test("text: nothing is cut off at the edge on small phones, and no delivery time is promised (en + ar)", async () => {
+  for (const [lang, width] of [["en", 360], ["ar", 360], ["ar", 390]]) {
+    const { page, ctx } = await open(`/${lang}`, { viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
+    const H = await page.evaluate(() => document.documentElement.scrollHeight);
+    const cut = new Set();
+    for (let y = 0; y < H; y += 600) {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(y < 4000 ? 900 : 120);
+      for (const c of await page.evaluate(() => {
+        const out = [];
+        for (const el of document.querySelectorAll("main h1, main h2, main h3, main p, main li, main dt, main dd, main a, main button, main label")) {
+          if (el.closest("[inert],[aria-hidden=true],.sr-only,.maplibregl-map,[data-edge-ok]") || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          const box = el.getBoundingClientRect();
+          if (!box.width || box.bottom < 0 || box.top > innerHeight) continue;
+          // a row that is meant to be swept sideways is allowed past the edge
+          let p = el, sweeps = false;
+          while ((p = p.parentElement)) if (/auto|scroll/.test(getComputedStyle(p).overflowX) || /marquee/.test(p.className?.toString() ?? "")) sweeps = true;
+          if (sweeps) continue;
+          for (const n of el.childNodes) {
+            if (n.nodeType !== 3 || !n.data.trim()) continue;
+            const r = document.createRange();
+            r.selectNodeContents(n);
+            const b = r.getBoundingClientRect();
+            if (b.width && (b.left < -1 || b.right > innerWidth + 1)) out.push(n.data.trim().slice(0, 40));
+          }
+        }
+        return out;
+      })) cut.add(c);
+    }
+    assert.deepEqual([...cut], [], `${lang} ${width}: text past the screen edge`);
+    const words = await page.locator("main").evaluate((m) => m.textContent);
+    assert.ok(!/next-day|on-time delivery|dispatched the same day|في اليوم التالي|صارم بالمواعيد/i.test(words), `${lang}: a delivery time is promised`);
+    if (lang === "ar") assert.ok(!/\bMSG\b(?! Horizons| HORIZONS)/.test(words.replace(/msg-horizons/gi, "")), `ar: company name in Latin letters: ${words.match(/.{20}\bMSG\b.{10}/)?.[0]}`);
+    await ctx.close();
+  }
+});
+
 await test("drivers: the page asks for a valid iqama and licence, then writes the WhatsApp message (en + ar)", async () => {
   for (const [lang, h1, name] of [["en", /No vehicle needed/, "Your name"], ["ar", /لا تحتاج إلى سيارة/, "اسمك"]]) {
     const { page, ctx, errors } = await open(`/${lang}/drivers`, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -577,7 +658,8 @@ await test("drivers: the page asks for a valid iqama and licence, then writes th
     assert.equal(await page.evaluate(() => window.__opened), undefined, "nothing opens while the form is incomplete");
     assert.equal(await page.evaluate(() => document.activeElement.id), "drv-name", "focus goes to the first problem");
     await page.getByLabel(name).fill("Test Driver");
-    await page.locator("#drv-city").fill("Jeddah");
+    await page.locator("#drv-city").selectOption("other");
+    await page.locator("#drv-other").fill("Jeddah");
     await page.locator("#drv-iqama").check();
     await send.click();
     assert.equal(await page.evaluate(() => window.__opened), undefined, "both documents are required");
@@ -586,6 +668,7 @@ await test("drivers: the page asks for a valid iqama and licence, then writes th
     const url = new URL(await page.evaluate(() => window.__opened));
     assert.equal(url.pathname, "/966578061556");
     assert.match(url.searchParams.get("text"), /Test Driver[\s\S]*Jeddah/);
+    assert.equal(await page.locator("form [role=status] a").getAttribute("href"), url.href, "the page says to press send, with the same message to open again");
     assert.ok(!/Test/.test(page.url()), "no personal data in the URL");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no horizontal scroll");
     await page.addScriptTag({ content: AXE });

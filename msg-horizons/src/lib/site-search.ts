@@ -3,6 +3,7 @@ import { SERVICE_SLUGS, servicePages } from "@/content/servicePages";
 import type { NavId } from "@/content/nav";
 import { driversCopy } from "@/content/drivers";
 import { facts } from "@/content/facts";
+import { CITIES, CITY_ALIASES, CITY_SLUGS, REGIONS, cityChrome, cityPage, type CitySlug } from "@/content/cityPages";
 import { ALIASES, STOP } from "@/content/searchTerms";
 
 export type SearchHit = {
@@ -11,6 +12,8 @@ export type SearchHit = {
   title: string;
   description: string;
   group: string;
+  /** a place: its name is the point of the search, so the city names a search usually skips count here */
+  place?: boolean;
   /** other words that should bring this result up (content/searchTerms) */
   keywords?: string[];
 };
@@ -26,6 +29,9 @@ export function normalize(text: string): string {
     .replace(/ة/g, "ه")
     .replace(/[\u0300-\u036f]/g, "");
 }
+
+/** words that ask for delivery itself, which every city page answers */
+const DELIVERY = new Set(["delivery", "deliver", "shipping", "courier", "توصيل", "شحن", "التوصيل", "الشحن", "مندوب"].map(normalize));
 
 const words = (text: string) => normalize(text).match(/[\p{L}\p{N}]+/gu) ?? [];
 
@@ -84,6 +90,14 @@ export function buildSearchIndex(t: Dictionary, lang?: Locale): SearchHit[] {
     hits.push({ id: "drivers", href: `/${lang}/drivers`, title: d.link, description: d.band.d, group: t.search.groups.company });
   }
 
+  if (lang) {
+    const k = cityChrome[lang];
+    hits.push({ id: "cities", href: `/${lang}/delivery`, title: k.checkTitle, description: k.hubLead, group: k.section, place: true });
+    for (const slug of CITY_SLUGS) {
+      hits.push({ id: `city-${slug}`, href: `/${lang}/delivery/${slug}`, title: cityPage(slug, lang).eyebrow, description: REGIONS[CITIES[slug].region][lang], group: k.section, place: true });
+    }
+  }
+
   hits.push({
     id: "partners",
     href: "#proof",
@@ -94,6 +108,10 @@ export function buildSearchIndex(t: Dictionary, lang?: Locale): SearchHit[] {
 
   const alias = ALIASES[lang ?? "en"];
   for (const hit of hits) hit.keywords = alias[hit.id];
+  for (const slug of CITY_SLUGS) {
+    const hit = hits.find((h) => h.id === `city-${slug}`);
+    if (hit) hit.keywords = [CITIES[slug].en, CITIES[slug].ar, ...(CITY_ALIASES[slug] ?? [])];
+  }
   return hits;
 }
 
@@ -113,6 +131,16 @@ export function searchSite(index: SearchHit[], query: string, lang: Locale = "en
       const phrases = (hit.keywords ?? []).map(normalize);
       const vocab = new Set([...words(hit.title), ...phrases.flatMap((p) => words(p))]);
       let score = 0;
+      if (hit.place) {
+        // a city page answers to its own name, in either language and with "in" joined on in Arabic ("بجدة")
+        const names = [...new Set(phrases.flatMap((p) => words(p)))].filter((n) => n.length >= 3);
+        const is = (w: string) => w.length >= 3 && names.some((n) => n.startsWith(w) || (n.length >= 5 && within(w, n, 1)));
+        const named = all.filter((w) => is(w) || (/^[بل]/.test(w) && is(w.slice(1))));
+        if (!named.length) return { hit, score: 0 };
+        // asked with another subject ("warehouse in Riyadh"), the city comes after the page about that subject
+        const about = all.some((w) => !named.includes(w) && !stop.has(w) && !DELIVERY.has(w));
+        return { hit, score: (about ? 2 : 14) + named.length };
+      }
       if (title.startsWith(q)) score += 6;
       else if (title.includes(q)) score += 4;
       if (hay.includes(q)) score += 2;
@@ -137,4 +165,16 @@ export function searchSite(index: SearchHit[], query: string, lang: Locale = "en
 /** when nothing matches, the next step is still MSG: the plan builder and the contact form */
 export function fallbackHits(index: SearchHit[]): SearchHit[] {
   return ["planner", "contact"].map((id) => index.find((h) => h.id === id)).filter((h): h is SearchHit => !!h);
+}
+
+/** the MSG delivery cities a typed name could mean, best first; empty when MSG does not list it */
+export function findCity(text: string): CitySlug[] {
+  const q = normalize(text).trim().replace(/\s+/g, " ");
+  if (q.length < 2) return [];
+  const names = (s: CitySlug) => [CITIES[s].en, CITIES[s].ar, ...(CITY_ALIASES[s] ?? [])].map((n) => normalize(n));
+  const exact = CITY_SLUGS.filter((s) => names(s).includes(q));
+  if (exact.length) return exact;
+  const starts = CITY_SLUGS.filter((s) => names(s).some((n) => n.startsWith(q) || n.replace(/^(al[ -]|ال)/, "").startsWith(q)));
+  if (starts.length) return starts;
+  return q.length < 5 ? [] : CITY_SLUGS.filter((s) => names(s).some((n) => within(q, n, 1)));
 }

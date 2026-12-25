@@ -9,7 +9,7 @@ import { heroCopy, type HeroLane } from "@/content/hero";
 import { experience, NEED_STAGES, NEEDS_BY_STAGE } from "@/content/experience";
 import { scrollToY } from "@/lib/scroller";
 import { whatsappLink } from "@/content/facts";
-import { rateFor, type Lane } from "@/content/redsea";
+import { RATE_CARD, rateFor, TIER_FROM, type Lane } from "@/content/redsea";
 import type { Dictionary, Locale } from "@/content/i18n";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { usePlan } from "../PlanContext";
@@ -169,40 +169,42 @@ export default function Hero({ t, lang }: { t: Dictionary; lang?: Locale }) {
   // the opening is MSG's brand film; scrolling pushes the camera into it on the way into the hub
   const facade = <Reel zoom={staged ? zoom : undefined} fx={staged ? facadeFx : undefined} idle={staged && beat !== 1} lang={L} />;
 
+  const money = (v: number) => (rtl ? `≈ ${v} ${c.quote.cur}` : `≈ ${c.quote.cur} ${v}`);
   const promise = (
     <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-10 text-white sm:px-5 lg:px-8 lg:pb-24">
       <div>
-        <p className="hi hi-fade inline-flex items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 backdrop-blur" style={{ ["--hi" as string]: "1.0s" }}>
+        <p className="hi hi-fade inline-flex items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 backdrop-blur" style={{ ["--hi" as string]: "0s" }}>
           <span className="relative flex size-2"><span className="absolute inset-0 animate-ping rounded-full bg-brand-bright/70 motion-reduce:hidden" /><span className="relative size-2 rounded-full bg-brand-bright" /></span>
           {c.live}
         </p>
-        <h1 id="hero-title" className="mt-4 font-display text-[clamp(2.3rem,4.6vw,3.9rem)] font-semibold leading-[1.02] tracking-[-0.03em] [word-spacing:0.06em] text-balance [text-shadow:0_2px_30px_rgba(0,0,0,0.45)] rtl:[word-spacing:normal] rtl:leading-[1.25] rtl:tracking-normal">
-          <span className="-mb-[0.16em] block overflow-hidden pb-[0.16em] lg:whitespace-nowrap"><span className="hi hi-line block" style={{ ["--hi" as string]: "1.25s" }}>{c.title[0]}</span></span>
-          <span className="-mb-[0.16em] block overflow-hidden pb-[0.16em] text-brand-mint lg:whitespace-nowrap"><span className="hi hi-line block" style={{ ["--hi" as string]: "1.4s" }}>{c.title[1]}</span></span>
+        <h1 id="hero-title" data-mask-skip className="mt-4 font-display text-[clamp(2.3rem,4.6vw,3.9rem)] font-semibold leading-[1.02] tracking-[-0.03em] [word-spacing:0.06em] text-balance [text-shadow:0_2px_30px_rgba(0,0,0,0.45)] rtl:[word-spacing:normal] rtl:leading-[1.25] rtl:tracking-normal">
+          <span className="-mb-[0.16em] block overflow-hidden pb-[0.16em] lg:whitespace-nowrap"><span className="hi hi-line block" style={{ ["--hi" as string]: "0s" }}>{c.title[0]}</span></span>
+          <span className="-mb-[0.16em] block overflow-hidden pb-[0.16em] text-brand-mint lg:whitespace-nowrap"><span className="hi hi-line block" style={{ ["--hi" as string]: "0.08s" }}>{c.title[1]}</span></span>
         </h1>
       </div>
       <div className="lg:mt-2 lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-10">
       <div>
-        <p className="hi hi-rise mt-4 max-w-xl text-base leading-relaxed text-white/85 text-pretty sm:text-lg" style={{ ["--hi" as string]: "1.8s" }}>{c.lead}</p>
+        <p className="hi hi-rise mt-4 max-w-xl text-base leading-relaxed text-white/85 text-pretty sm:text-lg" style={{ ["--hi" as string]: "0.15s" }}>{c.lead}</p>
         {/* phones: the price is on the first screen; the full card waits below the hero */}
-        <aside data-rate-card aria-label={c.quote.title} className="hi hi-rise mt-4 lg:hidden" style={{ ["--hi" as string]: "1.95s" }}>
+        <aside data-rate-card aria-label={c.quote.title} className="hi hi-rise mt-4 lg:hidden" style={{ ["--hi" as string]: "0.2s" }}>
           <a href="#hero-quote" className="inline-flex max-w-full flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-2xl bg-white/95 px-4 py-2.5 text-sm text-teal-deep shadow-[var(--shadow-float)]">
             <span className="text-teal-deep/75">{c.quote.perOrder}</span>
-            <span className="num font-display text-lg font-semibold" dir="ltr">≈ {c.quote.cur} {rate}</span>
+            <span className="num font-display text-lg font-semibold" dir={rtl ? "rtl" : "ltr"}>{money(rate)}</span>
             <span className="flex basis-full items-center gap-1.5 text-teal-deep/75">
               {c.quote.lanes[lane]} · <span className="num" dir="ltr">{orders.toLocaleString("en-US")}</span> {c.quote.perMonth}
               <svg viewBox="0 0 24 24" className="size-3.5 text-teal" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
             </span>
+            {orders < TIER_FROM ? <span className="basis-full text-teal-deep/75">{c.quote.from}: <span className="num font-semibold text-teal-deep" dir={rtl ? "rtl" : "ltr"}>{money(RATE_CARD[RATE_LANE[lane]].t299)}</span></span> : null}
           </a>
         </aside>
-        <div className="hi hi-rise mt-6 flex flex-wrap items-center gap-3" style={{ ["--hi" as string]: "2.05s" }}>
+        <div className="hi hi-rise mt-6 flex flex-wrap items-center gap-3" style={{ ["--hi" as string]: "0.25s" }}>
           <TrackedLink href={whatsappLink(t.wa.general)} target="_blank" rel="noopener noreferrer" event="whatsapp_click" props={{ location: "hero" }}
-            className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3.5 font-semibold text-white ring-1 ring-white/30 backdrop-blur transition-colors hover:bg-white/20">
-            <WhatsAppIcon className="size-5 text-brand-bright" /> {c.ctaTalk}
+            className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-6 py-3.5 font-semibold text-white shadow-[var(--shadow-float)] transition-transform hover:-translate-y-0.5 active:translate-y-0">
+            <WhatsAppIcon className="size-5" /> {c.ctaTalk}
           </TrackedLink>
         </div>
       </div>
-      <QuoteCard lang={L} reduce={reduce} lane={lane} onLane={setLane} orders={orders} onOrders={setOrders} className="hi hi-rise hidden [--hi:2.15s] lg:block" />
+      <QuoteCard lang={L} reduce={reduce} lane={lane} onLane={setLane} orders={orders} onOrders={setOrders} className="hi hi-rise hidden [--hi:0.3s] lg:block" />
       </div>
     </div>
   );
@@ -231,8 +233,8 @@ export default function Hero({ t, lang }: { t: Dictionary; lang?: Locale }) {
         </a>
         <TrackedLink href={whatsappLink(t.wa.general)} target="_blank" rel="noopener noreferrer" event="whatsapp_click" props={{ location: "hero_console" }}
           aria-label={c.ctaTalk}
-          className="inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-5 py-3 font-semibold text-white ring-1 ring-white/25 transition-colors hover:bg-white/15 sm:py-3.5">
-          <WhatsAppIcon className="size-5 text-brand-bright" /> <span className="max-sm:hidden">{c.ctaTalk}</span><span className="sm:hidden">{c.command.waShort}</span>
+          className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-5 py-3 font-semibold text-white transition-transform hover:-translate-y-0.5 sm:py-3.5">
+          <WhatsAppIcon className="size-5" /> <span className="max-sm:hidden">{c.ctaTalk}</span><span className="sm:hidden">{c.command.waShort}</span>
         </TrackedLink>
       </div>
       <div className="mt-7 max-lg:hidden"><PartnerLine c={c} /></div>
@@ -309,14 +311,14 @@ export default function Hero({ t, lang }: { t: Dictionary; lang?: Locale }) {
 
   const scene = (
     <div className={`relative mx-auto grid h-full max-w-7xl grid-rows-[1fr_auto] px-4 pt-[4.5rem] transition-[padding] duration-700 ${inStage ? "pb-[9.5rem]" : "pb-[5.5rem]"} sm:px-5 lg:px-8 lg:pb-[5.75rem] lg:pt-20`}>
-      <div className="grid content-center items-center gap-4 lg:grid-cols-[0.92fr_1.08fr] lg:gap-6 xl:gap-10">
-        <div className="order-2 grid [grid-template-areas:'s'] lg:order-1">
+      <div className="grid content-center items-center gap-4 max-lg:grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-6 xl:gap-10">
+        <div className="order-2 grid min-w-0 grid-cols-[minmax(0,1fr)] [grid-template-areas:'s'] lg:order-1">
           <Panel on={!inStage}>{overview}</Panel>
           {staged ? (
             <div aria-hidden={inStage ? undefined : true} inert={!inStage} className={`[grid-area:s] transition-opacity duration-500 ${inStage ? "opacity-100" : "pointer-events-none opacity-0"}`}>
               <p className="text-xs font-semibold text-brand-mint sm:text-sm">{c.kingdom.title}</p>
               <FlowHeading n={n} label={c.kingdom.rail} stage={inStage ? stage : -1} onStage={goStage} progress={sp} />
-              <div className="mt-2 grid overflow-hidden [grid-template-areas:'s'] sm:mt-3 lg:mt-5">
+              <div className="mt-2 grid grid-cols-[minmax(0,1fr)] overflow-hidden [grid-template-areas:'s'] sm:mt-3 lg:mt-5">
                 {NEED_STAGES.map((st, i) => (
                   <Slide key={st} at={inStage ? i - stage : i + 1} rtl={rtl}>
                     <StageCopy n={n} st={st} i={i} on={inStage && stage === i} dark bare />
@@ -388,8 +390,8 @@ export default function Hero({ t, lang }: { t: Dictionary; lang?: Locale }) {
         </motion.div>
 
         <motion.p aria-hidden="true" style={{ opacity: hint }} className="pointer-events-none absolute inset-x-0 bottom-3 z-[7] hidden flex-col items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/80 lg:flex rtl:tracking-normal">
-          <span className="hi hi-fade" style={{ ["--hi" as string]: "2.9s" }}>{c.facade.hint}</span>
-          <span className="hi hi-fade block h-7 w-px overflow-hidden bg-white/25" style={{ ["--hi" as string]: "2.9s" }}><span className="block h-3 w-px animate-[hero-drip_1.6s_var(--ease-ambient)_infinite] bg-white" /></span>
+          <span className="hi hi-fade" style={{ ["--hi" as string]: "1.2s" }}>{c.facade.hint}</span>
+          <span className="hi hi-fade block h-7 w-px overflow-hidden bg-white/25" style={{ ["--hi" as string]: "1.2s" }}><span className="block h-3 w-px animate-[hero-drip_1.6s_var(--ease-ambient)_infinite] bg-white" /></span>
         </motion.p>
       </div>
     </section>

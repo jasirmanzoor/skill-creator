@@ -7,8 +7,11 @@ import { ArrowIcon } from "../ui/icons";
 import { facts } from "@/content/facts";
 import type { Dictionary, Locale } from "@/content/i18n";
 import { LEADERS } from "@/content/leadership";
+import PhoneMore from "../ui/PhoneMore";
 import OrbitShowcase from "../ui/OrbitShowcase";
 import { provenCopy } from "@/content/proven";
+
+const more: Record<Locale, string> = { en: "How MSG runs peaks and governance", ar: "كيف تدير ام اس جي الذروات والحوكمة" };
 
 /** Enterprise evaluators, in Red Sea daylight glass. */
 export default function Enterprise({ t, lang }: { t: Dictionary; lang: Locale }) {
@@ -43,7 +46,7 @@ export default function Enterprise({ t, lang }: { t: Dictionary; lang: Locale })
         </div>
 
         {/* Workforce: source → site */}
-        <div className="mt-24">
+        <div className="mt-14 lg:mt-24">
           <Reveal className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h3 className="font-display text-3xl font-semibold tracking-[-0.02em] rtl:tracking-normal">{wf.title}</h3>
@@ -66,8 +69,9 @@ export default function Enterprise({ t, lang }: { t: Dictionary; lang: Locale })
           </div>
         </div>
 
+        <PhoneMore label={more[lang]}>
         {/* Peak demand: forecast → demobilise (scroll-driven) */}
-        <div className="mt-32">
+        <div className="mt-16 lg:mt-32">
           <Reveal className="max-w-2xl">
             <h3 className="font-display text-3xl font-semibold tracking-[-0.02em] sm:text-4xl rtl:tracking-normal">{e.peak.title}</h3>
             <p className="mt-3 text-lg text-teal-deep/75">{e.peak.lead}</p>
@@ -104,6 +108,8 @@ export default function Enterprise({ t, lang }: { t: Dictionary; lang: Locale })
             </ul>
           </div>
         </div>
+
+        </PhoneMore>
 
         <div className="mt-16 flex flex-col gap-3 sm:flex-row">
           <TrackedLink href="#contact" event="cta_click" props={{ cta: "enterprise", location: "enterprise" }} data-interest="enterprise"

@@ -199,10 +199,7 @@ function Gate({ lang, onIn }: { lang: Locale; onIn: (v: Visitor) => void }) {
       aria-labelledby="est-gate-title"
       className="w-full max-w-md rounded-3xl bg-white p-6 shadow-[0_50px_100px_-40px_rgba(28,44,81,0.75)] ring-1 ring-teal/10 sm:p-8"
     >
-      <span className="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-teal to-teal-deep text-white">
-        <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
-      </span>
-      <h3 id="est-gate-title" className="mt-4 font-display text-2xl font-semibold text-teal-deep">{c.title}</h3>
+      <h3 id="est-gate-title" className="font-display text-2xl font-semibold text-teal-deep">{c.title}</h3>
       <p className="mt-2 text-teal-deep/75 text-pretty">{c.body}</p>
 
       <div className="mt-5 space-y-4">

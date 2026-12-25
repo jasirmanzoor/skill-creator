@@ -9,6 +9,7 @@ import {
   AREAS, PROFILES, WINDOWS, ordersFromSlider, size, sliderFromOrders,
   type SizerInput, type Structure,
 } from "@/lib/sizer";
+import { orderKeys } from "@/lib/order-keys";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /* ───────────────────────── Controls ───────────────────────── */
@@ -35,6 +36,7 @@ export function SizerControls({
           type="range" min={0} max={1000} step={1}
           value={Math.round(sliderFromOrders(value.orders) * 1000)}
           aria-valuetext={`${value.orders.toLocaleString("en-US")} ${c.ordersUnit}`}
+          onKeyDown={(e) => orderKeys(e, value.orders, ordersFromSlider, sliderFromOrders, (n) => set("orders", n))}
           onChange={(e) => set("orders", ordersFromSlider(+e.target.value / 1000))}
           className="sizer-range mt-3 w-full"
         />

@@ -7,6 +7,7 @@ import { CITY_XY, MAP_H, MAP_W } from "@/content/cityXY";
 import { facts } from "@/content/facts";
 import type { Locale } from "@/content/i18n";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import CityCheck from "../CityCheck";
 import { ArrowIcon } from "../ui/icons";
 
 type Region = (typeof REGION_ORDER)[number];
@@ -71,8 +72,9 @@ export default function Coverage({ lang }: { lang: Locale }) {
         <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
           <div className="lg:order-2">
             <h2 id="coverage-title" className="h-section">{c.title}</h2>
-            <p className="mt-4 text-lg text-white/75">{c.lead}</p>
-            <ul className="mt-8 border-t border-white/15 max-lg:hidden">{REGION_ORDER.map((r) => <Row key={r} r={r} lang={lang} lit={r === region} pick={pick} />)}</ul>
+            <CityCheck lang={lang} className="mt-6" />
+            <p className="mt-8 text-lg text-white/75">{c.lead}</p>
+            <ul className="mt-4 border-t border-white/15 max-lg:hidden">{REGION_ORDER.map((r) => <Row key={r} r={r} lang={lang} lit={r === region} pick={pick} />)}</ul>
           </div>
 
           <figure className="lg:sticky lg:top-24 lg:self-start">

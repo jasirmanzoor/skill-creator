@@ -315,7 +315,7 @@ export const en = {
     pillarsTitle: "What working with MSG looks like",
     pillars: [
       "Fast & efficient execution",
-      "Strict on-time delivery",
+      "Every shipment tracked",
       "24/7 real-time support",
       "Flexible, tailored solutions",
       "Wide regional coverage",
@@ -329,11 +329,6 @@ export const en = {
     vision:
       "To be a hub for the logistics services sector in the Kingdom, contributing to the goals of Vision 2030 by providing smart, fast and safe logistics services.",
     vision2030: "Aligned with Saudi Vision 2030",
-  },
-  gallery: {
-    eyebrow: "On the ground",
-    title: "Operations, in the real world.",
-    note: "Real photos of MSG’s Sabya hub and outlet, retouched for presentation.",
   },
   contact: {
     eyebrow: "Talk to MSG",

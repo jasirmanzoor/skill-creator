@@ -71,4 +71,3 @@ export const media: Record<"fleet" | "warehouse" | "operations" | "team", MediaI
   team: [],
 };
 
-export const hasGallery = Object.values(media).some((g) => g.length > 0);

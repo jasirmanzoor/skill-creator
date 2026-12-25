@@ -16,9 +16,9 @@ export default function Proof({ t }: { t: Dictionary }) {
         <div className="mt-14 grid gap-x-16 gap-y-14 lg:grid-cols-[1.1fr_1fr]">
           <dl className="border-t border-line">
             {p.metrics.map((m) => (
-              <div key={m.label} className="grid grid-cols-[9.5rem_1fr] items-baseline gap-x-5 border-b border-line py-5 sm:grid-cols-[16rem_1fr] sm:gap-x-6">
+              <div key={m.label} className="grid items-baseline gap-x-5 gap-y-1 border-b border-line py-5 sm:grid-cols-[16rem_1fr] sm:gap-x-6">
                 <dd className="order-1">
-                  <CountUp value={m.value} className="num block whitespace-nowrap font-display text-[1.75rem] font-semibold tracking-[-0.03em] text-ink sm:text-5xl" />
+                  <CountUp value={m.value} className="num block whitespace-nowrap rtl:text-right font-display text-[1.75rem] font-semibold tracking-[-0.03em] text-ink sm:text-5xl" />
                 </dd>
                 <dt className="order-2">
                   <span className="block font-medium text-ink">{m.label}</span>
@@ -31,7 +31,7 @@ export default function Proof({ t }: { t: Dictionary }) {
             <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink rtl:tracking-normal">{p.pillarsTitle}</h3>
             <ul className="mt-5 grid gap-x-10 border-t border-line sm:grid-cols-2">
               {p.pillars.map((pl) => (
-                <li key={pl} className="border-b border-line py-3 text-ink">{pl}</li>
+                <li key={pl} className="border-b border-line py-3 text-ink max-sm:[&:nth-child(n+7)]:hidden">{pl}</li>
               ))}
             </ul>
           </div>

@@ -19,6 +19,9 @@ type Copy = {
     perOrder: string;
     monthly: string;
     cur: string;
+    /** the two volume tiers on the rate card */
+    under: string;
+    from: string;
     note: string;
     cta: string;
     full: string;
@@ -85,10 +88,12 @@ export const heroCopy: Record<Locale, Copy> = {
       perOrder: "Approx. per order",
       monthly: "Approx. per month",
       cur: "SAR",
-      note: "1 kg, next-day, from MSG's rate card at your volume. Cash on delivery and returns are quoted with your plan.",
+      under: "Under 299 a month",
+      from: "299 or more",
+      note: "Approximate, per 1 kg order, from MSG's rate card. Cash on delivery and returns are quoted with your plan.",
       cta: "Get this quote on WhatsApp",
       full: "Build the full plan",
-      wa: "Hello MSG Horizons, I'd like the {lane} rate for about {n} orders a month.",
+      wa: "Hello MSG Horizons, I ship about {n} orders a month ({lane}). Your website shows about SAR {rate} per order. Please send my quote.",
     },
     map: {
       label: "Animated map of Saudi Arabia: parcels travel from MSG's Riyadh hub and Sabya logistics centre to cities across the Kingdom.",
@@ -184,10 +189,12 @@ export const heroCopy: Record<Locale, Copy> = {
       perOrder: "تقريباً للطلب",
       monthly: "تقريباً شهرياً",
       cur: "ريال",
-      note: "شحنة 1 كجم في اليوم التالي، من جدول أسعار ام اس جي حسب حجمك. الدفع عند الاستلام والمرتجعات تُسعّر مع خطتك.",
+      under: "أقل من 299 شهرياً",
+      from: "299 فأكثر",
+      note: "سعر تقريبي لطلب وزنه 1 كجم، من جدول أسعار ام اس جي. الدفع عند الاستلام والمرتجعات تُسعّر مع خطتك.",
       cta: "اطلب هذا السعر عبر واتساب",
       full: "ابنِ الخطة كاملة",
-      wa: "مرحباً ام اس جي هورايزونز، أريد سعر ({lane}) لنحو {n} طلب شهرياً.",
+      wa: "مرحباً ام اس جي هورايزونز، أشحن نحو {n} طلب شهرياً ({lane}). يعرض موقعكم نحو {rate} ريال للطلب. أرسلوا لي عرض السعر.",
     },
     map: {
       label: "خريطة متحركة للمملكة: طرود تنطلق من محطة ام اس جي في الرياض ومركز صبيا اللوجستي إلى مدن المملكة.",

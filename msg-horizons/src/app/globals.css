@@ -564,7 +564,6 @@ html.book:not([data-open-chapter="contact"]) .book-footer { display: none; }
 
 /* Chrome that stays put while the page turns underneath it */
 body > header { view-transition-name: site-header; }
-.route-rail { view-transition-name: route-rail; }
 .mobile-bar { view-transition-name: mobile-bar; }
 
 /*
@@ -634,21 +633,9 @@ body > header { view-transition-name: site-header; }
   .turn-card:hover { transform: none; }
 }
 
-/* ---------- The route rail (components/book/RouteRail) ---------- */
-.rail-track {
-  scrollbar-width: none;
-  mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
-}
-.rail-track::-webkit-scrollbar { display: none; }
-.rail-light {
-  background: radial-gradient(circle, rgba(0,157,248, 0.55) 0%, rgba(0,157,248, 0.18) 45%, transparent 70%);
-  animation: rail-breathe 2.8s var(--ease-ambient) infinite;
-}
-@keyframes rail-breathe { 50% { transform: scale(1.25); opacity: 0.7; } }
-@media (prefers-reduced-motion: reduce) { .rail-light { animation: none; } }
 /* the chrome shows its new state at once; its own motion (the rail's light, the bar) does the moving */
-::view-transition-old(site-header), ::view-transition-old(route-rail), ::view-transition-old(mobile-bar) { display: none; }
-::view-transition-new(site-header), ::view-transition-new(route-rail), ::view-transition-new(mobile-bar) { animation: none; }
+::view-transition-old(site-header), ::view-transition-old(mobile-bar) { display: none; }
+::view-transition-new(site-header), ::view-transition-new(mobile-bar) { animation: none; }
 
 /* ---------- The company profile book (components/ui/FlipBook) ---------- */
 .flipbook { width: min(18rem, 42vw); aspect-ratio: 0.72; }
@@ -738,7 +725,7 @@ html.dark { background: var(--color-night); }
   from { clip-path: circle(0 at var(--theme-x, 90%) var(--theme-y, 2rem)); }
   to { clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 90%) var(--theme-y, 2rem)); }
 }
-:root[data-theme-turn] body > header, :root[data-theme-turn] .route-rail, :root[data-theme-turn] .mobile-bar { view-transition-name: none; }
+:root[data-theme-turn] body > header, :root[data-theme-turn] .mobile-bar { view-transition-name: none; }
 /* Red Sea glass at night: deep water, lit glass */
 html.dark .sea-band {
   background:

@@ -53,7 +53,7 @@ const pickupAr: Record<Pickup, string> = {
   direct: "المندوب يستلم من بابك",
   scheduled: "استلام يومي مجدول وفرز في المحطة",
   dedicated: "مركبة استلام مخصصة تغذي المحطة",
-  warehouse: "مخزونك لدى MSG ويُشحن من المستودع",
+  warehouse: "مخزونك لدى ام اس جي ويُشحن من المستودع",
 };
 const cadenceEn: Record<Cadence, string> = {
   single: "One daily dispatch",
@@ -78,7 +78,7 @@ export const sizerCopy: Record<Locale, Copy> = {
       peak: "Your busiest day",
       peakHint: "Sale days, Ramadan, White Friday — compared with a normal day",
       area: "Where do they go?",
-      areas: { riyadh: "Riyadh", multi: "Riyadh + other cities", kingdom: "Across the Kingdom" },
+      areas: { riyadh: "Riyadh", multi: "Riyadh + other cities", kingdom: "All MSG cities" },
       window: "What do your customers expect?",
       windows: { sameday: "Same day", nextday: "Next day", scheduled: "A chosen slot" },
       profile: "What size are they?",
@@ -173,12 +173,12 @@ export const sizerCopy: Record<Locale, Copy> = {
       peak: "أكثر أيامك ازدحاماً",
       peakHint: "أيام العروض ورمضان والجمعة البيضاء مقارنة بيوم عادي",
       area: "إلى أين تذهب؟",
-      areas: { riyadh: "الرياض", multi: "الرياض ومدن أخرى", kingdom: "في أنحاء المملكة" },
+      areas: { riyadh: "الرياض", multi: "الرياض ومدن أخرى", kingdom: "كل مدن ام اس جي" },
       window: "ماذا يتوقع عملاؤك؟",
       windows: { sameday: "نفس اليوم", nextday: "اليوم التالي", scheduled: "موعد يختارونه" },
       profile: "ما حجمها؟",
       profiles: { small: "طرود صغيرة", mixed: "أحجام مختلفة", bulky: "قطع كبيرة" },
-      stock: "هل تحفظ MSG مخزونك؟",
+      stock: "هل تحفظ ام اس جي مخزونك؟",
       stockYes: "نعم، خزّنوه",
       stockNo: "لا، استلموا مني",
       cod: "الدفع نقداً عند الباب",
@@ -221,7 +221,7 @@ export const sizerCopy: Record<Locale, Copy> = {
             why:
               d.cadence === "waves" ? "انطلاق صباحي وآخر بعد الظهر يُبقيان طلبات نفس اليوم داخل اليوم."
               : d.cadence === "slots" ? "المسارات تتبع المواعيد التي اختارها عملاؤك، فتقل الزيارات الفائتة."
-              : d.cadence === "roundclock" ? "بهذا الحجم يعمل الفريق بورديات على مدار الساعة، كما تعمل MSG ٢٤/٧."
+              : d.cadence === "roundclock" ? "بهذا الحجم يعمل الفريق بورديات على مدار الساعة، كما تعمل ام اس جي ٢٤/٧."
               : "طلبات اليوم التالي تناسب انطلاقاً واحداً مخططاً، وهو الأكثر كثافة.",
           };
         case "linehaul":
@@ -232,24 +232,24 @@ export const sizerCopy: Record<Locale, Copy> = {
             why: d.profile === "bulky" ? "القطع الكبيرة تحتاج مساحة تحميل لا سرعة بين المحطات." : d.profile === "mixed" ? "مركبة كل مسار تطابق ما يحمله." : "الطرود الصغيرة تعتمد على عدد المحطات في الساعة لا مساحة التحميل.",
           };
         case "cod":
-          return { title: `تحصيل نقدي على ${pct(d.cod)} من الطلبات`, why: "النقد يأخذ وقتاً أطول عند الباب، لذا تُخطط تلك المسارات أقصر. تؤكد MSG شروط التحصيل معك." };
+          return { title: `تحصيل نقدي على ${pct(d.cod)} من الطلبات`, why: "النقد يأخذ وقتاً أطول عند الباب، لذا تُخطط تلك المسارات أقصر. تؤكد ام اس جي شروط التحصيل معك." };
         case "account":
           return { title: "إدارة حساب مخصصة", why: "بهذا الحجم، فريق واحد يعرف عمليتك يخطط الذروات معك." };
         case "scale":
           return d.beyond
-            ? { title: "استقطاب على مراحل عبر مسار القوى العاملة في MSG", why: "ذروتك تتجاوز فريقاً واحداً، فتُستقطب الطاقة وتُفحص وتُهيأ وتُدرّب على مراحل." }
-            : { title: `نحو ${pct(Math.max(1, d.share * 100))} من قاعدة MSG التي تتجاوز ١٬٠٠٠ مندوب`, why: "ذروتك ضمن الحجم المعلن لـ MSG." };
+            ? { title: "استقطاب على مراحل عبر مسار القوى العاملة في ام اس جي", why: "ذروتك تتجاوز فريقاً واحداً، فتُستقطب الطاقة وتُفحص وتُهيأ وتُدرّب على مراحل." }
+            : { title: `نحو ${pct(Math.max(1, d.share * 100))} من قاعدة ام اس جي التي تتجاوز ١٬٠٠٠ مندوب`, why: "ذروتك ضمن الحجم المعلن لـ ام اس جي." };
       }
     },
     assumptionsTitle: "كيف نحسب",
     whyTitle: "لماذا هذا الهيكل",
-    servicesTitle: "خدمات MSG في هذه الخطة",
+    servicesTitle: "خدمات ام اس جي في هذه الخطة",
     assumptions: [
       `المحطات لكل مسار: نحو ${ASSUMPTIONS.dropsPerRoute.small} للطرود الصغيرة و${ASSUMPTIONS.dropsPerRoute.mixed} للأحجام المختلفة و${ASSUMPTIONS.dropsPerRoute.bulky} للقطع الكبيرة.`,
       `مسارات نفس اليوم أقصر بنسبة ${Math.round((1 - ASSUMPTIONS.sameDayDensity) * 100)}٪، والدفع عند الاستلام يخفضها حتى ${Math.round(ASSUMPTIONS.codSlowdown * 100)}٪ إضافية.`,
       `المناديب = المسارات + ${Math.round(ASSUMPTIONS.cover * 100)}٪ احتياط لأيام الراحة والغياب.`,
     ],
-    disclaimer: "هذه تقديرات تخطيطية من مدخلاتك، وليست عرض سعر أو التزاماً بموعد. تؤكد MSG الأرقام الفعلية معك.",
+    disclaimer: "هذه تقديرات تخطيطية من مدخلاتك، وليست عرض سعر أو التزاماً بموعد. تؤكد ام اس جي الأرقام الفعلية معك.",
     summary: (s, i) => [
       `الطلبات يومياً: ${n(i.orders)} (الذروة ${x(i.peak)})`,
       `الهيكل: ${n(s.baseRoutes)} مسارات · ${n(s.baseCouriers)} مناديب · ${n(s.peakCouriers)} في الذروة`,

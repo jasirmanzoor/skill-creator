@@ -16,7 +16,7 @@ export default function Fleet({ t, lang }: { t: Dictionary; lang: Locale }) {
             </h2>
             <p className="mt-6 max-w-xl text-lg text-muted text-pretty">{f.lead}</p>
           </Reveal>
-          <Reveal delay={100} className="rounded-xl border border-line bg-paper p-8">
+          <Reveal delay={100} className="rounded-xl border border-line bg-paper p-8 max-sm:hidden">
             <OpsClock now={f.clockNow} running={f.clockRunning} sub={f.clockSub} lang={lang} />
           </Reveal>
         </div>

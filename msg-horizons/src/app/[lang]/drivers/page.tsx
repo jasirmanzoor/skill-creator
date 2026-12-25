@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import DriverForm from "@/components/drivers/DriverForm";
 import Footer from "@/components/Footer";
 import Logo from "@/components/ui/Logo";
-import { CheckIcon } from "@/components/ui/icons";
+import { CheckIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { driversCopy } from "@/content/drivers";
 import { facts } from "@/content/facts";
 import { getDictionary, isLocale } from "@/content/i18n";
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: m.title,
     description: m.description,
     alternates: { canonical: `/${lang}/drivers`, languages: { en: "/en/drivers", ar: "/ar/drivers", "x-default": "/en/drivers" } },
-    openGraph: { type: "website", siteName: facts.name, url: `/${lang}/drivers`, title: m.title, description: m.description, locale: lang === "ar" ? "ar_SA" : "en_SA" },
+    openGraph: { images: [`/${lang}/opengraph-image`], type: "website", siteName: facts.name, url: `/${lang}/drivers`, title: m.title, description: m.description, locale: lang === "ar" ? "ar_SA" : "en_SA" },
   };
 }
 
@@ -52,6 +52,7 @@ export default async function Drivers({ params }: Props) {
               {c.h1[0]} <span className="block text-brand-mint">{c.h1[1]}</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-white/90 text-pretty">{c.lead}</p>
+            <a href="#apply" className="mt-7 inline-flex min-h-12 items-center gap-2 self-start rounded-full bg-whatsapp px-6 py-3.5 font-semibold text-white transition-transform hover:-translate-y-0.5"><WhatsAppIcon className="size-5" /> {c.form.title}</a>
           </div>
         </section>
 
