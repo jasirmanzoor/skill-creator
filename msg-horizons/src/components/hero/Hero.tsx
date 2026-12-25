@@ -184,17 +184,17 @@ export default function Hero({ t, lang }: { t: Dictionary; lang?: Locale }) {
       </div>
       <div className="lg:mt-2 lg:grid lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:gap-10">
       <div>
-        <p className="hi hi-rise mt-4 max-w-xl text-base leading-relaxed text-white/85 text-pretty sm:text-lg" style={{ ["--hi" as string]: "0.15s" }}>{c.lead}</p>
+        <p className="mt-4 max-w-xl text-base leading-relaxed text-white/85 text-pretty sm:text-lg">{c.lead}</p>
         {/* phones: the price is on the first screen; the full card waits below the hero */}
         <aside data-rate-card aria-label={c.quote.title} className="hi hi-rise mt-4 lg:hidden" style={{ ["--hi" as string]: "0.2s" }}>
           <a href="#hero-quote" className="inline-flex max-w-full flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-2xl bg-white/95 px-4 py-2.5 text-sm text-teal-deep shadow-[var(--shadow-float)]">
             <span className="text-teal-deep/75">{c.quote.perOrder}</span>
-            <span className="num font-display text-lg font-semibold" dir={rtl ? "rtl" : "ltr"}>{money(rate)}</span>
+            <span className="font-display text-lg font-semibold tabular-nums" dir={rtl ? "rtl" : "ltr"}>{money(rate)}</span>
             <span className="flex basis-full items-center gap-1.5 text-teal-deep/75">
               {c.quote.lanes[lane]} · <span className="num" dir="ltr">{orders.toLocaleString("en-US")}</span> {c.quote.perMonth}
               <svg viewBox="0 0 24 24" className="size-3.5 text-teal" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
             </span>
-            {orders < TIER_FROM ? <span className="basis-full text-teal-deep/75">{c.quote.from}: <span className="num font-semibold text-teal-deep" dir={rtl ? "rtl" : "ltr"}>{money(RATE_CARD[RATE_LANE[lane]].t299)}</span></span> : null}
+            {orders < TIER_FROM ? <span className="basis-full text-teal-deep/75">{c.quote.from}: <span className="font-semibold text-teal-deep tabular-nums" dir={rtl ? "rtl" : "ltr"}>{money(RATE_CARD[RATE_LANE[lane]].t299)}</span></span> : null}
           </a>
         </aside>
         <div className="hi hi-rise mt-6 flex flex-wrap items-center gap-3" style={{ ["--hi" as string]: "0.25s" }}>
