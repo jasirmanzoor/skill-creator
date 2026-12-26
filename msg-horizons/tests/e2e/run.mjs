@@ -169,7 +169,7 @@ await test("volume step: the quote follows the numbers, and no operating matrix 
   const quote = page.locator("#plan-window aside[data-rate-card]:visible");
   await quote.waitFor();
   const before = await quote.innerText();
-  await page.locator("#plan-window").getByRole("radio", { name: "Across the Kingdom" }).click();
+  await page.locator("#plan-window").getByRole("radio", { name: "All MSG cities" }).click();
   assert.notEqual(await quote.innerText(), before, "the quote changes with where the orders go");
   const text = await page.locator("#plan-window").innerText();
   const hit = text.match(/Daily routes|Couriers on|Peak-only|Calculated live/i);
@@ -194,7 +194,7 @@ await test("service landing pages: indexable, one h1, FAQ + Service schema, in s
     const types = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].flatMap((m) => JSON.parse(m[1])["@graph"].map((g) => g["@type"]));
     for (const t of ["Service", "FAQPage", "BreadcrumbList"]) assert.ok(types.includes(t), `${slug}: ${t}`);
     const text = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
-    assert.ok(!/customs|تخليص جمركي|cash on delivery|الدفع عند الاستلام/i.test(text), `${slug}: excluded claims`);
+    assert.ok(!/customs|تخليص جمركي/i.test(text), `${slug}: excluded claims`);
     assert.match(sm, new RegExp(`/${lang}/services/${slug}</loc>`));
   }
   assert.equal((await fetch(`${BASE}/en/services/not-a-service`)).status, 404);
@@ -209,6 +209,7 @@ await test("experience: seller answers on the map, partner logos load", async ()
     const logos = await page.locator("#partners img").evaluateAll((els) => els.map((e) => [e.getAttribute("alt"), e.complete && e.naturalWidth > 0]));
     assert.ok(logos.length >= 3, `${lang}: official partner logos present`);
     for (const [alt, ok] of logos) assert.ok(ok, `${lang}: ${alt} logo failed to load`);
+    for (const client of ["noon Minutes", "noon Supermall"]) assert.ok(logos.some(([alt]) => alt === client), `${lang}: ${client} is shown`);
     assert.deepEqual(errors, []);
     await ctx.close();
   }
@@ -236,15 +237,15 @@ await test("estimator: locked until sign-in, then welcomes and asks to help (ans
   page.on("request", (r) => { if (r.url().endsWith("/api/lead") && r.method() === "POST") posts.push(JSON.parse(r.postData() || "{}")); });
   const sec = page.locator("#estimate");
   await reach(page, "estimate");
-  assert.ok(await sec.locator("#estimator").evaluate((el) => !!el.closest("[inert]")), "estimator is out of reach before sign-in");
-  await sec.getByRole("button", { name: "Open the estimator" }).click();
+  assert.equal(await sec.locator("#estimator").count(), 0, "the full estimator is not there before sign-in");
+  await sec.getByRole("button", { name: "Show my estimate" }).click();
   assert.ok(await sec.getByText("This field is required").first().isVisible(), "validation");
   await page.fill("#est-name", "Test Seller");
   await page.fill("#est-phone", "0551234567");
   await page.check("#est-consent");
-  await sec.getByRole("button", { name: "Open the estimator" }).click();
+  await sec.getByRole("button", { name: "Show my estimate" }).click();
   await sec.getByText("Welcome, Test. We're happy to see you here.").waitFor();
-  assert.equal(await sec.locator("#estimator").evaluate((el) => !!el.closest("[inert]")), false, "estimator opens");
+  assert.equal(await sec.locator("#estimator").count(), 1, "estimator opens");
   assert.equal(posts[0]?.interest, "estimator_signin");
   assert.equal(posts[0]?.phone, "+966551234567");
   await sec.getByRole("button", { name: "No thanks, I'll browse" }).click();
@@ -263,6 +264,7 @@ await test("peak control: the season ends on the record (outro), and hands back"
   const { page, ctx, errors } = await open("/en");
   const sec = page.locator("#enterprise");
   await reach(page, "enterprise");
+  await sec.getByRole("tab", { name: "Peaks" }).click();
   await sec.getByRole("button", { name: "Behind every peak" }).click();
   await sec.getByText(/^The record(?: behind every peak|, and the people who keep it)\./).waitFor();
   assert.ok(await sec.getByText("couriers on the network").isVisible());
@@ -337,7 +339,11 @@ await test("mobile: no horizontal overflow, CTA bar appears after the hero", asy
     // smooth scrolling eases toward the target: wait until the page is past the hero rather than a fixed time
     await page.waitForFunction(() => window.scrollY > window.innerHeight * 0.8, null, { timeout: 5000 });
     await page.waitForTimeout(400);
-    assert.ok(await page.getByRole("link", { name: lang === "en" ? "Build my plan" : "ابنِ خطتك" }).last().isVisible());
+    // the bar names the next chapter and takes the visitor there
+    const next = page.getByRole("link", { name: lang === "en" ? /^Next/ : /^التالي/ }).last();
+    assert.ok(await next.isVisible(), `${lang}: next chapter button`);
+    await next.click();
+    await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "profile", null, { timeout: 6000 });
     await ctx.close();
   }
 });
@@ -346,7 +352,7 @@ await test("reduced motion: hero renders final state immediately", async () => {
   const { page, ctx, errors } = await open("/en", { reducedMotion: "reduce" });
   await page.waitForTimeout(300);
   const txt = await page.locator("section[aria-labelledby=hero-title]").innerText();
-  assert.match(txt, /1,000\+/);
+  for (const s of ["Set up", "Store", "Deliver", "Settle"]) assert.ok(txt.includes(s), `${s} is there without scrolling effects`);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -425,7 +431,7 @@ await test("live tracking: nothing is live until the driver approves, then the t
 });
 
 await test("book: one continuous page; the rail, #links, ] and [ and the back button move between chapters (en + ar)", async () => {
-  for (const [lang, rail] of [["en", "Chapters"], ["ar", "الفصول"]]) {
+  for (const [lang, rail, price] of [["en", "Site map", "Your price"], ["ar", "خريطة الموقع", "سعرك"]]) {
     const { page, ctx, errors } = await open(`/${lang}`, { reducedMotion: "reduce" });
     const opened = () => page.evaluate(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter);
     const topOf = (sel) => page.locator(sel).evaluate((el) => el.getBoundingClientRect().top);
@@ -435,9 +441,10 @@ await test("book: one continuous page; the rail, #links, ] and [ and the back bu
     const tops = await page.$$eval("[data-chapter]", (els) => els.map((e) => e.getBoundingClientRect().top + scrollY));
     assert.ok(tops.every((t, i) => i === 0 || t > tops[i - 1]), `${lang}: chapters follow one another down the page`);
     const nav = page.getByRole("navigation", { name: rail });
-    await nav.locator('a[href="#estimate"]').click();
+    const tick = nav.getByRole("button", { name: `05 ${price}` });
+    await tick.click();
     await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "estimate");
-    assert.equal(await nav.locator('[aria-current="step"]').getAttribute("href"), "#estimate", `${lang}: the rail lights the current chapter`);
+    assert.equal(await tick.getAttribute("aria-current"), "location", `${lang}: the rail lights the current chapter`);
     assert.ok(Math.abs((await topOf("#estimate")) - 64) < 90, `${lang}: lands at the chapter's top`);
     await page.keyboard.press("]");
     await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "planner");
@@ -471,9 +478,12 @@ await test("book: a shared link opens on its chapter, and the footer closes the 
   await ctx.close();
 });
 
-await test("book: on a phone the rail turns to a chapter, and the theme toggle switches to dark and remembers", async () => {
+await test("book: on a phone the one bottom bar opens the site map and turns to a chapter, and the theme toggle switches to dark and remembers", async () => {
   const { page, ctx, errors } = await open("/en", { viewport: { width: 390, height: 844 }, reducedMotion: "reduce", isMobile: true, hasTouch: true });
-  await page.getByRole("navigation", { name: "Chapters" }).locator('a[href="#services"], a[href="#why"]').first().click();
+  assert.equal(await page.getByRole("navigation", { name: "Chapters" }).count(), 0, "no second bar on phones");
+  await page.evaluate(() => window.scrollTo(0, window.innerHeight * 1.5));
+  await page.getByRole("button", { name: /Open the site map/ }).click();
+  await page.locator('a[href="#why"]:visible').first().click();
   await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "why");
   await page.getByRole("button", { name: "Dark theme" }).click();
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains("dark")), "dark on");
@@ -499,6 +509,8 @@ await test("search: any service-related keyword (en + ar, typos too) lands on th
   const expectFirst = [
     ["courier company", /last-mile|courier|parcel/i], ["3PL", /e-commerce|online/i], ["shopify store", /e-commerce|online/i], ["warehouse", /warehous/i], ["wharehouse", /warehous/i],
     ["trucking", /freight|road/i], ["hire drivers", /driver|manpower/i], ["telematics", /fleet/i], ["how much", /plan|price|quote/i], ["whatsapp", /contact|talk/i],
+    ["abha", /abha/i], ["delivery in Tabuk", /tabuk/i], ["jizan", /jazan/i], ["jeddah", /my city covered/i], ["warehouse riyadh", /warehous/i],
+    ["driver job", /drive with/i], ["careers", /drive with/i],
   ];
   for (const [q, re] of expectFirst) {
     const r = await ask(q);
@@ -519,7 +531,7 @@ await test("search: any service-related keyword (en + ar, typos too) lands on th
     await ar.page.keyboard.press("Escape");
     return items[0] || "";
   };
-  for (const [q, re] of [["شركة توصيل", /توصيل/], ["مستودعات", /تخزين|مستودع/], ["اسطول", /أسطول|أساطيل|الأسطول/], ["سائقين", /مناديب|سائق|عمال|قوى/]]) {
+  for (const [q, re] of [["شركة توصيل", /توصيل/], ["مستودعات", /تخزين|مستودع/], ["اسطول", /أسطول|أساطيل|الأسطول/], ["ابها", /أبها/], ["توصيل بالدمام", /الدمام/], ["جدة", /تغطون/], ["وظائف", /كسائق/], ["سائقين", /مناديب|سائق|عمال|قوى/]]) {
     const first = await askAr(q);
     assert.ok(re.test(first), `"${q}" → "${first}"`);
   }
@@ -530,7 +542,7 @@ await test("search: any service-related keyword (en + ar, typos too) lands on th
 await test("perfmix: MSG's launch of its own store follows Why MSG, links out safely, and its pictures load (en + ar)", async () => {
   for (const lang of ["en", "ar"]) {
     const { page, ctx, errors } = await open(`/${lang}#perfmix`, { reducedMotion: "reduce" });
-    assert.equal(await page.evaluate(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter), "why", "#perfmix sits in the Why MSG chapter");
+    await page.waitForFunction(() => document.querySelector("[data-chapter][data-current]")?.dataset.chapter === "why"); // #perfmix sits in the Why MSG chapter
     const links = await page.locator("#perfmix a").evaluateAll((as) => as.map((a) => ({ href: a.href, rel: a.rel, target: a.target })));
     assert.equal(new Set(links.map((l) => l.href.replace(/\/$/, ""))).size, 4, "the store link and three collections");
     for (const l of links) {
@@ -543,6 +555,175 @@ await test("perfmix: MSG's launch of its own store follows Why MSG, links out sa
     assert.deepEqual(errors, []);
     await ctx.close();
   }
+});
+
+await test("coverage map: every city links to its page, and picking a region draws its routes (en + ar)", async () => {
+  for (const [lang, jazan] of [["en", "Jazan Region"], ["ar", "منطقة جازان"]]) {
+    const { page, ctx, errors } = await open(`/${lang}`, { reducedMotion: "reduce" });
+    await reach(page, "coverage");
+    const map = page.locator("#coverage");
+    const hrefs = await map.locator('a[href*="/delivery/"]:visible').evaluateAll((els) => els.map((a) => a.getAttribute("href")));
+    assert.equal(new Set(hrefs).size, 15, `${lang}: fifteen cities`);
+    for (const r of await Promise.all(hrefs.map((h) => fetch(BASE + h)))) assert.equal(r.status, 200, r.url);
+    assert.equal(await map.locator("svg circle").count(), 15, `${lang}: fifteen pins`);
+    await map.getByRole("button", { name: jazan }).click();
+    assert.equal(await map.getByRole("button", { name: jazan }).getAttribute("aria-pressed"), "true");
+    assert.equal(await map.locator("svg[role=img] path").count(), 2, `${lang}: from the Sabya hub to the region's other two cities`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+await test("price: a small shop sees its own rate beside the volume rate, by keyboard too, and WhatsApp carries the price (en + ar)", async () => {
+  for (const lang of ["en", "ar"]) {
+    const { page, ctx, errors } = await open(`/${lang}`, { reducedMotion: "reduce" });
+    const card = page.locator("aside[data-rate-card]", { has: page.locator('input[type="range"]') }).first();
+    const rate = async () => Number(await card.locator("[data-hero-rate]").getAttribute("data-hero-rate"));
+    assert.equal(await rate(), 33, "opens on the rate a new seller pays");
+    assert.match(await card.locator("dl").innerText(), /33[\s\S]*21/, "both rates are on show");
+    const slider = card.locator('input[type="range"]');
+    await slider.focus();
+    let last = await slider.getAttribute("aria-valuetext");
+    for (let i = 0; i < 30 && (await rate()) === 33; i++) {
+      await page.keyboard.press("ArrowRight");
+      const now = await slider.getAttribute("aria-valuetext");
+      assert.notEqual(now, last, "every key press moves the figure");
+      last = now;
+    }
+    assert.equal(await rate(), 21, "the volume rate from 299 a month");
+    const text = new URL(await card.locator('a[href*="wa.me"]').getAttribute("href")).searchParams.get("text");
+    assert.match(text, /21/);
+    assert.match(text, /300/);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+await test("city check: a covered city opens its page, any other gets a straight no and a WhatsApp message (en + ar)", async () => {
+  for (const [lang, yes, no] of [["en", "alkhobar", "Jeddah"], ["ar", "الخبر", "جدة"]]) {
+    {
+      const path = "";
+      const { page, ctx, errors } = await open(`/${lang}${path}`, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+      const box = page.getByLabel(lang === "en" ? "Is my city covered?" : "هل تغطون مدينتي؟");
+      const answer = box.locator("xpath=following-sibling::*[@role='status']");
+      await box.fill(yes);
+      assert.equal(await answer.locator("a").first().getAttribute("href"), `/${lang}/delivery/khobar`);
+      await box.fill(no);
+      assert.ok((await answer.innerText()).includes(no));
+      assert.ok(new URL(await answer.locator("a").getAttribute("href")).searchParams.get("text").includes(no));
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    }
+  }
+});
+
+await test("one place each: the plan builder, price, full estimate and city check each live in a single section (en + ar)", async () => {
+  for (const lang of ["en", "ar"]) {
+    const { page, ctx, errors } = await open(`/${lang}`, { reducedMotion: "reduce" });
+    const city = lang === "en" ? "Is my city covered?" : "هل تغطون مدينتي؟";
+    // where each tool is, by chapter
+    const homes = await page.evaluate(() => {
+      const at = (sel) => [...document.querySelectorAll(sel)].map((e) => e.closest("[data-chapter]")?.dataset.chapter);
+      return { price: at("[data-hero-rate]"), gate: at("#est-gate-form"), planner: at("#planner") };
+    });
+    assert.deepEqual(homes, { price: ["estimate"], gate: ["estimate"], planner: ["planner"] }, lang);
+    assert.equal(await page.getByLabel(city).count(), 1, `${lang}: one city check`);
+    // no other section sends people into the plan builder
+    const doors = await page.evaluate(() => [...document.querySelectorAll('[data-chapter] a[href$="#planner"]')].map((a) => a.closest("[data-chapter]").dataset.chapter));
+    assert.deepEqual(doors, [], `${lang}: links to the plan builder inside chapters`);
+    await page.goto(`${BASE}/${lang}/delivery`);
+    assert.equal(await page.getByLabel(city).count(), 0, `${lang}: the city check stays on the home page`);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+await test("sideways: scrolling down drives the order and the fleet across the page, and never sideways off it (en + ar)", async () => {
+  for (const lang of ["en", "ar"]) for (const width of [390, 1440]) {
+    const { page, ctx, errors } = await open(`/${lang}`, { viewport: { width, height: 844 } });
+    for (const id of ["hero", "fleet"]) {
+      const x = () => page.locator(`#${id} [data-track]`).first().evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).e);
+      const to = (f) => page.evaluate(([i, k]) => { const s = document.querySelector(`#${i} [data-track]`).closest("[data-track-room]"); const r = s.getBoundingClientRect(); window.scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * k, behavior: "instant" }); }, [id, f]);
+      await to(0.02); await page.waitForTimeout(700);
+      const a = await x();
+      await to(0.98); await page.waitForTimeout(1200);
+      const b = await x();
+      assert.ok(Math.abs(b - a) > width * 0.8, `${lang} ${width} ${id}: moved ${Math.round(b - a)}px`);
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "page does not scroll sideways");
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
+
+await test("text: nothing is cut off at the edge on small phones, and no delivery time is promised (en + ar)", async () => {
+  for (const [lang, width] of [["en", 360], ["ar", 360], ["ar", 390]]) {
+    const { page, ctx } = await open(`/${lang}`, { viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
+    const H = await page.evaluate(() => document.documentElement.scrollHeight);
+    const cut = new Set();
+    for (let y = 0; y < H; y += 600) {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(y < 4000 ? 900 : 120);
+      for (const c of await page.evaluate(() => {
+        const out = [];
+        for (const el of document.querySelectorAll("main h1, main h2, main h3, main p, main li, main dt, main dd, main a, main button, main label")) {
+          if (el.closest("[inert],[aria-hidden=true],.sr-only,.maplibregl-map,[data-edge-ok],[data-track]") || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+          const box = el.getBoundingClientRect();
+          if (!box.width || box.bottom < 0 || box.top > innerHeight) continue;
+          // a row that is meant to be swept sideways is allowed past the edge
+          let p = el, sweeps = false;
+          while ((p = p.parentElement)) if (/auto|scroll/.test(getComputedStyle(p).overflowX) || /marquee/.test(p.className?.toString() ?? "")) sweeps = true;
+          if (sweeps) continue;
+          for (const n of el.childNodes) {
+            if (n.nodeType !== 3 || !n.data.trim()) continue;
+            const r = document.createRange();
+            r.selectNodeContents(n);
+            const b = r.getBoundingClientRect();
+            if (b.width && (b.left < -1 || b.right > innerWidth + 1)) out.push(n.data.trim().slice(0, 40));
+          }
+        }
+        return out;
+      })) cut.add(c);
+    }
+    assert.deepEqual([...cut], [], `${lang} ${width}: text past the screen edge`);
+    const words = await page.locator("main").evaluate((m) => m.textContent);
+    assert.ok(!/next-day|on-time delivery|dispatched the same day|في اليوم التالي|صارم بالمواعيد/i.test(words), `${lang}: a delivery time is promised`);
+    if (lang === "ar") assert.ok(!/\bMSG\b(?! Horizons| HORIZONS)/.test(words.replace(/msg-horizons/gi, "")), `ar: company name in Latin letters: ${words.match(/.{20}\bMSG\b.{10}/)?.[0]}`);
+    await ctx.close();
+  }
+});
+
+await test("drivers: the page asks for a valid iqama and licence, then writes the WhatsApp message (en + ar)", async () => {
+  for (const [lang, h1, name] of [["en", /No vehicle needed/, "Your name"], ["ar", /لا تحتاج إلى سيارة/, "اسمك"]]) {
+    const { page, ctx, errors } = await open(`/${lang}/drivers`, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await page.evaluate(() => { window.open = (u) => { window.__opened = u; return null; }; });
+    assert.match(await page.getByRole("heading", { level: 1 }).innerText(), h1);
+    assert.ok(!/noon|نون/i.test(await page.locator("main").innerText()), "no client is named");
+    const send = page.locator("form button[type=submit]");
+    await send.click();
+    assert.equal(await page.evaluate(() => window.__opened), undefined, "nothing opens while the form is incomplete");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "drv-name", "focus goes to the first problem");
+    await page.getByLabel(name).fill("Test Driver");
+    await page.locator("#drv-city").selectOption("other");
+    await page.locator("#drv-other").fill("Jeddah");
+    await page.locator("#drv-iqama").check();
+    await send.click();
+    assert.equal(await page.evaluate(() => window.__opened), undefined, "both documents are required");
+    await page.locator("#drv-licence").check();
+    await send.click();
+    const url = new URL(await page.evaluate(() => window.__opened));
+    assert.equal(url.pathname, "/966578061556");
+    assert.match(url.searchParams.get("text"), /Test Driver[\s\S]*Jeddah/);
+    assert.equal(await page.locator("form [role=status] a").getAttribute("href"), url.href, "the page says to press send, with the same message to open again");
+    assert.ok(!/Test/.test(page.url()), "no personal data in the URL");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no horizontal scroll");
+    await page.addScriptTag({ content: AXE });
+    const bad = await page.evaluate(async () => (await axe.run(document)).violations.filter((v) => /serious|critical/.test(v.impact)).map((v) => v.id + " " + v.nodes[0].target)); // eslint-disable-line no-undef
+    assert.deepEqual(bad, []);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  assert.match(await (await fetch(BASE + "/sitemap.xml")).text(), /\/ar\/drivers/);
 });
 
 await test("company profile: the dawn, the day, the network, the scale and a WhatsApp hand-off, in both languages", async () => {
@@ -601,9 +782,10 @@ await test("performance: few film-filled headings at once, none on a weak device
   await low.ctx.close();
 });
 
-await test("accessibility: axe-core finds no serious/critical violations in any chapter (en + ar, light + dark)", async () => {
-  for (const lang of ["en", "ar"]) {
-    for (const colorScheme of ["light", "dark"]) {
+// one test per language and theme, so E2E_ONLY can run them side by side
+for (const lang of ["en", "ar"]) {
+  for (const colorScheme of ["light", "dark"]) {
+    await test(`accessibility: axe-core finds no serious/critical violations in any chapter (${lang} ${colorScheme})`, async () => {
       // with the stand-in map services, so the audit covers the real-map version of the route console
       const { page, ctx } = await open(`/${lang}`, { reducedMotion: "reduce", colorScheme }, installFakeMap);
       await page.addScriptTag({ content: AXE });
@@ -629,9 +811,9 @@ await test("accessibility: axe-core finds no serious/critical violations in any 
       if (res.length) console.log(`  axe ${lang} ${colorScheme}:`, JSON.stringify(res, null, 1));
       assert.equal(serious.length, 0, `${lang} ${colorScheme}: ${[...new Set(serious.map((v) => v.chapter + ":" + v.id))].join(", ")}`);
       await ctx.close();
-    }
+    });
   }
-});
+}
 
 await browser.close();
 console.log(results.join("\n"));

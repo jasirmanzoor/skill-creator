@@ -70,7 +70,7 @@ export const profileCopy: Record<Locale, ProfileCopy> = {
       cards: [
         { tag: "Receive", title: "Into the hub", body: "Stock checked in at MSG's own hub, ready to move.", ...card("/media/msg/hub-open.webp", "50% 55%") },
         { tag: "Sort", title: "By zone", body: "Every parcel sorted at the tables, route by route.", ...card("/media/photos/sorting.webp", "45% 55%") },
-        { tag: "Dispatch", title: "Out for dispatch", body: "Loaded pallet by pallet, and out of the door.", ...card("/media/photos/dispatch.webp", "38% 55%") },
+        { tag: "Dispatch", title: "Out for dispatch", body: "Loaded pallet by pallet, and out of the door.", ...card("/media/msg/truck-loading.webp", "38% 55%") },
         { tag: "Route", title: "On the road", body: "Each courier leaves with the route on his phone.", ...card("/media/photos/courier-route.webp", "30% 55%") },
         { tag: "Deliver", title: "At the door", body: "Into the customer's hands, tracked to the last metre.", ...card("/media/photos/lastmile.webp", "55% 50%") },
       ],
@@ -98,7 +98,7 @@ export const profileCopy: Record<Locale, ProfileCopy> = {
       note: "Use one service, or combine all seven.",
       items: [
         { name: "Sellers", who: "Individual sellers and new startups", lines: ["Your first orders, delivered reliably", "Real-time tracking on every shipment", "Grow without switching partners"], cta: "Start on WhatsApp" },
-        { name: "Brands", who: "Growing e-commerce brands", lines: ["Last-mile delivery at volume", "Warehousing with smart inventory control", "Peak capacity planned ahead"], cta: "Plan my operation", featured: true },
+        { name: "Brands", who: "Growing e-commerce brands", lines: ["Last-mile delivery at volume", "Warehousing with smart inventory control", "Peak capacity planned ahead"], cta: "Talk to our team", featured: true },
         { name: "Enterprise", who: "Enterprises, retailers and platforms", lines: ["Couriers, drivers and hub teams on demand", "Seven roles, deployed under governance", "One dedicated account team"], cta: "Discuss requirements" },
       ],
       servicesTitle: "The seven services",
@@ -183,7 +183,7 @@ export const profileCopy: Record<Locale, ProfileCopy> = {
       cards: [
         { tag: "الاستلام", title: "إلى المركز", body: "يُسجَّل المخزون في مركز ام اس جي، جاهزًا للانطلاق.", ...card("/media/msg/hub-open.webp", "50% 55%") },
         { tag: "الفرز", title: "حسب المنطقة", body: "يُفرز كل طرد على الطاولات، مسارًا بمسار.", ...card("/media/photos/sorting.webp", "45% 55%") },
-        { tag: "الإرسال", title: "في طريقها للتوزيع", body: "تُحمَّل طبلية بعد طبلية، وتخرج من الباب.", ...card("/media/photos/dispatch.webp", "38% 55%") },
+        { tag: "الإرسال", title: "في طريقها للتوزيع", body: "تُحمَّل طبلية بعد طبلية، وتخرج من الباب.", ...card("/media/msg/truck-loading.webp", "38% 55%") },
         { tag: "المسار", title: "على الطريق", body: "ينطلق كل مندوب والمسار على هاتفه.", ...card("/media/photos/courier-route.webp", "30% 55%") },
         { tag: "التسليم", title: "عند الباب", body: "في يد العميل، مع تتبع حتى آخر متر.", ...card("/media/photos/lastmile.webp", "55% 50%") },
       ],
@@ -211,7 +211,7 @@ export const profileCopy: Record<Locale, ProfileCopy> = {
       note: "استخدم خدمة واحدة، أو اجمع الخدمات السبع.",
       items: [
         { name: "البائعون", who: "البائعون الأفراد والشركات الناشئة", lines: ["طلباتك الأولى، بتوصيل موثوق", "تتبع مباشر لكل شحنة", "انمُ دون تغيير شريكك"], cta: "ابدأ على واتساب" },
-        { name: "العلامات", who: "علامات التجارة الإلكترونية المتنامية", lines: ["توصيل الميل الأخير بأحجام كبيرة", "تخزين مع تحكم ذكي في المخزون", "سعة مخططة مسبقًا لمواسم الذروة"], cta: "خطّط لعملياتي", featured: true },
+        { name: "العلامات", who: "علامات التجارة الإلكترونية المتنامية", lines: ["توصيل الميل الأخير بأحجام كبيرة", "تخزين مع تحكم ذكي في المخزون", "سعة مخططة مسبقًا لمواسم الذروة"], cta: "تحدث مع فريقنا", featured: true },
         { name: "الشركات", who: "الشركات وتجار التجزئة والمنصات", lines: ["مناديب وسائقون وفرق مراكز عند الطلب", "سبعة أدوار، بانتشار منضبط", "فريق حساب مخصص"], cta: "ناقش متطلباتك" },
       ],
       servicesTitle: "الخدمات السبع",
@@ -273,5 +273,7 @@ export const PARTNER_LOGOS: { name: string; src?: string }[] = [
   { name: "Logistiq", src: "/partners/logistiq.png" },
   { name: "J&T Express", src: "/partners/jt-express.png" },
   { name: "Naqel", src: "/partners/naqel.png" },
+  { name: "noon Minutes", src: "/partners/noon-minutes.png" },
+  { name: "noon Supermall", src: "/partners/noon.png" },
   { name: "Landmark" },
 ];

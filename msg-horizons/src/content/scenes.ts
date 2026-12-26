@@ -46,28 +46,28 @@ export const dispatchDay = {
 };
 
 /**
- * FLEET AT WORK: MSG's own fleet (photographs supplied by MSG, 8 Nov 2026; plates blurred), everyday scenes of the
+ * FLEET AT WORK: MSG's own fleet (photographs supplied by MSG, 26 Dec 2026, with the official livery applied digitally; plates blurred), everyday scenes of the
  * fleet at work (generated photographs; vans without livery) and the long-haul truck in MSG's new livery. They stay out of the real-photo gallery in content/media.ts.
  */
 export const hiaceFleet = {
   title: { en: "The fleet at work, every day.", ar: "الأسطول في العمل، كل يوم." },
   scenes: [
     {
-      src: "/media/msg/fleet-yard.webp",
+      src: "/media/msg/livery-side.webp",
       pos: "45% 55%",
-      alt: { en: "An MSG Horizons Toyota Hiace van in a covered fleet yard, more of the fleet lined up behind it", ar: "مركبة تويوتا هايس من أسطول ام اس جي هورايزونز في ساحة مظللة، وبقية الأسطول مصطفة خلفها" },
+      alt: { en: "A Toyota Hiace van in MSG Horizons livery, white and navy with a blue stripe, in a fleet yard at night", ar: "مركبة تويوتا هايس بهوية ام اس جي هورايزونز، أبيض وكحلي بشريط أزرق، في ساحة المركبات ليلاً" },
       caption: { en: "MSG's own vans, ready before the first run", ar: "مركبات ام اس جي جاهزة قبل أول رحلة" },
     },
     {
-      src: "/media/msg/fleet-hub.webp",
+      src: "/media/msg/livery-front.webp",
       pos: "50% 60%",
-      alt: { en: "MSG Horizons refrigerated vans parked in front of the MSG hub", ar: "مركبات ام اس جي هورايزونز المبرّدة أمام مركز ام اس جي" },
-      caption: { en: "The fleet at MSG's hub", ar: "الأسطول أمام مركز ام اس جي" },
+      alt: { en: "Refrigerated vans in MSG Horizons livery, lined up in the fleet yard", ar: "مركبات مبرّدة بهوية ام اس جي هورايزونز مصطفة في الساحة" },
+      caption: { en: "Lined up for the morning", ar: "مصطفة لرحلات الصباح" },
     },
     {
-      src: "/media/photos/dispatch.webp",
+      src: "/media/msg/truck-loading.webp",
       pos: "40% 55%",
-      alt: { en: "A worker pulling a pallet jack with a wrapped pallet up to a loaded box truck at the dock", ar: "عامل يسحب رافعة طبالي يدوية عليها طبلية مغلّفة نحو شاحنة صندوقية محمّلة عند الرصيف" },
+      alt: { en: "Wrapped pallets inside an open box truck, a worker with a pallet jack at its tail lift", ar: "طبالي مغلّفة داخل شاحنة صندوقية مفتوحة، وعامل مع رافعة طبالي عند بابها الخلفي" },
       caption: { en: "Out for dispatch", ar: "في طريقها للتوزيع" },
     },
     {
@@ -85,19 +85,14 @@ export const hiaceFleet = {
   ] satisfies Scene[],
 };
 
-/** MSG's own fleet and sites, photographed by MSG (supplied 8 Nov 2026; number plates blurred). For the fleet helix. */
+/** MSG's own fleet and sites, from photographs MSG supplied on 26 Dec 2026 (number plates blurred; the van's livery is applied digitally). For the fleet gallery (ui/ScrollStack). */
 export const msgFleet = {
   title: { en: "MSG's fleet and sites", ar: "أسطول ام اس جي ومواقعها" },
   prev: { en: "Previous photo", ar: "الصورة السابقة" },
   next: { en: "Next photo", ar: "الصورة التالية" },
   scenes: [
-    { src: "/media/msg/fleet-hub-front.webp", pos: "50% 60%", alt: { en: "Five MSG Horizons refrigerated vans lined up in front of the MSG hub", ar: "خمس مركبات مبرّدة من ام اس جي هورايزونز أمام مركز ام اس جي" }, caption: { en: "Five vans, ready at the hub", ar: "خمس مركبات جاهزة أمام المركز" } },
-    { src: "/media/msg/fleet-hub-side.webp", pos: "45% 60%", alt: { en: "An MSG Horizons van at the hub entrance with the fleet lined up behind it", ar: "مركبة ام اس جي هورايزونز عند مدخل المركز والأسطول مصطف خلفها" }, caption: { en: "At the hub entrance", ar: "عند مدخل المركز" } },
-    { src: "/media/msg/fleet-hub-row.webp", pos: "55% 60%", alt: { en: "An MSG Horizons van in front of a row of MSG vans at the hub", ar: "مركبة ام اس جي هورايزونز أمام صف من مركبات ام اس جي عند المركز" }, caption: { en: "The fleet, lined up", ar: "الأسطول مصطفاً" } },
-    { src: "/media/msg/fleet-hub.webp", pos: "50% 60%", alt: { en: "MSG Horizons refrigerated vans parked at the MSG hub", ar: "مركبات ام اس جي هورايزونز المبرّدة عند مركز ام اس جي" }, caption: { en: "Refrigerated vans at the hub", ar: "المركبات المبرّدة عند المركز" } },
-    { src: "/media/msg/fleet-yard.webp", pos: "45% 55%", alt: { en: "An MSG Horizons Toyota Hiace in a covered yard, the fleet behind it", ar: "مركبة تويوتا هايس من ام اس جي هورايزونز في ساحة مظللة والأسطول خلفها" }, caption: { en: "In the covered yard", ar: "في الساحة المظللة" } },
-    { src: "/media/msg/hub-facade-day.webp", pos: "50% 50%", alt: { en: "The front of the MSG Horizons hub in Sabya", ar: "واجهة مركز ام اس جي هورايزونز في صبيا" }, caption: { en: "The Sabya hub", ar: "مركز صبيا" } },
-    { src: "/media/msg/hub-team-scan.webp", pos: "50% 45%", alt: { en: "MSG Horizons staff scanning parcels between the racks", ar: "فريق ام اس جي هورايزونز يمسح الطرود بين الرفوف" }, caption: { en: "Scanned on the racks", ar: "المسح على الرفوف" } },
-    { src: "/media/msg/outlet-counter.webp", pos: "50% 50%", alt: { en: "The MSG Horizons outlet counter with its framed licences", ar: "كاونتر منفذ ام اس جي هورايزونز وتراخيصه المؤطرة" }, caption: { en: "The MSG outlet", ar: "منفذ ام اس جي" } },
+    { src: "/media/msg/livery-side.webp", pos: "84% 8%", tag: { en: "Fleet", ar: "الأسطول" }, alt: { en: "A van in MSG Horizons livery: white cab, navy sides, a blue stripe and the MSG logo", ar: "مركبة بهوية ام اس جي هورايزونز: مقدمة بيضاء وجوانب كحلية وشريط أزرق وشعار ام اس جي" }, caption: { en: "In MSG's colours", ar: "بألوان ام اس جي" } },
+    { src: "/media/msg/sabya-street.webp", pos: "24% 50%", tag: { en: "Sabya hub", ar: "مركز صبيا" }, alt: { en: "The MSG Horizons warehouse in Sabya from the street, its door open under the MSG sign", ar: "مستودع ام اس جي هورايزونز في صبيا من الشارع، وبابه مفتوح تحت لوحة ام اس جي" }, caption: { en: "The Sabya warehouse", ar: "مستودع صبيا" } },
+    { src: "/media/msg/naseem-outlet.webp", pos: "84% 40%", tag: { en: "Al Naseem, Riyadh", ar: "النسيم، الرياض" }, alt: { en: "An iMile van parked by the shops on the street of MSG's iMile franchise outlet in Al Naseem, Riyadh", ar: "مركبة iMile أمام المحلات في شارع منفذ امتياز iMile الذي تديره ام اس جي في حي النسيم بالرياض" }, caption: { en: "Our new iMile franchise outlet", ar: "منفذنا الجديد بامتياز iMile" } },
   ],
 };

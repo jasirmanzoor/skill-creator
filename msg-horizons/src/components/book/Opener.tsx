@@ -1,15 +1,18 @@
+"use client";
+
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { fmt, type Locale } from "@/content/i18n";
 import { bookCopy, CHAPTERS } from "@/content/chapters";
-import ScrollExpand from "../fx/ScrollExpand";
-import MaskWord from "../fx/MaskWord";
-import ReelBackdrop from "../fx/ReelBackdrop";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { Van } from "../hero/Hero";
 
-/** each chapter's opening plate: one of MSG's own photographs (public/media/msg) */
-export const PLATE: Record<string, { src: string; pos: string; srcAr?: string }> = {
+/** each chapter's photograph on the site map (PushMenu, SideMap) */
+export const PLATE: Record<string, { src: string; pos: string }> = {
   why: { src: "/media/msg/hub-open.webp", pos: "50% 55%" },
-  estimate: { src: "/media/photos/price-en.webp", srcAr: "/media/photos/price-ar.webp", pos: "50% 50%" }, // MSG's rate set against SMSA, Aramex and iMile (names only)
-  planner: { src: "/media/photos/plan-fleet.webp", pos: "85% 30%" }, // MSG vans on a Riyadh highway, plan → dispatch → track → deliver (supplied by MSG)
-  "live-tracking": { src: "/media/photos/van-desert.webp", pos: "74% 62%" }, // the van in the new livery, on the road out of town
+  estimate: { src: "/media/photos/van-road.webp", pos: "50% 62%" },
+  planner: { src: "/media/photos/plan-fleet.webp", pos: "85% 30%" },
+  "live-tracking": { src: "/media/photos/van-desert.webp", pos: "74% 62%" },
   fleet: { src: "/media/msg/hub-aerial.webp", pos: "50% 50%" },
   proof: { src: "/media/msg/hub-team.webp", pos: "60% 55%" },
   enterprise: { src: "/media/photos/sorting.webp", pos: "50% 50%" },
@@ -17,43 +20,38 @@ export const PLATE: Record<string, { src: string; pos: string; srcAr?: string }>
 };
 
 /**
- * A chapter opens on a plate (React Bits' ScrollExpand): the chapter's name, cut out of the brand film, over a framed
- * photograph. Scrolling in, the frame opens to the whole screen and the name gives way to the chapter's promise;
- * then the chapter itself begins. The cover chapter has its own hero and no plate.
+ * A chapter opens on a road sign rather than a picture: its name and promise in large type that drive across the page
+ * as you scroll, every other chapter the other way, with an MSG van on the road under them. It is about a sixth of a
+ * screen tall. The cover has its own hero and the profile its own book, so neither has one.
  */
 export default function Opener({ n, lang }: { n: number; lang: Locale }) {
+  const box = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: box, offset: ["start end", "end start"] });
+  const back = n % 2 === 1; // odd chapters drive the other way
+  const s = lang === "ar" ? 1 : -1;
+  const x = useTransform(scrollYProgress, [0, 1], back ? [`${s * 34}%`, "0%"] : ["0%", `${s * 34}%`]);
+  const van = useTransform(scrollYProgress, [0.05, 0.95], back ? [`${-s * 100}%`, "0%"] : ["0%", `${-s * 100}%`]);
   const ch = CHAPTERS[n];
-  const plate = PLATE[ch.id];
-  if (!plate) return null;
-  const c = bookCopy[lang];
-  const label = fmt(c.chapter, { n: n + 1, total: CHAPTERS.length });
+  if (!PLATE[ch.id]) return null;
+  const run = (
+    <>
+      <span>{ch.title[lang]}</span>
+      <span className="text-brand-bright">{ch.hint[lang]}</span>
+    </>
+  );
   return (
-    <ScrollExpand
-      src={lang === "ar" && plate.srcAr ? plate.srcAr : plate.src}
-      mediaPosition={plate.pos}
-      startWidth={50}
-      startHeight={58}
-      mobileStart={[86, 50]}
-      startRadius={28}
-      shape="hex"
-      mediaZoom={1.25}
-      scrollDistance={0.45}
-      holdDistance={0.08}
-      overlayScrim={0.5}
-      className="chapter-plate"
-      backdrop={<ReelBackdrop />}
-      title={
-        <div className="w-[min(86vw,44rem)] text-center text-white">
-          <p className="num mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-mint rtl:tracking-normal">{label}</p>
-          <MaskWord text={ch.title[lang]} lang={lang} scale={0.12} className="w-full font-display" fallbackClassName="block font-display text-[clamp(2.4rem,7vw,5rem)] font-semibold leading-[1.2]" />
-        </div>
-      }
-    >
-      <div className="mx-auto grid h-full max-w-7xl content-end px-5 pb-44 text-white lg:px-8 lg:pb-32">
-        <p className="num text-xs font-semibold uppercase tracking-[0.2em] text-brand-mint rtl:tracking-normal">{label}</p>
-        <p className="mt-3 max-w-3xl font-display text-[clamp(2.2rem,5.5vw,4.6rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-balance rtl:leading-[1.3] rtl:tracking-normal">{ch.title[lang]}</p>
-        <p className="mt-4 max-w-xl text-lg text-white/85">{ch.hint[lang]}</p>
+    <div ref={box} data-theme="dark" className="relative overflow-x-clip bg-pitch pt-5 text-white lg:pt-8">
+      <p className="sr-only">{fmt(bookCopy[lang].chapter, { n: n + 1, total: CHAPTERS.length })}: {ch.title[lang]}. {ch.hint[lang]}</p>
+      <motion.div aria-hidden="true" style={reduce ? undefined : { x }}
+        className="flex w-max items-baseline gap-x-[0.5em] whitespace-nowrap px-5 font-display text-[clamp(2.6rem,7vw,5.5rem)] font-semibold leading-[1.15] tracking-[-0.04em] will-change-transform rtl:leading-[1.4] rtl:tracking-normal">
+        {run}{run}{run}
+      </motion.div>
+      <div aria-hidden="true" className="relative mt-1 h-9 border-b-2 border-dashed border-white/25 lg:h-11">
+        <motion.span style={reduce ? undefined : { x: van }} className="absolute inset-x-0 bottom-0">
+          <Van className={`h-8 w-13 lg:h-10 lg:w-16 ${back === (lang === "ar") ? "" : "-scale-x-100"}`} />
+        </motion.span>
       </div>
-    </ScrollExpand>
+    </div>
   );
 }

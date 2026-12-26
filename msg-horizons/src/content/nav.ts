@@ -12,7 +12,6 @@ export type NavId =
   | "services"
   | "fleet"
   | "proof"
-  | "gallery"
   | "enterprise"
   | "contact";
 
@@ -36,7 +35,6 @@ export const OBSERVED_SECTIONS: readonly NavId[] = [
   "services",
   "fleet",
   "proof",
-  "gallery",
   "enterprise",
   "contact",
 ] as const;

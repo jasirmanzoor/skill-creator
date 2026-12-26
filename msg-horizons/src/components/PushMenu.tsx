@@ -17,17 +17,18 @@ import { CHAPTERS } from "@/content/chapters";
 import { PLATE as OPENER_PLATE } from "./book/Opener";
 
 /** the site map's card: each chapter's opening photo, plus the two chapters that open without one */
-export const PLATE: Record<string, { src: string; pos: string; srcAr?: string }> = {
+export const PLATE: Record<string, { src: string; pos: string }> = {
   ...OPENER_PLATE,
   hero: { src: "/media/msg/hub-open.webp", pos: "50% 55%" },
   profile: { src: "/media/msg/facade-sky.jpg", pos: "50% 50%" },
 };
 import Image from "next/image";
+import { ArrowIcon } from "./ui/icons";
 import { AnimatePresence, motion } from "motion/react";
 import { facts, whatsappLink } from "@/content/facts";
 import type { Dictionary, Locale } from "@/content/i18n";
+import { driversCopy } from "@/content/drivers";
 import { goTo } from "@/lib/book";
-import { openPlanner } from "@/lib/deck";
 import { lockScroll } from "@/lib/scroller";
 import { track } from "@/lib/analytics";
 import { useActiveSection } from "@/lib/use-active-section";
@@ -216,13 +217,17 @@ export default function PushMenu({ t, lang, open, onClose }: { t: Dictionary; la
 
         <div className="grid gap-5 border-t border-white/10 px-6 py-6 sm:px-8" style={{ ...row(n), transform: open ? "translateY(0)" : "translateY(16px)", opacity: open ? 1 : 0 }}>
           <div className="grid grid-cols-2 gap-2.5">
-            <a href="#planner" onClick={(e) => { e.preventDefault(); onClose(); track("cta_click", { cta: "plan", location: "site_map" }); window.setTimeout(openPlanner, 60); }} className="rounded-full bg-white px-4 py-3 text-center text-sm font-semibold text-teal-deep">
-              {t.nav.ctaShort}
+            <a href="#contact" onClick={(e) => { e.preventDefault(); land("contact"); }} className="rounded-full bg-white px-4 py-3 text-center text-sm font-semibold text-teal-deep">
+              {t.nav.talk}
             </a>
             <a href={whatsappLink(t.wa.general)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { location: "site_map" })} className="rounded-full px-4 py-3 text-center text-sm font-semibold text-white ring-1 ring-white/25">
               {t.nav.whatsapp}
             </a>
           </div>
+          <a href={`/${lang}/drivers`} className="inline-flex min-h-11 items-center justify-between border-y border-white/10 py-2 font-semibold text-white/90 hover:text-white">
+            {driversCopy[lang].link}
+            <ArrowIcon className="size-4 rtl:rotate-180" />
+          </a>
           <div className="flex flex-wrap items-end justify-between gap-4 text-sm">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/45 rtl:tracking-normal">{t.nav.reach}</p>

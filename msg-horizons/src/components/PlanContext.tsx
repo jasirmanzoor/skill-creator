@@ -18,7 +18,8 @@ type Ctx = {
   quote: Quote;
   setQuote: (q: Partial<Quote>) => void;
 };
-const START: Quote = { lane: "intra", orders: 300 };
+// opens on a small shop's volume, so the first price anyone sees is the one a new seller would pay
+const START: Quote = { lane: "intra", orders: 100 };
 const PlanCtx = createContext<Ctx>({ plan: null, setPlan: () => {}, seed: null, startWith: () => {}, quote: START, setQuote: () => {} });
 
 export function PlanProvider({ children }: { children: React.ReactNode }) {

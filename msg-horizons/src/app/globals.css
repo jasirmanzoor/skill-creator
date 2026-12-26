@@ -32,7 +32,7 @@
   --color-sand-500: #4db8fa;
   --color-sand-700: #0a5a99;
   --color-sand-900: #142240;
-  --color-whatsapp: #128c4a;
+  --color-whatsapp: #0f8044;
   /* Red Sea glass: daylight Jeddah water */
   --color-sea-50: #f1f7fd;
   --color-sea-100: #e1effb;
@@ -142,10 +142,10 @@ a { text-underline-offset: 0.2em; }
   :lang(ar) .h-scene { line-height: 1.3; letter-spacing: 0; word-spacing: normal; }
 
   /* Vertical rhythm: every band uses one of two paddings. */
-  .sec { padding-block: 6rem; }
+  .sec { padding-block: 4.5rem; }
   .sec-finale { padding-block: 7rem; }
   @media (min-width: 64rem) {
-    .sec { padding-block: 8rem; }
+    .sec { padding-block: 6.5rem; }
     .sec-finale { padding-block: 10rem; }
   }
 
@@ -453,6 +453,8 @@ html[dir="rtl"].push-open .push-shift { translate: var(--push-w) 0; }
 @keyframes hi-console { from { opacity: 0; transform: translateY(70px) rotateX(28deg) scale(0.92); } }
 /* the console's floor and scan (components/hero/Command.tsx) */
 @keyframes cmd-floor { to { background-position: 0 64px; } }
+@keyframes credits-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes cmd-route { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes cmd-scan { from { transform: translateY(-100%); } to { transform: translateY(420%); } }
 [data-intro="skip"] .hi { animation: none !important; }
 /* once the walk-in has left the facade behind, its ambient loops stop */
@@ -557,13 +559,11 @@ html[dir="rtl"].push-open .push-shift { translate: var(--push-w) 0; }
 /* Without JavaScript there is no .book class and every chapter stacks into one long page. */
 html.book [data-chapter]:not([data-current]) { display: none; }
 /* the first-visit guide above the rail: a mouse's wheel rolling down */
-@keyframes guide-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(9px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
 [data-chapter]:focus { outline: none; }
 html.book:not([data-open-chapter="contact"]) .book-footer { display: none; }
 
 /* Chrome that stays put while the page turns underneath it */
 body > header { view-transition-name: site-header; }
-.route-rail { view-transition-name: route-rail; }
 .mobile-bar { view-transition-name: mobile-bar; }
 
 /*
@@ -633,21 +633,9 @@ body > header { view-transition-name: site-header; }
   .turn-card:hover { transform: none; }
 }
 
-/* ---------- The route rail (components/book/RouteRail) ---------- */
-.rail-track {
-  scrollbar-width: none;
-  mask-image: linear-gradient(to right, transparent, #000 1.5rem, #000 calc(100% - 1.5rem), transparent);
-}
-.rail-track::-webkit-scrollbar { display: none; }
-.rail-light {
-  background: radial-gradient(circle, rgba(0,157,248, 0.55) 0%, rgba(0,157,248, 0.18) 45%, transparent 70%);
-  animation: rail-breathe 2.8s var(--ease-ambient) infinite;
-}
-@keyframes rail-breathe { 50% { transform: scale(1.25); opacity: 0.7; } }
-@media (prefers-reduced-motion: reduce) { .rail-light { animation: none; } }
 /* the chrome shows its new state at once; its own motion (the rail's light, the bar) does the moving */
-::view-transition-old(site-header), ::view-transition-old(route-rail), ::view-transition-old(mobile-bar) { display: none; }
-::view-transition-new(site-header), ::view-transition-new(route-rail), ::view-transition-new(mobile-bar) { animation: none; }
+::view-transition-old(site-header), ::view-transition-old(mobile-bar) { display: none; }
+::view-transition-new(site-header), ::view-transition-new(mobile-bar) { animation: none; }
 
 /* ---------- The company profile book (components/ui/FlipBook) ---------- */
 .flipbook { width: min(18rem, 42vw); aspect-ratio: 0.72; }
@@ -715,7 +703,7 @@ html.dark {
 html.dark .bg-white { background-color: var(--color-surface); }
 html.dark .bg-ink { color: var(--color-paper); }
 html.dark .bg-teal-deep { background-color: #1c2c51; }
-html.dark .btn-primary:not(.on-dark) { background-color: #0f5a61; color: #fff; }
+html.dark .btn-primary:not(.on-dark) { background-color: #006bb6; color: #fff; }
 /* filled brand and teal controls keep their daylight depth, so white type on them stays legible */
 html.dark .bg-brand { background-color: #006bb6; }
 html.dark .bg-teal { background-color: #0a5a99; }
@@ -737,7 +725,7 @@ html.dark { background: var(--color-night); }
   from { clip-path: circle(0 at var(--theme-x, 90%) var(--theme-y, 2rem)); }
   to { clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 90%) var(--theme-y, 2rem)); }
 }
-:root[data-theme-turn] body > header, :root[data-theme-turn] .route-rail, :root[data-theme-turn] .mobile-bar { view-transition-name: none; }
+:root[data-theme-turn] body > header, :root[data-theme-turn] .mobile-bar { view-transition-name: none; }
 /* Red Sea glass at night: deep water, lit glass */
 html.dark .sea-band {
   background:
@@ -761,23 +749,6 @@ html.dark aside.text-sand-900 .bg-white { background-color: #fff; }
 /* the pitch's own clock: how long until the scene turns over by itself (components/pitch) */
 .pitch-timer { animation: pitch-timer linear both; }
 @keyframes pitch-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-/* ---------- React Bits: ScrollExpand (components/fx) ---------- */
-.scroll-expand { position: relative; width: 100%; }
-.scroll-expand__track { position: relative; }
-.scroll-expand__stage { position: sticky; top: 0; display: grid; place-items: center; overflow: hidden; }
-.scroll-expand__frame { position: absolute; inset: 0; overflow: hidden; will-change: clip-path; }
-.scroll-expand__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
-.scroll-expand__shade { position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 50%, rgb(8 11 16 / 0.5), rgb(8 11 16 / 0.15)); pointer-events: none; }
-.scroll-expand__scrim { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: linear-gradient(180deg, rgb(8 11 16 / 0.55), rgb(8 11 16 / 0.92)); }
-.scroll-expand__overlay { position: absolute; inset: 0; opacity: 0; }
-.scroll-expand__title { position: relative; z-index: 2; display: grid; place-items: center; }
-.scroll-expand__hint {
-  position: absolute; bottom: 11.5rem; inset-inline: 0; z-index: 2; text-align: center; pointer-events: none;
-  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: rgb(255 255 255 / 0.7);
-}
-:lang(ar) .scroll-expand__hint { letter-spacing: 0; }
-@media (min-width: 64rem) { .scroll-expand__hint { bottom: 7.5rem; } }
 
 /* MaskedHeading on the headings (components/fx/MaskedHeadings): the real text stays in place, see-through, under its mask */
 [data-masked] { -webkit-text-fill-color: transparent; }

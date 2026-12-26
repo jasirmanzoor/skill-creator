@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: path,
       languages: { en: `/en/delivery/${city}`, ar: `/ar/delivery/${city}`, "x-default": `/en/delivery/${city}` },
     },
-    openGraph: {
+    openGraph: { images: [`/${lang}/opengraph-image`],
       type: "website",
       siteName: facts.name,
       url: path,

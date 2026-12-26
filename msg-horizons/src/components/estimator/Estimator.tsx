@@ -1,49 +1,38 @@
 "use client";
 
-import { EASE_OUT, SPRING_UI } from "@/lib/motion";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { useState } from "react";
-import { roadmapCopy, SEGMENTS, SEGMENT_PERSONA, type Segment } from "@/content/roadmap";
-import type { Dictionary, Locale } from "@/content/i18n";
-import { ordersFromSlider, sliderFromOrders, volumeBand, AREAS, type SizerInput } from "@/lib/sizer";
-import { operatingModel } from "@/lib/planner";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { SPRING_UI } from "@/lib/motion";
+import { LayoutGroup, motion } from "motion/react";
+import { roadmapCopy, SEGMENTS, type Segment } from "@/content/roadmap";
+import type { Locale } from "@/content/i18n";
+import { orderKeys } from "@/lib/order-keys";
+import { ordersFromSlider, sliderFromOrders, AREAS, type SizerInput } from "@/lib/sizer";
+import { approxCost } from "@/lib/estimate";
+import { heroCopy } from "@/content/hero";
+import { whatsappLink } from "@/content/facts";
 import { track } from "@/lib/analytics";
-import PlanCard from "./PlanCard";
+import { WhatsAppIcon } from "../ui/icons";
 import { MustList, QuoteBlock } from "../planner/Covered";
 
 /**
- * The terminus of the roadmap: profile, volume, cash share, area and storage in; a live structure out.
- * Every change morphs the containers (shared layout) and rolls the numbers; "Generate my plan"
- * teleports the panel into the Curated Recommendation Plan.
+ * The full estimate: profile, volume, cash share, area and storage in; the price per order and per month out, from
+ * MSG's rate card, ready to send on WhatsApp. It prices only: the plan builder is its own chapter.
  */
 export default function Estimator({
-  t, lang, segment, onSegment, net, onNet,
+  lang, segment, onSegment, net, onNet,
 }: {
-  t: Dictionary; lang: Locale; segment: Segment; onSegment: (s: Segment) => void; net: SizerInput; onNet: (v: SizerInput) => void;
+  lang: Locale; segment: Segment; onSegment: (s: Segment) => void; net: SizerInput; onNet: (v: SizerInput) => void;
 }) {
   const c = roadmapCopy[lang];
   const e = c.est;
-  const reduce = useReducedMotion();
-  const [phase, setPhase] = useState<"input" | "plan">("input");
-  const persona = SEGMENT_PERSONA[segment];
+  const cost = approxCost(net);
+  const message = heroCopy[lang].quote.wa.replace("{n}", cost.orders.toLocaleString("en-US")).replace("{lane}", e.areas[net.area]).replace("{rate}", String(cost.perOrder));
   const set = <K extends keyof SizerInput>(k: K, v: SizerInput[K]) => onNet({ ...net, [k]: v });
 
   return (
     <div id="estimator" className="sea-glass relative scroll-mt-24 overflow-hidden rounded-3xl p-5 sm:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 end-[-10%] size-[28rem] rounded-full bg-sea-100 blur-3xl" />
       <LayoutGroup>
-        <AnimatePresence mode="wait" initial={false}>
-          {phase === "input" ? (
-            <motion.div
-              key="input"
-              layout
-              initial={reduce ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? undefined : { opacity: 0, scale: 0.97, transition: { duration: 0.16, ease: EASE_OUT } }}
-              transition={{ duration: 0.3, ease: EASE_OUT }}
-              className="relative grid gap-8 lg:grid-cols-[1.25fr_1fr]"
-            >
+            <div className="relative grid gap-8 lg:grid-cols-[1.25fr_1fr]">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal rtl:tracking-normal">{e.eyebrow}</p>
                 <h3 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-teal-deep rtl:tracking-normal">{e.title}</h3>
@@ -62,7 +51,8 @@ export default function Estimator({
                 </div>
 
                 <Range label={e.orders} value={`${net.orders.toLocaleString("en-US")} ${e.ordersUnit}`} min={0} max={1000} step={1}
-                  current={Math.round(sliderFromOrders(net.orders) * 1000)} onChange={(v) => set("orders", ordersFromSlider(v / 1000))} />
+                  current={Math.round(sliderFromOrders(net.orders) * 1000)} onChange={(v) => set("orders", ordersFromSlider(v / 1000))}
+                  onKeyDown={(ev) => orderKeys(ev, net.orders, ordersFromSlider, sliderFromOrders, (n) => set("orders", n))} />
                 <Range label={e.cod} value={`${net.cod}%`} min={0} max={100} step={5} current={net.cod} onChange={(v) => set("cod", v)} />
 
                 <p className="mt-6 text-sm font-medium text-teal-deep/85">{e.area}</p>
@@ -86,32 +76,21 @@ export default function Estimator({
 
               {/* live read-out */}
               <motion.div layout className="relative self-start rounded-2xl border border-white bg-sea-100/80 p-5 shadow-[0_24px_48px_-28px_rgba(10,90,153,0.5)] backdrop-blur-md">
-                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-teal rtl:tracking-normal">
-                  <span className="relative inline-flex size-2"><span className="absolute inset-0 animate-ping rounded-full bg-teal/60 motion-reduce:hidden" /><span className="relative size-2 rounded-full bg-teal" /></span>
-                  {t.planner.result.models[operatingModel({ persona, cargo: [], volume: volumeBand(net.orders), priorities: [] })].name}
-                </p>
-                <div className="mt-4"><QuoteBlock net={net} lang={lang} tone="tint" /></div>
+                <div><QuoteBlock net={net} lang={lang} tone="tint" /></div>
                 <div className="mt-4"><MustList lang={lang} compact /></div>
-                <button
-                  type="button"
-                  onClick={() => { setPhase("plan"); track("planner_complete", { model: "roadmap_estimator", modules: segment }); document.getElementById("estimator")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }}
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 font-semibold text-ink shadow-[0_18px_40px_-18px_rgba(0,157,248,0.9)] transition-transform hover:-translate-y-0.5"
-                >
-                  {e.build}
-                </button>
+                <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { location: "estimator" })}
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-whatsapp px-5 py-3.5 font-semibold text-white">
+                  <WhatsAppIcon className="size-5" /> {c.plan.whatsapp}
+                </a>
                 <p className="mt-3 text-xs text-teal-deep/65">{c.plan.example}</p>
               </motion.div>
-            </motion.div>
-          ) : (
-            <PlanCard key="plan" t={t} lang={lang} segment={segment} net={net} onEdit={() => setPhase("input")} />
-          )}
-        </AnimatePresence>
+            </div>
       </LayoutGroup>
     </div>
   );
 }
 
-function Range({ label, value, min, max, step, current, onChange }: { label: string; value: string; min: number; max: number; step: number; current: number; onChange: (v: number) => void }) {
+function Range({ label, value, min, max, step, current, onChange, onKeyDown }: { label: string; value: string; min: number; max: number; step: number; current: number; onChange: (v: number) => void; onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void }) {
   return (
     <div className="mt-6">
       <div className="flex items-end justify-between gap-4">
@@ -119,7 +98,7 @@ function Range({ label, value, min, max, step, current, onChange }: { label: str
         <output className="num font-display text-2xl font-semibold text-teal-deep">{value}</output>
       </div>
       <input type="range" aria-label={label} aria-valuetext={value} min={min} max={max} step={step} value={current}
-        onChange={(ev) => onChange(+ev.target.value)} className="est-range mt-2 w-full" />
+        onKeyDown={onKeyDown} onChange={(ev) => onChange(+ev.target.value)} className="est-range mt-2 w-full" />
     </div>
   );
 }

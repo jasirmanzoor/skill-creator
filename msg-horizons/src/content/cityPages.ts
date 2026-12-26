@@ -44,6 +44,17 @@ export const CITIES: Record<CitySlug, { en: string; ar: string; region: Region }
   tabuk: { en: "Tabuk", ar: "تبوك", region: "tabuk" },
 };
 
+/** other spellings people type for the cities above */
+export const CITY_ALIASES: Partial<Record<CitySlug, string[]>> = {
+  "al-kharj": ["kharj", "alkharj"],
+  khobar: ["al khobar", "alkhobar"],
+  hofuf: ["al hofuf", "alhofuf", "ahsa", "al ahsa", "الأحساء"],
+  jazan: ["jizan", "gizan", "jizzan", "جيزان"],
+  "al-eidabi": ["eidabi", "aidabi", "عيدابي"],
+  madinah: ["medina", "al madinah", "المدينة"],
+  "khamis-mushait": ["khamis", "خميس"],
+};
+
 export const citiesInRegion = (r: Region) => CITY_SLUGS.filter((s) => CITIES[s].region === r);
 const neighbours = (slug: CitySlug) => citiesInRegion(CITIES[slug].region).filter((s) => s !== slug);
 const list = (lang: Locale, slugs: readonly CitySlug[]) =>
@@ -54,11 +65,11 @@ const list = (lang: Locale, slugs: readonly CitySlug[]) =>
 /** Where the city is run from: MSG's Riyadh headquarters, or its own Sabya hub for the Jazan Region. */
 const base = (slug: CitySlug, lang: Locale) => {
   const r = CITIES[slug].region;
-  if (r === "jazan") return lang === "ar" ? "مستودع MSG في صبيا" : "MSG's own hub in Sabya";
-  return lang === "ar" ? "مقر MSG في الرياض" : "MSG's headquarters in Riyadh";
+  if (r === "jazan") return lang === "ar" ? "مستودع ام اس جي في صبيا" : "MSG's own hub in Sabya";
+  return lang === "ar" ? "مقر ام اس جي في الرياض" : "MSG's headquarters in Riyadh";
 };
 
-export const cityChrome: Record<Locale, { section: string; hubTitle: string; hubDescription: string; hubH1: string; hubLead: string; hubLink: string }> = {
+export const cityChrome: Record<Locale, { section: string; hubTitle: string; hubDescription: string; hubH1: string; hubLead: string; hubLink: string; checkTitle: string; checkHint: string; yes: string; no: string; ask: string; wa: string }> = {
   en: {
     section: "Delivery cities",
     hubTitle: "Delivery Cities in Saudi Arabia, with Cash on Delivery",
@@ -66,14 +77,26 @@ export const cityChrome: Record<Locale, { section: string; hubTitle: string; hub
     hubH1: "Where MSG Horizons delivers",
     hubLead: `Shipping, delivery and cash on delivery in ${CITY_SLUGS.length} cities across eight regions of the Kingdom, run by 1,000+ couriers, 100+ vehicles and 24/7 operations.`,
     hubLink: "Delivery cities",
+    checkTitle: "Is my city covered?",
+    checkHint: "Type a city, e.g. Dammam",
+    yes: "Yes, MSG delivers in {city}",
+    no: `{city} is not one of MSG's ${CITY_SLUGS.length} delivery cities yet. Tell us what you ship there and we'll tell you what is possible.`,
+    ask: "Ask about {city}",
+    wa: "Hello MSG Horizons, I would like to deliver in {city}. It is not on your list of cities. Can you help?",
   },
   ar: {
     section: "مدن التوصيل",
     hubTitle: "مدن التوصيل في السعودية مع الدفع عند الاستلام",
-    hubDescription: `توصل MSG Horizons في ${CITY_SLUGS.length} مدينة في السعودية، جميعها مع الدفع عند الاستلام: ${list("ar", CITY_SLUGS)}.`,
-    hubH1: "أين توصل MSG Horizons",
+    hubDescription: `توصل ام اس جي هورايزونز في ${CITY_SLUGS.length} مدينة في السعودية، جميعها مع الدفع عند الاستلام: ${list("ar", CITY_SLUGS)}.`,
+    hubH1: "أين توصل ام اس جي هورايزونز",
     hubLead: `شحن وتوصيل ودفع عند الاستلام في ${CITY_SLUGS.length} مدينة في ثماني مناطق من المملكة، بأكثر من 1,000 مندوب و100 مركبة وتشغيل على مدار الساعة.`,
     hubLink: "مدن التوصيل",
+    checkTitle: "هل تغطون مدينتي؟",
+    checkHint: "اكتب المدينة، مثال: الدمام",
+    yes: "نعم، توصل ام اس جي في {city}",
+    no: `{city} ليست ضمن مدن التوصيل الـ${CITY_SLUGS.length} لدى ام اس جي حالياً. أخبرنا بما تشحنه إليها لنوضح لك الممكن.`,
+    ask: "اسأل عن {city}",
+    wa: "مرحباً ام اس جي هورايزونز، أرغب في التوصيل في {city}، وهي ليست ضمن قائمة مدنكم. هل يمكنكم المساعدة؟",
   },
 };
 
@@ -87,22 +110,22 @@ export function cityPage(slug: CitySlug, lang: Locale): ServicePage {
       scene: "last-mile",
       persona: "seller",
       metaTitle: `شركة شحن وتوصيل في ${name} | الدفع عند الاستلام`,
-      metaDescription: `شركة شحن وتوصيل طلبات في ${name}، ${region}، مع الدفع عند الاستلام: MSG Horizons بأكثر من 1,000 مندوب و100 مركبة وتتبع لحظي وتشغيل على مدار الساعة.`,
+      metaDescription: `شركة شحن وتوصيل طلبات في ${name}، ${region}، مع الدفع عند الاستلام: ام اس جي هورايزونز بأكثر من 1,000 مندوب و100 مركبة وتتبع لحظي وتشغيل على مدار الساعة.`,
       keywords: [`شركة شحن ${name}`, `شركة توصيل ${name}`, `شركات توصيل في ${name}`, `توصيل طلبات ${name}`, `الدفع عند الاستلام ${name}`, `مناديب توصيل ${name}`],
       eyebrow: `التوصيل في ${name}`,
       h1: `شركة شحن وتوصيل في ${name}`,
-      lead: `توصل MSG Horizons الطرود وطلبات المتاجر الإلكترونية إلى عملائك في ${name} وتحصّل المبلغ عند الاستلام نيابة عنك، مع تتبع لحظي لكل شحنة، انطلاقاً من ${base(slug, "ar")}.`,
+      lead: `توصل ام اس جي هورايزونز الطرود وطلبات المتاجر الإلكترونية إلى عملائك في ${name} وتحصّل المبلغ عند الاستلام نيابة عنك، مع تتبع لحظي لكل شحنة، انطلاقاً من ${base(slug, "ar")}.`,
       included: [
         { t: `توصيل من الباب إلى الباب في ${name}`, d: "استلام طلباتك وتوصيلها إلى أبواب عملائك بسرعة ودقة." },
-        { t: "الدفع عند الاستلام", d: `يحصّل مناديب MSG المبلغ من عملائك في ${name} عند التسليم.` },
+        { t: "الدفع عند الاستلام", d: `يحصّل مناديب ام اس جي المبلغ من عملائك في ${name} عند التسليم.` },
         { t: "تتبع لحظي", d: "مراقبة كل شحنة لحظياً، مع دعم سريع الاستجابة على مدار الساعة." },
         { t: "طاقة للذروات", d: "مناديب مؤهلون مسبقاً للحملات والمواسم والأيام المزدحمة." },
       ],
       forWho: ["البائعون عبر الإنترنت ومتاجر التواصل الاجتماعي", "العلامات التجارية الإلكترونية المتنامية", "تجار التجزئة والمنشآت", "منصات التوصيل التي تحتاج مناديب"],
       faqs: [
-        { q: `هل توصل MSG Horizons في ${name}؟`, a: `نعم. ${name} من المدن التي تخدمها MSG في ${region}، مع الدفع عند الاستلام${near.length ? `، إلى جانب ${list("ar", near)}` : ""}.` },
-        { q: `هل يستطيع عملائي في ${name} الدفع عند الاستلام؟`, a: "نعم. يحصّل مناديب MSG المبلغ عند الباب، وتُتفق شروط التسوية معك في عرضك." },
-        { q: "ما المدن الأخرى التي تخدمها MSG؟", a: `${list("ar", CITY_SLUGS.filter((s) => s !== slug))}.` },
+        { q: `هل توصل ام اس جي هورايزونز في ${name}؟`, a: `نعم. ${name} من المدن التي تخدمها ام اس جي في ${region}، مع الدفع عند الاستلام${near.length ? `، إلى جانب ${list("ar", near)}` : ""}.` },
+        { q: `هل يستطيع عملائي في ${name} الدفع عند الاستلام؟`, a: "نعم. يحصّل مناديب ام اس جي المبلغ عند الباب، وتُتفق شروط التسوية معك في عرضك." },
+        { q: "ما المدن الأخرى التي تخدمها ام اس جي؟", a: `${list("ar", CITY_SLUGS.filter((s) => s !== slug))}.` },
         { q: `كم تكلفة الشحن إلى ${name}؟`, a: pricingAr },
       ],
       related: [],

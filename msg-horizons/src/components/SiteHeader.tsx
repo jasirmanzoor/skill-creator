@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import Logo from "./ui/Logo";
 import SiteSearch from "./SiteSearch";
 import ThemeToggle from "./ThemeToggle";
-import Glass, { useGlass } from "./fx/Glass";
 import PushMenu, { MenuButton } from "./PushMenu";
 import { track } from "@/lib/analytics";
 import { onBookState } from "@/lib/book";
@@ -56,21 +55,18 @@ export default function SiteHeader({ t, lang }: { t: Dictionary; lang: Locale })
   const ink = !overDark;
   const dark = overDark;
   const linkBase = ink ? "text-muted hover:text-ink" : "text-white/80 hover:text-white";
-  const glass = useGlass();
-  const blur = glass ? "" : " backdrop-blur-md";
 
   return (
     <>
     <header
       className={`push-shift fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
         dark
-          ? `border-white/10 ${glass ? "bg-night/70" : "bg-night/80"}${blur}`
+          ? "border-white/10 bg-night/85 backdrop-blur-md"
           : solid
-            ? `border-line ${glass ? "bg-paper/80" : "bg-paper/90"}${blur}`
+            ? "border-line bg-paper/92 backdrop-blur-md"
             : "border-transparent bg-transparent"
       }`}
     >
-      {dark || solid ? <Glass /> : null}
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
@@ -127,12 +123,11 @@ export default function SiteHeader({ t, lang }: { t: Dictionary; lang: Locale })
             {t.nav.langSwitch}
           </a>
           <a
-            href="#planner"
-            data-plan-open
-            onClick={() => track("cta_click", { cta: "plan", location: "header" })}
+            href="#contact"
+            onClick={() => track("cta_click", { cta: "contact", location: "header" })}
             className={`btn-primary hidden px-4 py-2 text-sm md:inline-flex ${ink ? "" : "on-dark"}`}
           >
-            {t.nav.ctaShort}
+            {t.nav.talk}
           </a>
           <MenuButton open={open} onClick={() => setOpen((o) => !o)} label={t.nav.menu} ink={ink} />
         </div>

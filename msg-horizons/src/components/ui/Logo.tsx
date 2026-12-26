@@ -11,7 +11,7 @@ const FILE: Record<Variant, { src: string; ratio: number }> = {
 
 /**
  * The MSG Horizons Logistics logo, from the 2026 brand guidelines (vector paths taken from the guidelines PDF):
- * the parcel-and-arrow mark with the wordmark. Navy on light grounds; inverted = white for dark grounds. Both are
+ * the parcel-and-arrow mark with the wordmark. Navy on light grounds; inverted = white for dark grounds, as is the dark theme. Both are
  * stacked and cross-fade, so the header can change ground without animating a filter.
  */
 export default function Logo({ className = "", inverted = false, variant = "horizontal", height = 36 }: { className?: string; inverted?: boolean; variant?: Variant; height?: number }) {
@@ -20,8 +20,8 @@ export default function Logo({ className = "", inverted = false, variant = "hori
   const img = "block h-[var(--logo-h)] w-auto transition-opacity duration-200";
   return (
     <span className={`relative inline-flex items-center ${className}`} dir="ltr" style={{ ["--logo-h" as string]: `${height}px` }}>
-      <img src={`${f.src}.svg`} alt="MSG Horizons Logistics" width={width} height={height} className={`${img} ${inverted ? "opacity-0" : "opacity-100"}`} />
-      <img src={`${f.src}-white.svg`} alt="" aria-hidden="true" width={width} height={height} className={`absolute inset-0 ${img} ${inverted ? "opacity-100" : "opacity-0"}`} />
+      <img src={`${f.src}.svg`} alt="MSG Horizons Logistics" width={width} height={height} className={`${img} ${inverted ? "opacity-0" : "opacity-100 dark:opacity-0"}`} />
+      <img src={`${f.src}-white.svg`} alt="" aria-hidden="true" width={width} height={height} className={`absolute inset-0 ${img} ${inverted ? "opacity-100" : "opacity-0 dark:opacity-100"}`} />
     </span>
   );
 }

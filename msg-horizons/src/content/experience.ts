@@ -25,7 +25,7 @@ export const NEEDS_BY_STAGE: Record<NeedStage, NeedId[]> = {
 export const STAGE_IDS = ["enquiry", "requirements", "guide", "recommendations", "agreement", "testing", "live"] as const;
 export type StageId = (typeof STAGE_IDS)[number];
 
-export type PartnerId = "ajex" | "keeta" | "imile" | "logistiqa" | "jt" | "naqel" | "gold";
+export type PartnerId = "ajex" | "keeta" | "imile" | "logistiqa" | "jt" | "naqel" | "landmark" | "noon-minutes" | "noon-supermall";
 
 /**
  * Logos exactly as they appear on the "Professional customers / partners" slide of MSG's 2026 profile
@@ -33,7 +33,9 @@ export type PartnerId = "ajex" | "keeta" | "imile" | "logistiqa" | "jt" | "naqel
  */
 export const PARTNERS: { id: PartnerId; name: string | null; src: string; wide?: boolean }[] = [
   { id: "ajex", name: "AJEX", src: "/partners/ajex.png" },
-  { id: "gold", name: null, src: "/partners/partner-gold.png" },
+  { id: "noon-minutes", name: "noon Minutes", src: "/partners/noon-minutes.png" },
+  { id: "noon-supermall", name: "noon Supermall", src: "/partners/noon.png" },
+  { id: "landmark", name: "Landmark Group", src: "/partners/partner-gold.png" },
   { id: "keeta", name: "Keeta", src: "/partners/keeta.png" },
   { id: "imile", name: "iMile", src: "/partners/imile.png" },
   { id: "naqel", name: "Naqel Express", src: "/partners/naqel.png" },
@@ -168,7 +170,7 @@ export const experience: Record<Locale, Copy> = {
         storage: { q: "أين أحفظ مخزوني؟", a: "تخزين آمن وإدارة مخزون ذكية، والشحن مباشرة من الرف." },
         returns: { q: "ماذا عن المرتجعات؟", a: "الطرود المرتجعة تعود إليك متتبعة مع تسجيل السبب." },
         pod: { q: "كيف أعرف أن الطلب وصل؟", a: "إثبات تسليم لكل شحنة ضمن التتبع اللحظي." },
-        overseas: { q: "نشاطي التجاري خارج السعودية.", a: "بمجرد وصول مخزونك إلى المملكة، تخزّن MSG وتوصّل وتحوّل لك." },
+        overseas: { q: "نشاطي التجاري خارج السعودية.", a: "بمجرد وصول مخزونك إلى المملكة، تخزّن ام اس جي وتوصّل وتحوّل لك." },
         pickups: { q: "أشحن من أكثر من موقع.", a: "نقاط استلام متعددة ضمن جدول استلام واحد." },
         damages: { q: "ماذا لو وصلت شحنة متضررة؟", a: "كل مسح موثّق، والمطالبات وفق شروط اتفاقيتك." },
       },
@@ -178,7 +180,7 @@ export const experience: Record<Locale, Copy> = {
     journey: {
       eyebrow: "من الاستفسار إلى أول توصيل",
       title: "سبع خطوات. فريق واحد مسؤول.",
-      lead: "كل عميل لدى MSG يمر بالمسار الواضح نفسه، فتعرف دائماً ما الخطوة التالية ومن يتولاها.",
+      lead: "كل عميل لدى ام اس جي يمر بالمسار الواضح نفسه، فتعرف دائماً ما الخطوة التالية ومن يتولاها.",
       stages: {
         enquiry: { tag: "اليوم الأول", t: "أرسل استفسارك", d: "دقيقتان على الموقع، أو رسالة واتساب واحدة." },
         requirements: { tag: "نستمع", t: "نحدد متطلباتك", d: "الأحجام والمناطق والذروات ونسبة النقد والمرتجعات، نفهمها أولاً." },
@@ -203,7 +205,7 @@ export const experience: Record<Locale, Copy> = {
     partners: {
       eyebrow: "شركاؤنا وعملاؤنا",
       title: "موثوقون من الأسماء التي تحرّك المملكة.",
-      lead: "منصات توصيل وعلامات لوجستية رائدة تعمل بالفعل مع MSG Horizons، وشحناتك تنضم إلى الشبكة نفسها.",
+      lead: "منصات توصيل وعلامات لوجستية رائدة تعمل بالفعل مع ام اس جي هورايزونز، وشحناتك تنضم إلى الشبكة نفسها.",
       hub: "MSG Horizons",
       note: "أسماء الشركاء وعلاماتهم ملك لأصحابها.",
     },

@@ -18,7 +18,7 @@ const copy = {
   },
   ar: {
     title: "خدمات لوجستية في السعودية",
-    description: "توصيل الميل الأخير وتوصيل طلبات المتاجر والتخزين والشحن البري وإدارة الأساطيل وتوفير مناديب التوصيل في السعودية من MSG Horizons بالرياض.",
+    description: "توصيل الميل الأخير وتوصيل طلبات المتاجر والتخزين والشحن البري وإدارة الأساطيل وتوفير مناديب التوصيل في السعودية من ام اس جي هورايزونز بالرياض.",
     h1: "خدمات لوجستية في أنحاء السعودية",
     lead: "شريك واحد مسؤول عن التوصيل والتخزين والشحن والأسطول والقوى العاملة، من الرياض بأكثر من 1,000 مندوب و100 مركبة وتشغيل على مدار الساعة.",
   },
@@ -47,7 +47,7 @@ export default async function ServicesIndex({ params }: Props) {
           <a href={`/${lang}`} className="rounded" aria-label="MSG Horizons"><Logo /></a>
           <nav className="flex items-center gap-2 sm:gap-4">
             <a href={`/${other}/services`} hrefLang={other} className="rounded px-2 py-1 text-sm text-muted hover:text-ink">{c.langSwitch}</a>
-            <a href={`/${lang}?build=1#planner`} className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-3">{t.nav.cta}</a>
+            <a href={`/${lang}#contact`} className="whitespace-nowrap rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-3">{t.nav.talk}</a>
           </nav>
         </div>
       </header>

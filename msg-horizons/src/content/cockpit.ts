@@ -37,7 +37,7 @@ export const cockpitCopy: Record<Locale, {
     tabsLabel: "خطتك",
     setup: "منظومتك حتى الآن",
     console: "تحكّم ام اس جي · منشئ الخطة",
-    built: "اكتملت {n}%",
+    built: "اكتمل {n}٪",
     draft: "خطة أولية",
     estimate: "سعرك حتى الآن",
     open: "ابدأ بناء خطتي",

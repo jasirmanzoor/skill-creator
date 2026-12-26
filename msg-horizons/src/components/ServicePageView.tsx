@@ -22,7 +22,7 @@ export default function ServicePageView({ t, lang, pg, path, section, related }:
 }) {
   const c = pageChrome[lang];
   const other: Locale = lang === "en" ? "ar" : "en";
-  const planHref = `/${lang}?persona=${pg.persona}#planner`;
+  const contactHref = `/${lang}#contact`;
 
   return (
     <>
@@ -35,8 +35,8 @@ export default function ServicePageView({ t, lang, pg, path, section, related }:
             <a href={`/${other}${path}`} hrefLang={other} className="rounded px-2 py-1 text-sm text-muted hover:text-ink">
               {c.langSwitch}
             </a>
-            <a href={planHref} className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-3">
-              {t.nav.cta}
+            <a href={contactHref} className="whitespace-nowrap rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-3">
+              {t.nav.talk}
             </a>
           </nav>
         </div>
@@ -61,16 +61,16 @@ export default function ServicePageView({ t, lang, pg, path, section, related }:
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted text-pretty">{pg.lead}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <a href={planHref} className="inline-flex items-center justify-center gap-2 rounded-md bg-ink px-6 py-3.5 font-medium text-white hover:bg-ink-3">
-                {c.plan} <ArrowIcon />
+              <a href={contactHref} className="inline-flex items-center justify-center gap-2 rounded-md bg-ink px-6 py-3.5 font-medium text-white hover:bg-ink-3">
+                {c.contact} <ArrowIcon />
               </a>
               <a
                 href={whatsappLink(c.waIntro(pg.h1))}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-line-strong bg-surface px-6 py-3.5 font-medium text-ink hover:border-ink"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-whatsapp px-6 py-3.5 font-semibold text-white"
               >
-                <WhatsAppIcon className="size-5 text-whatsapp" /> {c.whatsapp}
+                <WhatsAppIcon className="size-5" /> {c.whatsapp}
               </a>
             </div>
           </div>
@@ -170,13 +170,21 @@ export default function ServicePageView({ t, lang, pg, path, section, related }:
               <h2 className="font-display text-3xl font-semibold tracking-[-0.02em] rtl:tracking-normal">{c.ctaTitle}</h2>
               <p className="mt-3 text-white/70">{c.ctaBody}</p>
             </div>
-            <a href={planHref} className="inline-flex items-center justify-center gap-2 rounded-md bg-white px-6 py-3.5 font-medium text-ink hover:bg-white/90">
-              {c.plan} <ArrowIcon />
+            <a href={contactHref} className="inline-flex items-center justify-center gap-2 rounded-md bg-white px-6 py-3.5 font-medium text-ink hover:bg-white/90">
+              {c.contact} <ArrowIcon />
             </a>
           </div>
         </section>
       </main>
       <Footer t={t} lang={lang} />
+      {/* phones: the two next steps stay in reach, as on the homepage */}
+      <div className="h-20 bg-ink lg:hidden" aria-hidden="true" />
+      <div className="mobile-bar fixed inset-x-3 bottom-3 z-40 flex items-center gap-2 rounded-2xl border border-line bg-surface/95 p-2 shadow-[var(--shadow-float)] backdrop-blur lg:hidden">
+        <a href={contactHref} className="btn-primary min-h-12 px-4 py-3">{t.nav.talk}</a>
+        <a href={whatsappLink(c.waIntro(pg.h1))} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-whatsapp px-4 py-3 font-semibold text-white">
+          <WhatsAppIcon className="size-5" /> {t.mobileBar.whatsapp}
+        </a>
+      </div>
     </>
   );
 }

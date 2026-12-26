@@ -78,7 +78,7 @@ export const facts = {
     url: "https://perfmix.com",
     categories: { mens: "https://perfmix.com/category/yNaZwD", unisex: "https://perfmix.com/category/voGnjo", alternatives: "https://perfmix.com/category/XRyxnY" },
   },
-  partners: ["AJEX", "Keeta", "iMile", "Logistiq", "J&T Express", "Naqel", "Landmark"],
+  partners: ["AJEX", "Keeta", "iMile", "Logistiq", "J&T Express", "Naqel", "Landmark", "noon Minutes", "noon Supermall"],
   /** Official licences and certificates, as supplied by MSG on 8 Nov 2026, with the number and dates printed on each. */
   licences: [
     { id: "cr", number: "7052688707", issued: "24/11/2025" },

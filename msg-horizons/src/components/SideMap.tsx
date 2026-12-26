@@ -5,13 +5,13 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CHAPTERS } from "@/content/chapters";
 import type { Locale } from "@/content/i18n";
-import { goTo } from "@/lib/book";
+import { bookState, goTo, onBookState } from "@/lib/book";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { PLATE } from "./PushMenu";
 
-const copy: Record<Locale, { label: string; open: string }> = {
-  en: { label: "Site map", open: "Open the site map" },
-  ar: { label: "خريطة الموقع", open: "افتح خريطة الموقع" },
+const copy: Record<Locale, { label: string }> = {
+  en: { label: "Site map" },
+  ar: { label: "خريطة الموقع" },
 };
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -19,7 +19,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * The site map, always at hand on the page's edge (after Framer's "Brand Logo Images"). Closed, it is a slim bar of
  * ticks, one per chapter, the one you are in lit with its number. Pointed at or tabbed into, it opens: a photo card
  * that follows the chapter you are in as you scroll (or the one under the pointer), with its "05 / 10" line, and the
- * chapters to jump to. On phones it is a small tab on the edge that opens the full site map panel.
+ * chapters to jump to. On phones the bottom bar (MobileBar) opens the full site map panel instead.
  */
 export default function SideMap({ lang }: { lang: Locale }) {
   const reduce = useReducedMotion();
@@ -28,19 +28,11 @@ export default function SideMap({ lang }: { lang: Locale }) {
   const [over, setOver] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
 
-  // the chapter you are in, as the page scrolls (the book marks it with data-current)
+  // the chapter you are in, as the page scrolls
   useEffect(() => {
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const id = document.querySelector<HTMLElement>("[data-chapter][data-current]")?.dataset.chapter;
-      const i = CHAPTERS.findIndex((ch) => ch.id === id);
-      if (i >= 0) setCur(i);
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };
+    const read = () => setCur(bookState().index);
     read();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+    return onBookState(read);
   }, []);
 
   const k = over ?? cur;
@@ -124,19 +116,6 @@ export default function SideMap({ lang }: { lang: Locale }) {
           </div>
         </div>
       </nav>
-
-      {/* phones: a tab on the edge that opens the site map panel */}
-      <button
-        type="button"
-        onClick={() => window.dispatchEvent(new Event("msg-sitemap-open"))}
-        aria-label={c.open}
-        className="fixed end-0 top-1/2 z-[45] flex -translate-y-1/2 flex-col items-center gap-1 rounded-s-xl bg-[#0b1730]/80 px-1.5 py-2.5 text-white ring-1 ring-white/15 backdrop-blur-md lg:hidden"
-      >
-        <span className="num text-[9px] font-semibold text-[#a8dcff]" dir="ltr">{pad(cur + 1)}</span>
-        {CHAPTERS.map((x, i) => (
-          <span key={x.id} aria-hidden="true" className={`block h-0.5 rounded-full ${i === cur ? "w-3 bg-brand-bright" : "w-1.5 bg-white/45"}`} />
-        ))}
-      </button>
     </>
   );
 }

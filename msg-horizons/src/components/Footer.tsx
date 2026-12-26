@@ -4,6 +4,7 @@ import { FOOTER_NAV } from "@/content/nav";
 import type { Dictionary, Locale } from "@/content/i18n";
 import { SERVICE_SLUGS, servicePages } from "@/content/servicePages";
 import { cityChrome } from "@/content/cityPages";
+import { driversCopy } from "@/content/drivers";
 
 const LABEL: Record<string, keyof Dictionary["nav"]> = {
   services: "services",
@@ -20,8 +21,8 @@ export default function Footer({ t, lang }: { t: Dictionary; lang: Locale }) {
   const year = new Date().getFullYear();
   return (
     <footer data-theme="dark" className="push-shift border-t border-white/10 bg-night pb-28 pt-16 text-white lg:pb-12">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
-        <div>
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-5 lg:grid-cols-4 lg:gap-12 lg:px-8">
+        <div className="max-lg:col-span-2">
           <Logo inverted />
           <p className="mt-4 max-w-sm text-white/65">{f.tagline}</p>
           <p className="mt-2 text-sm text-white/60">{facts.nameAr}</p>
@@ -56,6 +57,9 @@ export default function Footer({ t, lang }: { t: Dictionary; lang: Locale }) {
               </li>
             ))}
             <li>
+              <a className="inline-flex min-h-11 items-center hover:text-white" href={`/${lang}/drivers`}>{driversCopy[lang].link}</a>
+            </li>
+            <li>
               <a className="inline-flex min-h-11 items-center hover:text-white" href={facts.ownStore.url} target="_blank" rel="noopener">
                 {lang === "ar" ? facts.ownStore.nameAr : facts.ownStore.name}
                 <span className="sr-only"> ({lang === "ar" ? "يفتح في تبويب جديد" : "opens in a new tab"})</span>
@@ -69,7 +73,7 @@ export default function Footer({ t, lang }: { t: Dictionary; lang: Locale }) {
           </ul>
         </nav>
 
-        <div>
+        <div className="max-lg:col-span-2">
           <p className="text-sm font-semibold">{f.talk}</p>
           <ul className="mt-3 grid gap-0.5 text-sm text-white/65">
             <li>
@@ -111,8 +115,7 @@ export default function Footer({ t, lang }: { t: Dictionary; lang: Locale }) {
         © <span className="num">{year}</span> {facts.legalName}. {f.rights}
         <span className="mt-2 block">
           {lang === "ar" ? "مكونات الواجهة مستوحاة من " : "Interface components after "}
-          <a href="https://skiper-ui.com" target="_blank" rel="noopener noreferrer" className="underline decoration-white/25 hover:text-white">Skiper UI</a>
-          {lang === "ar" ? "، وشريط الفصول من مكوّن Timeline Slider لـ Matthias Ölschlegel." : ", and the chapter rail after the Timeline Slider by Matthias Ölschlegel."}
+          <a href="https://skiper-ui.com" target="_blank" rel="noopener noreferrer" className="underline decoration-white/25 hover:text-white">Skiper UI</a>.
         </span>
       </div>
     </footer>

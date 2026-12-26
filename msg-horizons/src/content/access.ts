@@ -11,6 +11,7 @@ type Copy = {
   title: string;
   lead: string;
   gate: {
+    open: string;
     title: string;
     body: string;
     name: string;
@@ -38,18 +39,19 @@ type Copy = {
 export const accessCopy: Record<Locale, Copy> = {
   en: {
     eyebrow: "Live estimator",
-    title: "See your price, then your plan.",
-    lead: "Pick your profile, set your daily orders, cash share and area. MSG's rate card answers as you move, and one tap turns it into a plan.",
+    title: "See your price in ten seconds.",
+    lead: "Choose where your orders go and how many you send. MSG's rate card answers as you move.",
     gate: {
-      title: "Sign in to open the estimator",
-      body: "Your name and mobile number open MSG's live prices. It takes ten seconds, and our team is on hand if you'd like help.",
+      open: "Work in cash, area and storage",
+      title: "Get your full estimate",
+      body: "See your price with cash on delivery, area and storage worked in, for your own order numbers. Leave your name and mobile so MSG can follow up.",
       name: "Your name",
       phone: "Mobile (WhatsApp)",
       phoneHint: "05X XXX XXXX",
       company: "Company",
       optional: "optional",
       consent: "MSG Horizons may contact me on WhatsApp or by phone about my enquiry.",
-      submit: "Open the estimator",
+      submit: "Show my estimate",
       sending: "Opening…",
       privacy: "Used only to follow up on your enquiry. Never shared.",
       errors: {
@@ -71,18 +73,19 @@ export const accessCopy: Record<Locale, Copy> = {
   },
   ar: {
     eyebrow: "المقدّر المباشر",
-    title: "شاهد سعرك، ثم خطتك.",
-    lead: "اختر ملفك، وحدد طلباتك اليومية ونسبة الدفع النقدي والمنطقة. جدول أسعار ام اس جي يجيبك مباشرة، وبنقرة واحدة يتحول إلى خطة.",
+    title: "شاهد سعرك في عشر ثوانٍ.",
+    lead: "اختر وجهة طلباتك وعددها، ويجيبك جدول أسعار ام اس جي مباشرة.",
     gate: {
-      title: "سجّل الدخول لفتح المقدّر",
-      body: "اسمك ورقم جوالك يفتحان أسعار ام اس جي المباشرة. يستغرق الأمر عشر ثوانٍ، وفريقنا جاهز إن أردت المساعدة.",
+      open: "احتساب النقد والمنطقة والتخزين",
+      title: "احصل على تقديرك الكامل",
+      body: "شاهد سعرك مع احتساب الدفع عند الاستلام والمنطقة والتخزين، حسب عدد طلباتك. اترك اسمك وجوالك لتتابع معك ام اس جي.",
       name: "اسمك",
       phone: "الجوال (واتساب)",
       phoneHint: "05X XXX XXXX",
       company: "الشركة",
       optional: "اختياري",
       consent: "أوافق على أن تتواصل معي ام اس جي هورايزونز عبر واتساب أو الهاتف بخصوص استفساري.",
-      submit: "افتح المقدّر",
+      submit: "اعرض تقديري",
       sending: "جارٍ الفتح…",
       privacy: "نستخدمها فقط للمتابعة بخصوص استفسارك، ولا نشاركها أبداً.",
       errors: {

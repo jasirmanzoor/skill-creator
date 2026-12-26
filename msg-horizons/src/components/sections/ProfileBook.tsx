@@ -179,7 +179,7 @@ export default function ProfileBook({ t, lang }: { t: Dictionary; lang: Locale }
     // 4 · couriers
     <FigurePage key="couriers" value={couriers.value} what={couriers.label} d={couriers.d} n={4} />,
     // 5 · the fleet
-    <PhotoPage key="fleet" src="/media/msg/fleet-yard.webp" pos="40% 55%" title={c.fleet} sub={c.fleetSub} n={5} />,
+    <PhotoPage key="fleet" src="/media/msg/livery-front.webp" pos="40% 55%" title={c.fleet} sub={c.fleetSub} n={5} />,
     // 6 · vehicles
     <FigurePage key="vehicles" value={vehicles.value} what={vehicles.label} d={vehicles.d} n={6} tone="navy" />,
     // 7 · the team
@@ -279,7 +279,7 @@ export default function ProfileBook({ t, lang }: { t: Dictionary; lang: Locale }
             ))}
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#contact" className="inline-flex min-h-12 items-center rounded-full bg-white px-6 text-sm font-semibold text-deep transition-transform hover:-translate-y-0.5">{c.talk}</a>
+            <a href="#contact" className="inline-flex min-h-12 items-center rounded-full bg-[#fff] px-6 text-sm font-semibold text-[#006bb6] transition-transform hover:-translate-y-0.5">{c.talk}</a>
             <a href={whatsappLink()} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center rounded-full px-6 text-sm font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-white/10">{t.nav.whatsapp}</a>
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">

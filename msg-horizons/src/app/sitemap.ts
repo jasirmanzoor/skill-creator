@@ -19,5 +19,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...entry("/delivery", 0.85),
     ...CITY_SLUGS.flatMap((s) => entry(`/delivery/${s}`, 0.8)),
     ...entry("/company-profile", 0.8),
+    ...entry("/drivers", 0.8),
   ];
 }

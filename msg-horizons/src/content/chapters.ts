@@ -13,7 +13,7 @@ export type Chapter = {
 };
 
 export const CHAPTERS: Chapter[] = [
-  { id: "hero", title: { en: "Start", ar: "ابدأ" }, hint: { en: "Price a delivery in ten seconds", ar: "سعّر توصيلتك في عشر ثوانٍ" } },
+  { id: "hero", title: { en: "Start", ar: "ابدأ" }, hint: { en: "One order, from your shelf to the door", ar: "رحلة طلب واحد حتى الباب" } },
   { id: "profile", title: { en: "Who we are", ar: "من نحن" }, hint: { en: "MSG Horizons, at a glance", ar: "ام اس جي هورايزونز في لمحة" } },
   { id: "live-tracking", title: { en: "Live tracking", ar: "التتبع المباشر" }, hint: { en: "See your driver live, once they approve", ar: "شاهد مندوبك مباشرة بعد موافقته" } },
   { id: "why", title: { en: "Why MSG", ar: "لماذا ام اس جي" }, hint: { en: "Six hard problems, already solved", ar: "ست مشكلات صعبة، محلولة مسبقاً" } },
@@ -32,13 +32,9 @@ type UI = {
   next: string;
   previous: string;
   turn: string; // {title}
-  rail: string;
   opened: string; // {n} {total} {title}
   keys: string;
   backToStart: string;
-  /** the first-visit guide above the rail */
-  guide: string;
-  guideTap: string;
 };
 
 export const bookCopy: Record<Locale, UI> = {
@@ -47,23 +43,17 @@ export const bookCopy: Record<Locale, UI> = {
     next: "Next chapter",
     previous: "Previous chapter",
     turn: "Turn to {title}",
-    rail: "Chapters",
     opened: "Chapter {n} of {total}: {title}",
     keys: "Tip: press ] and [ to jump between chapters.",
     backToStart: "Back to the start",
-    guide: "Scroll down to explore",
-    guideTap: "or tap a chapter to jump to it",
   },
   ar: {
     chapter: "الفصل {n} من {total}",
     next: "الفصل التالي",
     previous: "الفصل السابق",
     turn: "انتقل إلى {title}",
-    rail: "الفصول",
     opened: "الفصل {n} من {total}: {title}",
     keys: "تلميح: اضغط ] و [ للتنقل بين الفصول.",
     backToStart: "العودة إلى البداية",
-    guide: "مرّر للأسفل للاستكشاف",
-    guideTap: "أو اضغط على فصل للانتقال إليه",
   },
 };

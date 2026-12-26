@@ -23,7 +23,7 @@ export function QuoteBlock({ net, lang, tone = "light" }: { net: SizerInput; lan
       <p className="mt-3">
         <span className="num block font-display text-5xl font-semibold tracking-[-0.03em] text-ink" dir={lang === "ar" ? "rtl" : "ltr"}>
           <span className="text-2xl text-ink/70">≈ </span>
-          {lang === "ar" ? <>{n(cost.perOrder)} <span className="text-2xl text-ink/70">ريال</span></> : <><span className="text-2xl text-ink/70">SAR</span> {n(cost.perOrder)}</>}
+          {lang === "ar" ? <>{n(cost.perOrder)} <span className="text-2xl text-ink/70">ريال</span>{" "}</> : <><span className="text-2xl text-ink/70">SAR</span> {n(cost.perOrder)}{" "}</>}
           <span className="ms-2 text-base font-normal tracking-normal text-ink/70">{k.unit}</span>
         </span>
         <span className="mt-2 block text-sm text-ink/80">
