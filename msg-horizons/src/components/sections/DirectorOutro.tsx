@@ -10,16 +10,26 @@ import LanyardPass from "../ui/LanyardPass";
 
 const NAME = "Jasir Manzoor";
 const EMAIL = "abdullah@msg-horizons.com";
-const copy: Record<Locale, { eyebrow: string; role: string; roleShort: string; quote: [string, string]; label: string; cities: string; services: string; flip: string; tier: string }> = {
+const copy: Record<Locale, { eyebrow: string; role: string; roleShort: string; quote: [string, string]; label: string; cities: string; services: string; flip: string; tier: string; story: { title: string; text: string; alt: string } }> = {
   en: {
     eyebrow: "Leadership", role: "Operations Director, MSG Horizons", roleShort: "Operations Director",
     quote: ["Turning strategy into action.", "Delivering excellence every day."],
     label: "Jasir Manzoor's MSG Horizons pass", cities: "Delivering to", services: "Services", flip: "Turn the pass over", tier: "Executive",
+    story: {
+      title: "I slept where the work was.",
+      text: "Earlier in my career we were launching a new last-mile system and building one of the largest delivery networks in the Kingdom. That is the standard I brought to MSG.",
+      alt: "Jasir Manzoor asleep in an office chair on a warehouse floor, a sleep mask on and a phone in hand, a laptop open on the chair beside",
+    },
   },
   ar: {
     eyebrow: "القيادة", role: "مدير العمليات، ام اس جي هورايزونز", roleShort: "مدير العمليات",
     quote: ["نحوّل الاستراتيجية إلى عمل.", "ونقدّم التميّز كل يوم."],
     label: "بطاقة Jasir Manzoor في ام اس جي هورايزونز", cities: "نوصل إلى", services: "الخدمات", flip: "اقلب البطاقة", tier: "تنفيذي",
+    story: {
+      title: "كنت أنام حيث العمل.",
+      text: "في محطة سابقة من مسيرتي كنا نطلق نظاماً جديداً لتوصيل الميل الأخير ونبني واحدة من أكبر شبكات التوصيل في المملكة. هذا هو المستوى الذي جئت به إلى ام اس جي.",
+      alt: "Jasir Manzoor نائماً على كرسي مكتب في أرضية مستودع، بقناع نوم وهاتف في اليد، وبجانبه حاسوب محمول مفتوح",
+    },
   },
 };
 
@@ -105,12 +115,22 @@ export default function DirectorOutro({ lang, services }: { lang: Locale; servic
             {c.quote[0]}{" "}
             <motion.span {...title(0.9)} className="inline-block text-brand-mint">{c.quote[1]}</motion.span>
           </motion.p>
-          <motion.h2 {...title(1.4)} id="director-title" data-mask-skip className="mt-6 font-display text-xl font-semibold" dir="ltr">{NAME}</motion.h2>
+          <motion.h2 {...title(1.4)} id="director-title" data-mask-skip className="mt-6 font-display text-xl font-semibold rtl:text-right" dir="ltr">{NAME}</motion.h2>
           <motion.p {...title(1.6)} className="mt-1 text-sm text-white/65">{c.role}</motion.p>
           <a href={`mailto:${EMAIL}`} dir="ltr" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 transition-colors hover:bg-white/20">
             <svg viewBox="0 0 24 24" className="size-4 text-brand-mint" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
             {EMAIL}
           </a>
+          {/* the Operations Director's own story: a picture from earlier in their career, not an MSG site */}
+          <motion.figure {...title(0.4)} data-director-story className="mt-9 flex max-w-xl items-center gap-5 border-t border-white/12 pt-8 sm:gap-7">
+            <span className="relative block aspect-[4/5] w-32 shrink-0 -rotate-3 overflow-hidden rounded-xl shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)] ring-1 ring-white/20 sm:w-40">
+              <Image src="/leadership/floor-story.webp" alt={c.story.alt} fill sizes="160px" className="object-cover" />
+            </span>
+            <figcaption>
+              <span className="block font-display text-xl font-semibold leading-snug text-balance sm:text-2xl">{c.story.title}</span>
+              <span className="mt-2.5 block text-sm leading-relaxed text-white/75">{c.story.text}</span>
+            </figcaption>
+          </motion.figure>
         </div>
         <div className="relative order-1 h-[42rem] sm:h-[44rem] lg:order-2">
           <Credits title={c.cities} items={cities} side="start" />
