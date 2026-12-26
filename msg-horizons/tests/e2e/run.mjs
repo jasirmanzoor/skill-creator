@@ -209,6 +209,7 @@ await test("experience: seller answers on the map, partner logos load", async ()
     const logos = await page.locator("#partners img").evaluateAll((els) => els.map((e) => [e.getAttribute("alt"), e.complete && e.naturalWidth > 0]));
     assert.ok(logos.length >= 3, `${lang}: official partner logos present`);
     for (const [alt, ok] of logos) assert.ok(ok, `${lang}: ${alt} logo failed to load`);
+    for (const client of ["noon Minutes", "noon Supermall"]) assert.ok(logos.some(([alt]) => alt === client), `${lang}: ${client} is shown`);
     assert.deepEqual(errors, []);
     await ctx.close();
   }

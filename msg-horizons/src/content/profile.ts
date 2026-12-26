@@ -273,5 +273,7 @@ export const PARTNER_LOGOS: { name: string; src?: string }[] = [
   { name: "Logistiq", src: "/partners/logistiq.png" },
   { name: "J&T Express", src: "/partners/jt-express.png" },
   { name: "Naqel", src: "/partners/naqel.png" },
+  { name: "noon Minutes", src: "/partners/noon-minutes.png" },
+  { name: "noon Supermall", src: "/partners/noon.png" },
   { name: "Landmark" },
 ];

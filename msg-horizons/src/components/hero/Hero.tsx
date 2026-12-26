@@ -17,12 +17,12 @@ import Reel from "./Reel";
 
 type NeedsC = (typeof experience)["en"]["needs"];
 
-/** one photograph per stage, none of them used anywhere else on the homepage's big scenes */
+/** MSG's own photographs, one per stage: the hub, its racks, the fleet and the outlet counter */
 const PHOTO: Record<NeedStage, { src: string; pos: string }> = {
-  setup: { src: "/media/photos/seller.webp", pos: "38% 40%" },
+  setup: { src: "/media/msg/hub-open.webp", pos: "66% 50%" },
   store: { src: "/media/msg/hub-sorting.webp", pos: "62% 50%" },
-  deliver: { src: "/media/photos/van-road.webp", pos: "46% 60%" },
-  settle: { src: "/media/photos/plan-room.webp", pos: "50% 50%" },
+  deliver: { src: "/media/msg/fleet-hub-row.webp", pos: "74% 50%" },
+  settle: { src: "/media/msg/outlet-counter.webp", pos: "30% 50%" },
 };
 /** the film, then the four stages */
 const STOPS = 1 + NEED_STAGES.length;

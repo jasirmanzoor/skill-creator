@@ -93,6 +93,6 @@ export const msgFleet = {
   scenes: [
     { src: "/media/msg/fleet-hub-front.webp", pos: "50% 60%", tag: { en: "Fleet", ar: "الأسطول" }, alt: { en: "Five MSG Horizons vans lined up in front of the MSG hub", ar: "خمس مركبات من ام اس جي هورايزونز أمام مركز ام اس جي" }, caption: { en: "Five vans, ready at the hub", ar: "خمس مركبات جاهزة أمام المركز" } },
     { src: "/media/msg/hub-team-scan.webp", pos: "50% 45%", tag: { en: "Sabya hub", ar: "مركز صبيا" }, alt: { en: "MSG Horizons staff scanning parcels between the racks", ar: "فريق ام اس جي هورايزونز يمسح الطرود بين الرفوف" }, caption: { en: "Scanned on the racks", ar: "المسح على الرفوف" } },
-    { src: "/media/msg/outlet-counter.webp", pos: "50% 50%", tag: { en: "Outlet", ar: "المنفذ" }, alt: { en: "The MSG Horizons outlet counter with its framed licences", ar: "كاونتر منفذ ام اس جي هورايزونز وتراخيصه المؤطرة" }, caption: { en: "The MSG outlet", ar: "منفذ ام اس جي" } },
+    { src: "/media/msg/hub-floor.webp", pos: "45% 40%", tag: { en: "Hub", ar: "المركز" }, alt: { en: "The open floor of an MSG Horizons hub with parcels racked along the back", ar: "أرضية مركز ام اس جي هورايزونز والطرود على الرفوف في الخلف" }, caption: { en: "Inside the hub", ar: "من داخل المركز" } },
   ],
 };

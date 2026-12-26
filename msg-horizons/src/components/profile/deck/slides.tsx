@@ -299,9 +299,9 @@ function Scale({ c, active }: SlideProps) {
         ))}
       </dl>
       <In i={6} as="p" className="mt-16 font-mono text-[16px] uppercase tracking-[0.18em] text-white/50 rtl:tracking-normal">{c.scale.partners}</In>
-      <ul className="mt-6 flex gap-9" dir="ltr">
+      <ul className="mt-6 flex gap-7" dir="ltr">
         {PARTNER_LOGOS.map((p, k) => (
-          <In key={p.name} i={7 + k} as="li" className="flex flex-col items-center gap-3">
+          <In key={p.name} i={7 + k} as="li" className="flex w-[136px] flex-col items-center gap-3 text-center">
             {p.src ? <img src={p.src} alt={p.name} className="size-[104px] rounded-[26px] object-cover ring-1 ring-white/10" /> : <span className="grid size-[104px] place-items-center rounded-[26px] bg-[#fff] text-[17px] font-bold uppercase text-[#1c2c51]">{p.name}</span>}
             <span className="font-mono text-[14px] uppercase tracking-[0.14em] text-white/50">{p.name}</span>
           </In>

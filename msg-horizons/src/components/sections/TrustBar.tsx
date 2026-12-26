@@ -8,7 +8,7 @@ export default function TrustBar({ t }: { t: Dictionary; lang?: Locale }) {
     <section id="partners" aria-label={t.proof.partnersTitle} className="scroll-mt-16 border-y border-line bg-surface/[0.62]">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-8 lg:flex-row lg:items-center lg:gap-12 lg:px-8">
         <p className="shrink-0 text-sm text-muted lg:max-w-[12rem]">{t.hero.partnersLead}</p>
-        <ul className="flex flex-1 flex-wrap items-center justify-center gap-3 sm:gap-4 lg:justify-between" dir="ltr">
+        <ul className="mx-auto flex max-w-[21rem] flex-1 flex-wrap items-center justify-center gap-3 sm:max-w-none sm:gap-4 lg:justify-between" dir="ltr">
           {PARTNERS.map((p) => (
             <li
               key={p.id}

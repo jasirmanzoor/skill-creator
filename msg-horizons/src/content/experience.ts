@@ -25,7 +25,7 @@ export const NEEDS_BY_STAGE: Record<NeedStage, NeedId[]> = {
 export const STAGE_IDS = ["enquiry", "requirements", "guide", "recommendations", "agreement", "testing", "live"] as const;
 export type StageId = (typeof STAGE_IDS)[number];
 
-export type PartnerId = "ajex" | "keeta" | "imile" | "logistiqa" | "jt" | "naqel" | "gold";
+export type PartnerId = "ajex" | "keeta" | "imile" | "logistiqa" | "jt" | "naqel" | "landmark" | "noon-minutes" | "noon-supermall";
 
 /**
  * Logos exactly as they appear on the "Professional customers / partners" slide of MSG's 2026 profile
@@ -33,7 +33,9 @@ export type PartnerId = "ajex" | "keeta" | "imile" | "logistiqa" | "jt" | "naqel
  */
 export const PARTNERS: { id: PartnerId; name: string | null; src: string; wide?: boolean }[] = [
   { id: "ajex", name: "AJEX", src: "/partners/ajex.png" },
-  { id: "gold", name: null, src: "/partners/partner-gold.png" },
+  { id: "noon-minutes", name: "noon Minutes", src: "/partners/noon-minutes.png" },
+  { id: "noon-supermall", name: "noon Supermall", src: "/partners/noon.png" },
+  { id: "landmark", name: "Landmark Group", src: "/partners/partner-gold.png" },
   { id: "keeta", name: "Keeta", src: "/partners/keeta.png" },
   { id: "imile", name: "iMile", src: "/partners/imile.png" },
   { id: "naqel", name: "Naqel Express", src: "/partners/naqel.png" },
