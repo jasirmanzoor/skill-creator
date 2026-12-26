@@ -76,7 +76,7 @@ const FRONT = [
   { src: "/media/perfmix/unisex.webp", pos: "20% 50%", href: S.categories.unisex },
   { src: "/media/msg/hub-team-scan.webp", pos: "40% 45%" },
   { src: "/media/perfmix/alternatives.webp", pos: "18% 50%", href: S.categories.alternatives },
-  { src: "/media/msg/fleet-hub-side.webp", pos: "40% 60%" },
+  { src: "/media/msg/livery-day.webp", pos: "20% 60%" },
   { src: "/media/msg/outlet-counter.webp", pos: "30% 50%" },
 ];
 

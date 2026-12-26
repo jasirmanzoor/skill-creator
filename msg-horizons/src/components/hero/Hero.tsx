@@ -19,9 +19,9 @@ type NeedsC = (typeof experience)["en"]["needs"];
 
 /** MSG's own photographs, one per stage: the hub, its racks, the fleet and the outlet counter */
 const PHOTO: Record<NeedStage, { src: string; pos: string }> = {
-  setup: { src: "/media/msg/hub-open.webp", pos: "66% 50%" },
-  store: { src: "/media/msg/hub-sorting.webp", pos: "62% 50%" },
-  deliver: { src: "/media/msg/fleet-hub-row.webp", pos: "74% 50%" },
+  setup: { src: "/media/msg/sabya-front.webp", pos: "50% 12%" },
+  store: { src: "/media/msg/sabya-floor.webp", pos: "36% 50%" },
+  deliver: { src: "/media/msg/livery-yard.webp", pos: "80% 50%" },
   settle: { src: "/media/msg/outlet-counter.webp", pos: "30% 50%" },
 };
 /** the film, then the four stages */

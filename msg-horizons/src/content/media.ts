@@ -36,7 +36,7 @@ export const media: Record<"fleet" | "warehouse" | "operations" | "team", MediaI
       caption: { en: "The hub from the air", ar: "المركز من الجو" },
     },
     {
-      src: "/media/msg/interior.jpg", width: 1260, height: 950,
+      src: "/media/msg/sabya-floor.webp", width: 1448, height: 1086,
       alt: { en: "Storage aisles inside the Sabya hub", ar: "ممرات التخزين داخل مركز صبيا" },
       caption: { en: "Stock, stored and picked here", ar: "المخزون يُخزَّن ويُجهَّز هنا" },
     },
@@ -62,6 +62,11 @@ export const media: Record<"fleet" | "warehouse" | "operations" | "team", MediaI
     },
   ],
   operations: [
+    {
+      src: "/media/msg/naseem-outlet.webp", width: 1405, height: 1054,
+      alt: { en: "An iMile van parked by the shops on the street of MSG's iMile franchise outlet in Al Naseem, Riyadh", ar: "مركبة iMile أمام المحلات في شارع منفذ امتياز iMile الذي تديره ام اس جي في حي النسيم بالرياض" },
+      caption: { en: "New franchise outlet, Al Naseem", ar: "منفذ الامتياز الجديد، النسيم" },
+    },
     {
       src: "/media/msg/outlet.jpg", width: 1210, height: 1700,
       alt: { en: "The walk-in parcel outlet MSG runs as an iMile franchise", ar: "منفذ الطرود الذي تديره ام اس جي كامتياز لـ iMile" },

@@ -179,7 +179,7 @@ export default function ProfileBook({ t, lang }: { t: Dictionary; lang: Locale }
     // 4 · couriers
     <FigurePage key="couriers" value={couriers.value} what={couriers.label} d={couriers.d} n={4} />,
     // 5 · the fleet
-    <PhotoPage key="fleet" src="/media/msg/fleet-yard.webp" pos="40% 55%" title={c.fleet} sub={c.fleetSub} n={5} />,
+    <PhotoPage key="fleet" src="/media/msg/livery-front.webp" pos="40% 55%" title={c.fleet} sub={c.fleetSub} n={5} />,
     // 6 · vehicles
     <FigurePage key="vehicles" value={vehicles.value} what={vehicles.label} d={vehicles.d} n={6} tone="navy" />,
     // 7 · the team
