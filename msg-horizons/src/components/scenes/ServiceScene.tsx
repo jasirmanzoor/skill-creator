@@ -4,7 +4,7 @@ import type { ServiceId } from "@/content/facts";
 /** a photo for each service: everyday scenes of the work itself, and the long-haul truck in MSG's livery */
 const PHOTO: Record<ServiceId, { src: string; pos?: string }> = {
   "last-mile": { src: "/media/photos/lastmile.webp", pos: "55% 50%" },
-  warehousing: { src: "/media/photos/warehousing.webp", pos: "55% 50%" },
+  warehousing: { src: "/media/msg/floor-racks.webp", pos: "40% 70%" },
   "land-freight": { src: "/media/msg/land-freight-truck.webp", pos: "40% 55%" },
   fleet: { src: "/media/msg/livery-front.webp", pos: "50% 60%" },
   manpower: { src: "/media/photos/manpower.webp", pos: "50% 45%" },

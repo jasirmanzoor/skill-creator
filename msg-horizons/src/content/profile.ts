@@ -70,7 +70,7 @@ export const profileCopy: Record<Locale, ProfileCopy> = {
       cards: [
         { tag: "Receive", title: "Into the hub", body: "Stock checked in at MSG's own hub, ready to move.", ...card("/media/msg/hub-open.webp", "50% 55%") },
         { tag: "Sort", title: "By zone", body: "Every parcel sorted at the tables, route by route.", ...card("/media/photos/sorting.webp", "45% 55%") },
-        { tag: "Dispatch", title: "Out for dispatch", body: "Loaded pallet by pallet, and out of the door.", ...card("/media/photos/dispatch.webp", "38% 55%") },
+        { tag: "Dispatch", title: "Out for dispatch", body: "Loaded pallet by pallet, and out of the door.", ...card("/media/msg/truck-loading.webp", "38% 55%") },
         { tag: "Route", title: "On the road", body: "Each courier leaves with the route on his phone.", ...card("/media/photos/courier-route.webp", "30% 55%") },
         { tag: "Deliver", title: "At the door", body: "Into the customer's hands, tracked to the last metre.", ...card("/media/photos/lastmile.webp", "55% 50%") },
       ],
@@ -183,7 +183,7 @@ export const profileCopy: Record<Locale, ProfileCopy> = {
       cards: [
         { tag: "الاستلام", title: "إلى المركز", body: "يُسجَّل المخزون في مركز ام اس جي، جاهزًا للانطلاق.", ...card("/media/msg/hub-open.webp", "50% 55%") },
         { tag: "الفرز", title: "حسب المنطقة", body: "يُفرز كل طرد على الطاولات، مسارًا بمسار.", ...card("/media/photos/sorting.webp", "45% 55%") },
-        { tag: "الإرسال", title: "في طريقها للتوزيع", body: "تُحمَّل طبلية بعد طبلية، وتخرج من الباب.", ...card("/media/photos/dispatch.webp", "38% 55%") },
+        { tag: "الإرسال", title: "في طريقها للتوزيع", body: "تُحمَّل طبلية بعد طبلية، وتخرج من الباب.", ...card("/media/msg/truck-loading.webp", "38% 55%") },
         { tag: "المسار", title: "على الطريق", body: "ينطلق كل مندوب والمسار على هاتفه.", ...card("/media/photos/courier-route.webp", "30% 55%") },
         { tag: "التسليم", title: "عند الباب", body: "في يد العميل، مع تتبع حتى آخر متر.", ...card("/media/photos/lastmile.webp", "55% 50%") },
       ],

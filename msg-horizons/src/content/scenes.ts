@@ -65,9 +65,9 @@ export const hiaceFleet = {
       caption: { en: "Lined up for the morning", ar: "مصطفة لرحلات الصباح" },
     },
     {
-      src: "/media/photos/dispatch.webp",
+      src: "/media/msg/truck-loading.webp",
       pos: "40% 55%",
-      alt: { en: "A worker pulling a pallet jack with a wrapped pallet up to a loaded box truck at the dock", ar: "عامل يسحب رافعة طبالي يدوية عليها طبلية مغلّفة نحو شاحنة صندوقية محمّلة عند الرصيف" },
+      alt: { en: "Wrapped pallets inside an open box truck, a worker with a pallet jack at its tail lift", ar: "طبالي مغلّفة داخل شاحنة صندوقية مفتوحة، وعامل مع رافعة طبالي عند بابها الخلفي" },
       caption: { en: "Out for dispatch", ar: "في طريقها للتوزيع" },
     },
     {
