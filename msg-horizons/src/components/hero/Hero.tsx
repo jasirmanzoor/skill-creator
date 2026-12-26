@@ -22,7 +22,7 @@ const PHOTO: Record<NeedStage, { src: string; pos: string }> = {
   setup: { src: "/media/msg/sabya-front.webp", pos: "50% 12%" },
   store: { src: "/media/msg/sabya-floor.webp", pos: "36% 50%" },
   deliver: { src: "/media/msg/livery-yard.webp", pos: "80% 50%" },
-  settle: { src: "/media/msg/outlet-counter.webp", pos: "30% 50%" },
+  settle: { src: "/media/msg/outlet-counter-msg.webp", pos: "30% 50%" },
 };
 /** the film, then the four stages */
 const STOPS = 1 + NEED_STAGES.length;

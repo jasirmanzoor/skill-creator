@@ -19,19 +19,19 @@ export const dispatchDay = {
   },
   scenes: [
     {
-      src: "/media/illustrative/fleet-parked.webp",
+      src: "/media/illustrative/fleet-parked-msg.webp",
       pos: "30% 60%",
       alt: { en: "A row of white delivery vans parked outside a warehouse at sunrise", ar: "صف من شاحنات التوصيل البيضاء متوقفة أمام مستودع عند الشروق" },
       caption: { en: "Before the first run: the fleet, parked and ready", ar: "قبل أول رحلة: الأسطول متوقف وجاهز" },
     },
     {
-      src: "/media/illustrative/dispatch-loading.webp",
+      src: "/media/illustrative/dispatch-loading-msg.webp",
       pos: "55% 50%",
       alt: { en: "Warehouse staff loading parcels from racking into a van at the loading bay", ar: "عمال المستودع يحمّلون الطرود من الرفوف إلى شاحنة عند رصيف التحميل" },
       caption: { en: "Picked, packed and loaded at the bay", ar: "تجهيز وتغليف وتحميل عند الرصيف" },
     },
     {
-      src: "/media/illustrative/van-leaving.webp",
+      src: "/media/illustrative/van-leaving-msg.webp",
       pos: "55% 55%",
       alt: { en: "A white van leaving a logistics yard onto a town road with mountains behind", ar: "شاحنة بيضاء تغادر ساحة لوجستية إلى طريق في المدينة والجبال خلفها" },
       caption: { en: "Out of the gate, onto the route", ar: "خارج البوابة، على المسار" },
@@ -47,7 +47,7 @@ export const dispatchDay = {
 
 /**
  * FLEET AT WORK: MSG's own fleet (photographs supplied by MSG, 26 Dec 2026, with the official livery applied digitally; plates blurred), everyday scenes of the
- * fleet at work (generated photographs; vans without livery) and the long-haul truck in MSG's new livery. They stay out of the real-photo gallery in content/media.ts.
+ * fleet at work (generated photographs; MSG logo applied digitally) and the long-haul truck in MSG's new livery. They stay out of the real-photo gallery in content/media.ts.
  */
 export const hiaceFleet = {
   title: { en: "The fleet at work, every day.", ar: "الأسطول في العمل، كل يوم." },
@@ -71,13 +71,13 @@ export const hiaceFleet = {
       caption: { en: "Out for dispatch", ar: "في طريقها للتوزيع" },
     },
     {
-      src: "/media/photos/van-road.webp",
+      src: "/media/photos/van-road-msg.webp",
       pos: "40% 60%",
       alt: { en: "A white delivery van on a wide Riyadh road at golden hour", ar: "شاحنة توصيل بيضاء على طريق واسع في الرياض وقت الغروب" },
       caption: { en: "On the road across the city", ar: "على الطريق عبر المدينة" },
     },
     {
-      src: "/media/msg/land-freight-truck.webp",
+      src: "/media/msg/land-freight-truck-msg.webp",
       pos: "40% 55%",
       alt: { en: "A long-haul truck in MSG livery on a mountain highway", ar: "شاحنة نقل طويل بشعار ام اس جي على طريق جبلي" },
       caption: { en: "Long haul, between regions", ar: "النقل الطويل بين المناطق" },

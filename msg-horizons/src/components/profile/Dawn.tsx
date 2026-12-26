@@ -426,7 +426,7 @@ export default function Dawn({ c, lang }: { c: ProfileCopy; lang: string }) {
             </defs>
             <g ref={vanRef} transform="translate(680 0)">
               <ellipse cx={vanX + vanW * 0.5} cy={SILL - 6} rx={vanW * 0.58} ry="14" fill="url(#dw-shadow)" />
-              <image ref={vanImgRef} href="/media/profile/van.webp" x={vanX} y={SILL - 4 - vanH} width={vanW} height={vanH} preserveAspectRatio="xMidYMax meet" style={{ filter: "brightness(0.42) saturate(0.85)" }} />
+              <image ref={vanImgRef} href="/media/profile/van-msg.webp" x={vanX} y={SILL - 4 - vanH} width={vanW} height={vanH} preserveAspectRatio="xMidYMax meet" style={{ filter: "brightness(0.42) saturate(0.85)" }} />
             </g>
           </svg>,
         )}

@@ -10,9 +10,9 @@ import { Van } from "../hero/Hero";
 /** each chapter's photograph on the site map (PushMenu, SideMap) */
 export const PLATE: Record<string, { src: string; pos: string }> = {
   why: { src: "/media/msg/hub-open.webp", pos: "50% 55%" },
-  estimate: { src: "/media/photos/van-road.webp", pos: "50% 62%" },
-  planner: { src: "/media/photos/plan-fleet.webp", pos: "85% 30%" },
-  "live-tracking": { src: "/media/photos/van-desert.webp", pos: "74% 62%" },
+  estimate: { src: "/media/photos/van-road-msg.webp", pos: "50% 62%" },
+  planner: { src: "/media/photos/plan-fleet-msg.webp", pos: "85% 30%" },
+  "live-tracking": { src: "/media/photos/van-desert-msg.webp", pos: "74% 62%" },
   fleet: { src: "/media/msg/hub-aerial.webp", pos: "50% 50%" },
   proof: { src: "/media/msg/hub-team.webp", pos: "60% 55%" },
   enterprise: { src: "/media/photos/sorting.webp", pos: "50% 50%" },

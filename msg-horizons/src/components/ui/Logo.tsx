@@ -11,7 +11,7 @@ const FILE: Record<Variant, { src: string; ratio: number }> = {
 
 /**
  * The MSG Horizons Logistics logo, from the 2026 brand guidelines (vector paths taken from the guidelines PDF):
- * the parcel-and-arrow mark with the wordmark. Navy on light grounds; inverted = white for dark grounds, as is the dark theme. Both are
+ * the parcel-and-arrow mark with the wordmark. The arrow is always brand blue; the rest is navy on light grounds and white on dark ones (inverted, or the dark theme). Both are
  * stacked and cross-fade, so the header can change ground without animating a filter.
  */
 export default function Logo({ className = "", inverted = false, variant = "horizontal", height = 36 }: { className?: string; inverted?: boolean; variant?: Variant; height?: number }) {

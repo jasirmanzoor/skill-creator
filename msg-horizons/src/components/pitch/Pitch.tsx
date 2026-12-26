@@ -23,10 +23,10 @@ const check = (
 const PHOTOS = [
   { src: "/media/msg/floor-sorting.webp", pos: "72% 60%" },
   { src: "/media/msg/hub-racks.webp", pos: "50% 60%" },
-  { src: "/media/photos/van-desert.webp", pos: "60% 55%" },
-  { src: "/media/photos/courier-route.webp", pos: "40% 40%" },
-  { src: "/media/msg/outlet-counter.webp", pos: "50% 45%" },
-  { src: "/media/photos/manpower.webp", pos: "50% 40%" },
+  { src: "/media/photos/van-desert-msg.webp", pos: "60% 55%" },
+  { src: "/media/photos/courier-route-msg.webp", pos: "40% 40%" },
+  { src: "/media/msg/outlet-counter-msg.webp", pos: "50% 45%" },
+  { src: "/media/photos/manpower-msg.webp", pos: "50% 40%" },
 ];
 
 const GALLERY: Record<Locale, { prev: string; next: string; go: string }> = {

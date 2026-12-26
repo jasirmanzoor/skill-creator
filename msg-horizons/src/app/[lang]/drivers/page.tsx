@@ -44,7 +44,8 @@ export default async function Drivers({ params }: Props) {
       </header>
       <main id="main" className="bg-paper">
         <section data-theme="dark" className="relative isolate overflow-hidden bg-pitch text-white">
-          <Image src="/media/photos/van-road.webp" alt="" fill priority sizes="100vw" className="-z-10 object-cover object-[42%_60%]" />
+          {/* the van stands on the side the headline leaves free, so its logo stays in view; on phones it rides above the text */}
+          <Image src={lang === "ar" ? "/media/photos/van-road-msg.webp" : "/media/photos/van-desert-msg.webp"} alt="" fill priority sizes="100vw" className={`-z-10 object-cover max-sm:-translate-y-[25%] max-sm:[mask-image:linear-gradient(#000_72%,transparent)] ${lang === "ar" ? "object-[24%_60%] sm:origin-right sm:scale-[1.13]" : "object-[82%_60%]"}`} />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(11,19,38,0.25)_0%,rgba(11,19,38,0.2)_35%,rgba(11,19,38,0.92)_100%)]" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,19,38,0.72),transparent_62%)] rtl:bg-[linear-gradient(270deg,rgba(11,19,38,0.72),transparent_62%)]" />
           <div className="mx-auto flex min-h-[78svh] max-w-7xl flex-col justify-end px-5 pb-12 pt-40 lg:px-8 lg:pb-16">

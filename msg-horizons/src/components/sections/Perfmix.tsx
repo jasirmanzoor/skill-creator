@@ -77,7 +77,7 @@ const FRONT = [
   { src: "/media/msg/floor-cages.webp", pos: "40% 60%" },
   { src: "/media/perfmix/alternatives.webp", pos: "18% 50%", href: S.categories.alternatives },
   { src: "/media/msg/livery-day.webp", pos: "20% 60%" },
-  { src: "/media/msg/outlet-counter.webp", pos: "30% 50%" },
+  { src: "/media/msg/outlet-counter-msg.webp", pos: "30% 50%" },
 ];
 
 /**
