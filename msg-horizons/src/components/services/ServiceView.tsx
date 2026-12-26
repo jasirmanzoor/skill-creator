@@ -16,7 +16,7 @@ export const PHOTO: Record<ServiceId, { src: string; pos: string }> = {
   fleet: { src: "/media/msg/livery-front.webp", pos: "50% 60%" },
   manpower: { src: "/media/photos/manpower.webp", pos: "50% 45%" },
   tracking: { src: "/media/photos/courier-route.webp", pos: "30% 55%" },
-  account: { src: "/media/photos/account.webp", pos: "50% 50%" },
+  account: { src: "/media/msg/support-desk.webp", pos: "62% 60%" },
 };
 
 type Props = {
